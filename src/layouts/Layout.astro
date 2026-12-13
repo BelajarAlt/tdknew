@@ -426,7 +426,44 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   @media (max-width: 899px) {
     body { padding-bottom: 76px; }
     .header-cta { display: none; }
-    .main-nav { margin-left: 0; }
+    /* Header satu baris di layar sempit: logo tetap di kiri, navigasi
+       menjadi deretan satu baris yang bisa digeser ke kanan. Item menu
+       tidak menyusut dan tidak membungkus, scrollbar disembunyikan,
+       dan tepi kanan memudar sebagai isyarat bahwa menu bisa digeser.
+       Tinggi baris dikunci lewat min-height agar tinggi header dan
+       variabel --header-h panggung scroll-scene tetap konsisten. */
+    .header-inner {
+      flex-wrap: nowrap;
+      gap: 12px;
+      padding: 9px 14px 7px;
+      min-height: 62px;
+    }
+    .brand { flex: none; gap: 9px; padding: 2px 0; }
+    .brand-logo { height: 28px; }
+    .brand-word { font-size: 1.28rem; }
+    .brand-sub { font-size: 10px; margin-top: 1px; }
+    .main-nav {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin-left: 0;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      scroll-padding-left: 4px;
+      -webkit-mask-image: linear-gradient(to right, black calc(100% - 30px), transparent 100%);
+      mask-image: linear-gradient(to right, black calc(100% - 30px), transparent 100%);
+    }
+    .main-nav::-webkit-scrollbar { display: none; }
+    .main-nav a {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 10px 10px;
+    }
   }
   @media (max-width: 760px) {
     .hero-grid, .ledger-grid { grid-template-columns: 1fr; }

@@ -252,33 +252,51 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
 
   // --- Frame neon box bersama (foto referensi bengkel) ---
 
-  // Tekstur garis halus berulang untuk profil aluminium silver bergaris.
-  function ribbedTexture(repeatX: number): InstanceType<typeof THREE.CanvasTexture> {
-    const tex = canvasTexture(128, 64, (ctx, w, h) => {
-      ctx.fillStyle = '#bcc3c8';
+  // Tekstur alur profil aluminium silver bergaris. Alur mengikuti arah
+  // panjang rel dengan delapan alur melintasi lebar muka rel (repeat
+  // 1x1, karena UV muka rel membentang 0..1 melintasi lebar profil),
+  // plus bump map kontras tinggi terpisah agar alur terbaca dari jarak
+  // kamera viewer. Rel tegak memakai tekstur yang diputar 90 derajat.
+  function ribbedSilverMat(vertical = false): StdMat {
+    const colorTex = canvasTexture(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#c9ced3';
       ctx.fillRect(0, 0, w, h);
-      for (let x = 0; x < w; x += 8) {
-        ctx.fillStyle = '#98a1a7';
-        ctx.fillRect(x, 0, 2, h);
-        ctx.fillStyle = '#d5dbdf';
-        ctx.fillRect(x + 3, 0, 1, h);
+      for (let y = 0; y < h; y += 32) {
+        ctx.fillStyle = '#6e767e';
+        ctx.fillRect(0, y, w, 5);
+        ctx.fillStyle = '#f4f6f7';
+        ctx.fillRect(0, y + 5, w, 3);
+        ctx.fillStyle = 'rgba(150,157,165,0.55)';
+        ctx.fillRect(0, y + 12, w, 10);
       }
     });
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(repeatX, 1);
-    return tex;
-  }
-
-  function ribbedSilverMat(repeatX = 6): StdMat {
-    const tex = ribbedTexture(repeatX);
+    const bumpTex = canvasTexture(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#8a8a8a';
+      ctx.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 32) {
+        ctx.fillStyle = '#141414';
+        ctx.fillRect(0, y, w, 6);
+        ctx.fillStyle = '#e8e8e8';
+        ctx.fillRect(0, y + 6, w, 4);
+      }
+    });
+    [colorTex, bumpTex].forEach((t) => {
+      t.wrapS = THREE.RepeatWrapping;
+      t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(1, 1);
+      t.anisotropy = 8;
+      if (vertical) {
+        t.center.set(0.5, 0.5);
+        t.rotation = Math.PI / 2;
+      }
+    });
     return std({
-      map: tex,
-      bumpMap: tex,
-      bumpScale: 0.6,
-      color: 0xe8ecee,
-      roughness: 0.46,
-      metalness: 0.82,
+      map: colorTex,
+      bumpMap: bumpTex,
+      bumpScale: 1.2,
+      color: 0xffffff,
+      roughness: 0.42,
+      metalness: 0.7,
     });
   }
 
@@ -296,8 +314,8 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
   function buildBoxFrame(w: number, h: number, depth: number): Group {
     const group = new THREE.Group();
     const rail = 0.16;
-    const railH = ribbedSilverMat(Math.max(4, Math.round(w * 2)));
-    const railV = ribbedSilverMat(Math.max(3, Math.round(h * 2)));
+    const railH = ribbedSilverMat(false);
+    const railV = ribbedSilverMat(true);
     // Panel belakang.
     groupBox(group, w - 0.04, h - 0.04, 0.05, backPanelMat, 0, 0, -depth / 2 + 0.03);
     // Rel atas dan bawah.
@@ -766,94 +784,53 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     };
   }
 
-  // Custom: ekstrusi siluet monogram TDK (aproksimasi bezier huruf T),
-  // muka bertekstur logo emas resmi, tepi silver mengikuti bentuk.
+  // Custom: ekstrusi kontur siluet logo TDK resmi hasil tracing alpha
+  // (TDK_SHAPE_POINTS, lebar 2 satuan). Muka emas menyala mengikuti
+  // warna logo, tepi silver mengikuti bentuk, tanpa geometri lain
+  // yang berpotongan. Skala 1.6 membuat lebar akhir 3.2 satuan.
   async function buildNeonBoxCustom(): Promise<void> {
     addShopFacade();
-    const { LOGO_TDK } = await import('../data/logo');
+    const { TDK_SHAPE_POINTS } = await import('../data/tdk-shape');
     const shape = new THREE.Shape();
-    shape.moveTo(-1.4, 1.2);
-    shape.lineTo(1.4, 1.2);
-    shape.bezierCurveTo(1.46, 0.86, 1.4, 0.63, 1.14, 0.55);
-    shape.bezierCurveTo(0.74, 0.44, 0.45, 0.5, 0.34, 0.34);
-    shape.bezierCurveTo(0.28, -0.02, 0.3, -0.62, 0.42, -1.06);
-    shape.bezierCurveTo(0.47, -1.21, 0.3, -1.26, 0, -1.26);
-    shape.bezierCurveTo(-0.3, -1.26, -0.47, -1.21, -0.42, -1.06);
-    shape.bezierCurveTo(-0.3, -0.62, -0.28, -0.02, -0.34, 0.34);
-    shape.bezierCurveTo(-0.45, 0.5, -0.74, 0.44, -1.14, 0.55);
-    shape.bezierCurveTo(-1.4, 0.63, -1.46, 0.86, -1.4, 1.2);
-    const depth = 0.3;
+    shape.moveTo(TDK_SHAPE_POINTS[0][0], TDK_SHAPE_POINTS[0][1]);
+    TDK_SHAPE_POINTS.slice(1).forEach(([x, y]) => shape.lineTo(x, y));
+    shape.closePath();
+    const depth = 0.18;
     const geo = new THREE.ExtrudeGeometry(shape, {
       depth,
       bevelEnabled: true,
-      bevelThickness: 0.02,
-      bevelSize: 0.018,
+      bevelThickness: 0.012,
+      bevelSize: 0.01,
       bevelSegments: 2,
-      curveSegments: 24,
+      curveSegments: 8,
     });
-    geo.computeBoundingBox();
-    const bb = geo.boundingBox;
-    if (bb) {
-      const gw = bb.max.x - bb.min.x;
-      const gh = bb.max.y - bb.min.y;
-      // Petakan UV muka ke kotak pembatas bentuk agar logo utuh.
-      const uv = geo.getAttribute('uv');
-      const pos = geo.getAttribute('position');
-      for (let i = 0; i < uv.count; i++) {
-        uv.setXY(i, (pos.getX(i) - bb.min.x) / gw, (pos.getY(i) - bb.min.y) / gh);
-      }
-      geo.translate(-(bb.min.x + gw / 2), -(bb.min.y + gh / 2), -depth / 2);
-    }
-    const img = new Image();
-    await new Promise<void>((resolve) => {
-      img.onload = () => resolve();
-      img.onerror = () => resolve();
-      img.src = LOGO_TDK;
-    });
-    const tex = canvasTexture(640, 560, (ctx, w, h) => {
-      ctx.fillStyle = '#12363f';
-      ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = 'rgba(233,197,162,0.5)';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(18, 18, w - 36, h - 36);
-      if (img.complete && img.naturalWidth > 0) {
-        const scale = Math.min((w * 0.72) / img.naturalWidth, (h * 0.72) / img.naturalHeight);
-        const dw = img.naturalWidth * scale;
-        const dh = img.naturalHeight * scale;
-        ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-      } else {
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#e9c5a2';
-        ctx.font = '700 150px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
-        ctx.fillText('TDK', w / 2, h / 2 + 50);
-      }
-    });
+    geo.translate(0, 0, -depth / 2);
     const faceMat = std({
-      map: tex,
-      emissiveMap: tex,
-      emissive: new THREE.Color(0xffe9c4),
+      color: 0xd9a441,
+      emissive: new THREE.Color(0xffc766),
       emissiveIntensity: 0,
-      roughness: 0.35,
-      metalness: 0.1,
+      roughness: 0.3,
+      metalness: 0.55,
     });
     const mesh = new THREE.Mesh(geo, [faceMat, plainSilverMat]);
+    mesh.scale.setScalar(1.6);
     mesh.position.set(0, 2.0, -0.28);
     scene.add(mesh);
-    // Standoff ke dinding.
-    [-0.9, 0.9].forEach((x) => {
+    // Standoff ke dinding, di belakang badan bentuk.
+    [-1.1, 1.1].forEach((x) => {
       const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.28, 8), darkMetalMat);
       rod.rotation.x = Math.PI / 2;
       rod.position.set(x, 2.0, -0.5);
       scene.add(rod);
     });
-    const glow = glowPlane(4.6, 4.0, 0xffd9a0, 0, 2.0, -0.08);
+    const glow = glowPlane(4.6, 3.2, 0xffd9a0, 0, 2.0, -0.08);
     point.position.set(0, 2.0, 1.8);
     target.set(0, 0.8, 0);
     fitHalfW = 4.8;
     fitHalfH = 3.2;
     baseAz = 0.26;
     applyState = (v) => {
-      faceMat.emissiveIntensity = 1.5 * v;
+      faceMat.emissiveIntensity = 1.35 * v;
       point.intensity = 9 * v;
       glow.opacity = 0.28 * v;
       hemi.intensity = 0.5 - 0.12 * v;

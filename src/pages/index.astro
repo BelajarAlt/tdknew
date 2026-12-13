@@ -1,7 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import HeroSign from '../components/HeroSign.astro';
-import IntroOverlay from '../components/IntroOverlay.astro';
+import ScrollScene from '../components/ScrollScene.astro';
 import ProductGrid from '../components/ProductGrid.astro';
 import { SERVICE_GROUPS, SERVICE_MAP } from '../data/services';
 import { REGIONS } from '../data/regions';
@@ -36,29 +35,9 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
   description="CV. Talenta Daya Kreasi: neon box, huruf timbul, dan reklame murah berkualitas dari Serang, Banten, sejak 2008. 1.000+ klien dari UMKM sampai brand besar. Rating Google 4.8."
   path="/"
 >
-  <IntroOverlay />
-  <section class="hero-full" data-hero-full>
-    <HeroSign variant="fullscreen" />
-    <div class="hero-overlay wrap">
-      <div class="hero-panel">
-        <h1>Neon Box dan Huruf Timbul Murah Berkualitas di Serang, Banten</h1>
-        <p class="lead">Sejak 2008, CV. Talenta Daya Kreasi membuat dan memasang neon box, huruf timbul, dan reklame untuk 1.000+ klien, dari UMKM sampai brand besar dan instansi. Harganya bersaing, pengerjaannya rapi, dan hasilnya tahan lama, karena semua dikerjakan di workshop sendiri di Serang.</p>
-        <div class="hero-cta">
-          <a class="btn btn-wa" href={wa} target="_blank" rel="noopener"><svg class="wa-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1 2.9 1.2 3.1c.1.2 2 3.2 5 4.4.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.4M12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.8 9.8 0 1 1 8.3 4.6m0-21.6C5.5.2.2 5.5.2 12c0 2.1.6 4.1 1.6 5.9L.1 24l6.3-1.7A11.8 11.8 0 1 0 12 .2"/></svg>Minta penawaran via WhatsApp</a>
-          <a class="text-link hero-text-link" href="/proyek/">Lihat pekerjaan kami</a>
-        </div>
-        <dl class="hero-specs">
-          <div><dt class="spec-label on-dark">Rating Google</dt><dd>{GOOGLE_RATING}</dd></div>
-          <div><dt class="spec-label on-dark">Berdiri</dt><dd>{FOUNDED}</dd></div>
-          <div><dt class="spec-label on-dark">Klien</dt><dd>1.000+</dd></div>
-        </dl>
-        <p class="replay-intro"><button type="button" class="text-link hero-text-link" data-replay-intro>Putar ulang intro toko malam</button></p>
-      </div>
-    </div>
-    <p class="scroll-hint" data-scroll-hint aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>Gulir ke bawah</p>
-  </section>
+  <ScrollScene />
 
-  <section class="wrap" aria-label="Fakta Talenta Neon Box">
+  <section class="wrap chapter" data-chapter aria-label="Fakta Talenta Neon Box">
     <div class="ruler" aria-hidden="true" style="margin-top:30px"></div>
     <div class="spec-strip">
       <dl>
@@ -70,7 +49,7 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
     </div>
   </section>
 
-  <section class="section wrap" aria-labelledby="layanan-judul">
+  <section class="section wrap chapter" data-chapter aria-labelledby="layanan-judul">
     <div class="section-head">
       <h2 id="layanan-judul">Layanan workshop</h2>
       <div class="ruler" aria-hidden="true"></div>
@@ -95,7 +74,7 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
     ))}
   </section>
 
-  <section class="section wrap" aria-labelledby="ilustrasi-judul">
+  <section class="section wrap chapter" data-chapter aria-labelledby="ilustrasi-judul">
     <div class="section-head">
       <h2 id="ilustrasi-judul">Ilustrasi 3D produk</h2>
       <div class="ruler" aria-hidden="true"></div>
@@ -104,7 +83,7 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
     <ProductGrid items={PRODUCT_ITEMS} />
   </section>
 
-  <section class="section wrap" aria-labelledby="proyek-judul">
+  <section class="section wrap chapter" data-chapter aria-labelledby="proyek-judul">
     <div class="section-head">
       <h2 id="proyek-judul">Pekerjaan terpasang</h2>
       <div class="ruler" aria-hidden="true"></div>
@@ -148,7 +127,7 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
     <p style="margin-top:18px"><a class="text-link" href="/proyek/">Baca 10 studi kasus proyek</a></p>
   </section>
 
-  <section class="section wrap" aria-labelledby="klien-judul">
+  <section class="section wrap chapter" data-chapter aria-labelledby="klien-judul">
     <div class="section-head">
       <h2 id="klien-judul">Brand dan instansi klien kami</h2>
       <div class="ruler" aria-hidden="true"></div>
@@ -167,7 +146,7 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
   </section>
 
   {REVIEWS.length > 0 && (
-    <section class="section wrap" aria-labelledby="ulasan-judul">
+    <section class="section wrap chapter" data-chapter aria-labelledby="ulasan-judul">
       <div class="section-head">
         <h2 id="ulasan-judul">Kata pelanggan di Google</h2>
         <div class="ruler" aria-hidden="true"></div>
@@ -192,7 +171,7 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
     </section>
   )}
 
-  <section class="section wrap" aria-labelledby="proses-judul">
+  <section class="section wrap chapter" data-chapter aria-labelledby="proses-judul">
     <div class="section-head">
       <h2 id="proses-judul">Prosedur Kerja</h2>
       <div class="ruler" aria-hidden="true"></div>
@@ -221,7 +200,7 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
     </ol>
   </section>
 
-  <section class="section wrap" aria-labelledby="wilayah-judul">
+  <section class="section wrap chapter" data-chapter aria-labelledby="wilayah-judul">
     <div class="section-head">
       <h2 id="wilayah-judul">Wilayah pemasangan</h2>
       <div class="ruler" aria-hidden="true"></div>
@@ -263,86 +242,6 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
   </section>
 
   <style>
-    /* Hero satu layar penuh: tinggi layar dikurangi tinggi header sticky
-       (--header-h diukur ulang oleh script agar persis satu layar).
-       Adegan HeroSign fullscreen menjadi latar, konten melayang di atasnya
-       dalam panel gradasi gelap agar teks terbaca AA di mobile dan desktop. */
-    .hero-full {
-      --header-h: 77px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      min-height: calc(100vh - var(--header-h));
-      min-height: calc(100dvh - var(--header-h));
-      overflow: hidden;
-      background: #0b242c;
-    }
-    .hero-overlay {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      padding-top: 36px;
-      padding-bottom: 84px;
-      pointer-events: none;
-    }
-    .hero-panel {
-      pointer-events: auto;
-      max-width: 620px;
-      padding: 28px 28px 20px;
-      border-radius: var(--radius);
-      border: 1px solid rgba(233, 197, 162, 0.4);
-      border-left: 4px solid var(--copper);
-      background: linear-gradient(155deg, rgba(11, 36, 44, 0.92), rgba(18, 54, 63, 0.84));
-      color: var(--cream);
-    }
-    .hero-panel h1 { color: var(--cream); text-transform: uppercase; margin-bottom: 0.35em; }
-    .hero-panel .lead { color: var(--cream); margin-bottom: 0; }
-    .hero-panel .hero-cta { margin-top: 20px; }
-    .hero-text-link { color: var(--tan); }
-    .hero-text-link:hover { color: #fff; }
-    button.hero-text-link { color: var(--tan); }
-    button.hero-text-link:hover { color: #fff; }
-    .hero-specs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 34px;
-      margin: 20px 0 4px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(233, 197, 162, 0.4);
-    }
-    .hero-specs div { margin: 0; }
-    .hero-specs dt { margin-bottom: 2px; }
-    .hero-specs dd {
-      margin: 0;
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 1.45rem;
-      line-height: 1.05;
-      color: var(--cream);
-    }
-    .hero-panel .replay-intro { margin-top: 10px; }
-    .scroll-hint {
-      position: absolute;
-      z-index: 3;
-      left: 50%;
-      bottom: 18px;
-      transform: translateX(-50%);
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      margin: 0;
-      padding: 8px 14px;
-      border-radius: var(--radius);
-      background: rgba(11, 36, 44, 0.85);
-      border: 1px solid rgba(233, 197, 162, 0.4);
-      color: var(--cream);
-      font-size: 0.92rem;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-      transition: opacity 0.3s ease, visibility 0.3s ease;
-    }
-    .scroll-hint.is-hidden { opacity: 0; visibility: hidden; }
     .service-group { margin-bottom: 30px; }
     .service-group-title {
       font-size: 1.15rem;
@@ -362,37 +261,45 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
       text-transform: uppercase;
       line-height: 1.05;
     }
-    @media (max-width: 760px) {
-      .hero-full { align-items: flex-end; }
-      .hero-overlay { padding-top: 120px; padding-bottom: 124px; }
-      .hero-panel { max-width: none; padding: 22px 20px 16px; }
-      .hero-panel h1 { font-size: clamp(2rem, 9vw, 2.6rem); }
-      .hero-panel .lead { font-size: 1.02rem; }
-      /* Di atas baris tombol WhatsApp melayang agar tidak tumpang tindih. */
-      .scroll-hint { bottom: 78px; }
+    /* Bab-bab setelah panggung scroll-scene: reveal lembut saat masuk
+       viewport. Keadaan tersembunyi hanya aktif setelah JS memasang
+       kelas js-chapters, jadi tanpa JS semua bab tampil utuh. */
+    html.js-chapters .chapter {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    html.js-chapters .chapter.is-inview {
+      opacity: 1;
+      transform: none;
     }
     @media (prefers-reduced-motion: reduce) {
-      .scroll-hint { transition: none; }
+      html.js-chapters .chapter {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
     }
   </style>
 
   <script>
-    // Ukur tinggi header sticky agar hero persis satu layar, dan
-    // sembunyikan petunjuk gulir setelah pengguna mulai scroll.
+    // Reveal bab-bab halaman saat masuk viewport.
     (() => {
-      const hero = document.querySelector('[data-hero-full]');
-      const header = document.querySelector('.site-header');
-      const hint = document.querySelector('[data-scroll-hint]');
-      const measure = () => {
-        if (hero && header) hero.style.setProperty('--header-h', `${header.offsetHeight}px`);
-      };
-      measure();
-      window.addEventListener('resize', measure, { passive: true });
-      const onScroll = () => {
-        if (hint) hint.classList.toggle('is-hidden', window.scrollY > 40);
-      };
-      onScroll();
-      window.addEventListener('scroll', onScroll, { passive: true });
+      const chapters = Array.from(document.querySelectorAll('[data-chapter]'));
+      if (!chapters.length || !('IntersectionObserver' in window)) return;
+      document.documentElement.classList.add('js-chapters');
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-inview');
+              io.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: '0px 0px -6% 0px' },
+      );
+      chapters.forEach((c) => io.observe(c));
     })();
 
     document.querySelectorAll('[data-carousel]').forEach((root) => {

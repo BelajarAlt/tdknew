@@ -268,10 +268,17 @@ const uid = Math.random().toString(36).slice(2, 9);
   import { createProductScene, type ProductSceneApi } from '../lib/product-scenes';
 
   // Manajer konteks WebGL bersama untuk semua viewer di halaman: maksimal
-  // 6 konteks aktif bersamaan. Viewer dibuat saat masuk zona dekat
-  // viewport (rootMargin 400px) dan slot tersedia; bila penuh, viewer
-  // mengantre. Viewer yang keluar jauh (rootMargin 1200px tidak lagi
-  // beririsan) di-dispose dan slotnya dibebaskan untuk antrean.
+  // 6 konteks aktif bersamaan. Penjadwal (schedule) memberi slot pertama
+  // ke viewer yang benar-benar terlihat di viewport, lalu viewer yang
+  // dekat (rootMargin 400px). Bila anggaran penuh tetapi ada viewer
+  // terlihat yang menunggu, viewer aktif yang sudah tidak terlihat paling
+  // lama digusur (di-dispose) agar slotnya dipakai viewer terlihat itu.
+  // Ini penting karena zona pelepasan jauh (1200px) bisa lebih besar dari
+  // bentang grid, sehingga slot tidak akan pernah bebas hanya dengan
+  // menunggu viewer lama keluar zona jauh. Klik toggle atau sentuhan
+  // pada viewer yang belum terinisialisasi menandainya prioritas dan
+  // memicu inisialisasi segera dengan penggusuran yang sama. Viewer yang
+  // keluar jauh (rootMargin 1200px tidak lagi beririsan) di-dispose.
   const MAX_CONTEXTS = 6;
   const LOADING_NOTE = 'Memuat ilustrasi 3D...';
   const FAILED_NOTE =
@@ -295,10 +302,12 @@ const uid = Math.random().toString(36).slice(2, 9);
     releaseAfterCreate: boolean;
     failed: boolean;
     hasSlot: boolean;
+    priority: boolean;
+    lastVisibleAt: number;
+    ratio: number;
   }
 
   const entries: ViewerEntry[] = [];
-  const queue: ViewerEntry[] = [];
   let activeContexts = 0;
 
   function freshCanvas(entry: ViewerEntry): void {
@@ -329,24 +338,76 @@ const uid = Math.random().toString(36).slice(2, 9);
     entry.hint?.remove();
   }
 
-  function processQueue(): void {
-    while (activeContexts < MAX_CONTEXTS && queue.length > 0) {
-      const next = queue.shift();
-      if (!next) break;
-      if (next.near && !next.api && !next.creating && !next.failed) {
-        void createEntry(next);
-      }
-    }
+  function waitingCandidates(): ViewerEntry[] {
+    return entries
+      .filter((e) => e.near && !e.api && !e.creating && !e.failed)
+      .sort((a, b) => {
+        const score = (e: ViewerEntry): number => (e.visible ? 2 : 0) + (e.priority ? 1 : 0);
+        return score(b) - score(a) || b.ratio - a.ratio;
+      });
   }
 
-  function requestSlot(entry: ViewerEntry): void {
-    if (entry.failed || entry.api || entry.creating) return;
-    if (activeContexts < MAX_CONTEXTS) {
-      void createEntry(entry);
-    } else if (!queue.includes(entry)) {
-      queue.push(entry);
-      showLoading(entry);
+  // Korban penggusuran untuk seorang kandidat: viewer aktif yang sudah
+  // tidak terlihat lebih dulu (paling lama tidak terlihat). Bila semua
+  // viewer aktif masih terlihat sebagian, kandidat yang terlihat lebih
+  // penuh boleh menggusur viewer dengan rasio terlihat jauh lebih kecil
+  // (misalnya kartu yang tinggal seujung di tepi viewport), agar kartu
+  // yang sedang diperhatikan pengunjung tidak menunggu kartu tepi.
+  // Viewer yang sedang dibuat tidak digusur di sini.
+  function evictionVictim(candidate: ViewerEntry): ViewerEntry | null {
+    const pool = entries.filter((e) => e.api && e.hasSlot && e !== candidate);
+    const hidden = pool
+      .filter((e) => !e.visible)
+      .sort((a, b) => a.lastVisibleAt - b.lastVisibleAt);
+    if (hidden.length > 0) return hidden[0];
+    if (candidate.priority || candidate.ratio > 0.25) {
+      // Enam slot selalu dipegang kartu dengan rasio terlihat
+      // tertinggi; kartu tepi yang baru terlihat seujung menunggu
+      // sampai scroll menaikkannya, bukan mengunci kartu penuh.
+      const barely = pool
+        .filter((e) => e.ratio < candidate.ratio - 0.02)
+        .sort((a, b) => a.ratio - b.ratio || a.lastVisibleAt - b.lastVisibleAt);
+      return barely[0] ?? null;
     }
+    return null;
+  }
+
+  function schedule(): void {
+    // 1) Isi slot bebas dengan kandidat terbaik (terlihat dulu).
+    let candidates = waitingCandidates();
+    while (activeContexts < MAX_CONTEXTS && candidates.length > 0) {
+      const next = candidates.shift();
+      if (!next) break;
+      void createEntry(next);
+      candidates = waitingCandidates();
+    }
+    // 2) Anggaran penuh: bila ada kandidat terlihat atau prioritas yang
+    // menunggu, gusur viewer aktif yang tidak terlihat agar kandidat
+    // itu terinisialisasi sekarang, bukan menunggu zona jauh.
+    candidates = waitingCandidates().filter((e) => e.visible || e.priority);
+    while (candidates.length > 0) {
+      const next = candidates[0];
+      const victim = evictionVictim(next);
+      if (!victim) break;
+      releaseEntry(victim);
+      candidates.shift();
+      if (activeContexts < MAX_CONTEXTS) {
+        void createEntry(next);
+      }
+      candidates = waitingCandidates().filter((e) => e.visible || e.priority);
+    }
+    // Kandidat yang masih menunggu tetap menampilkan placeholder muat.
+    waitingCandidates().forEach((e) => showLoading(e));
+  }
+
+  function requestSlot(entry: ViewerEntry, priority = false): void {
+    if (entry.failed || entry.api || entry.creating) return;
+    if (priority) {
+      entry.priority = true;
+      entry.near = true;
+    }
+    showLoading(entry);
+    schedule();
   }
 
   async function createEntry(entry: ViewerEntry): Promise<void> {
@@ -365,8 +426,12 @@ const uid = Math.random().toString(36).slice(2, 9);
         initialState: entry.stateTarget,
         onFirstDrag: () => entry.hint?.classList.add('is-hidden'),
         onFail: () => {
-          if (entry.api) releaseEntry(entry, true);
-          else showFailed(entry);
+          if (entry.api) {
+            releaseEntry(entry, true);
+            schedule();
+          } else {
+            showFailed(entry);
+          }
         },
       });
       entry.creating = false;
@@ -377,15 +442,14 @@ const uid = Math.random().toString(36).slice(2, 9);
         activeContexts -= 1;
         freshCanvas(entry);
         showLoading(entry);
-        processQueue();
-        if (entry.near && !entry.failed) requestSlot(entry);
+        schedule();
         return;
       }
       if (entry.failed) {
         api.dispose();
         entry.hasSlot = false;
         activeContexts -= 1;
-        processQueue();
+        schedule();
         return;
       }
       entry.api = api;
@@ -398,13 +462,12 @@ const uid = Math.random().toString(36).slice(2, 9);
       entry.hasSlot = false;
       activeContexts -= 1;
       showFailed(entry);
-      processQueue();
+      schedule();
     }
   }
 
   function releaseEntry(entry: ViewerEntry, permanent = false): void {
-    const queuedAt = queue.indexOf(entry);
-    if (queuedAt >= 0) queue.splice(queuedAt, 1);
+    entry.priority = false;
     if (entry.creating) {
       entry.releaseAfterCreate = true;
       return;
@@ -424,7 +487,8 @@ const uid = Math.random().toString(36).slice(2, 9);
     } else {
       showLoading(entry);
     }
-    processQueue();
+    // Pemanggil yang membebaskan slot bertanggung jawab memanggil
+    // schedule() agar slot bebas langsung dipakai kandidat menunggu.
   }
 
   function setEntryState(entry: ViewerEntry, on: boolean, announce: boolean): void {
@@ -471,9 +535,20 @@ const uid = Math.random().toString(36).slice(2, 9);
       releaseAfterCreate: false,
       failed: false,
       hasSlot: false,
+      priority: false,
+      lastVisibleAt: 0,
+      ratio: 0,
     };
     entry.buttons.forEach((btn) => {
-      btn.addEventListener('click', () => setEntryState(entry, btn.dataset.stateBtn === 'on', true));
+      btn.addEventListener('click', () => {
+        setEntryState(entry, btn.dataset.stateBtn === 'on', true);
+        // Klik toggle pada viewer yang belum terinisialisasi adalah
+        // permintaan prioritas: inisialisasi sekarang juga.
+        if (!entry.api && !entry.failed) requestSlot(entry, true);
+      });
+    });
+    entry.stage.addEventListener('pointerdown', () => {
+      if (!entry.api && !entry.failed) requestSlot(entry, true);
     });
     setEntryState(entry, true, false);
     entries.push(entry);
@@ -488,6 +563,7 @@ const uid = Math.random().toString(36).slice(2, 9);
           if (!entry) return;
           entry.near = item.isIntersecting;
           if (item.isIntersecting) requestSlot(entry);
+          else schedule();
         });
       },
       { rootMargin: '400px', threshold: 0 },
@@ -499,7 +575,10 @@ const uid = Math.random().toString(36).slice(2, 9);
           if (!entry) return;
           if (!item.isIntersecting) {
             entry.near = false;
-            if (!entry.failed) releaseEntry(entry);
+            if (!entry.failed) {
+              releaseEntry(entry);
+              schedule();
+            }
           }
         });
       },
@@ -510,11 +589,25 @@ const uid = Math.random().toString(36).slice(2, 9);
         observed.forEach((item) => {
           const entry = entryByStage.get(item.target as HTMLElement);
           if (!entry) return;
-          entry.visible = item.isIntersecting;
-          entry.api?.setVisible(item.isIntersecting);
+          entry.ratio = item.intersectionRatio;
+          const nowVisible = item.intersectionRatio > 0.05;
+          const wasVisible = entry.visible;
+          entry.visible = nowVisible;
+          if (nowVisible) {
+            if (!wasVisible) entry.lastVisibleAt = Date.now();
+            entry.near = true;
+            entry.api?.setVisible(true);
+            if (!entry.api && !entry.failed) requestSlot(entry);
+            else schedule();
+          } else {
+            entry.api?.setVisible(false);
+            // Viewer ini baru saja tidak terlihat: beri kesempatan
+            // penjadwal menggusurnya demi kandidat yang terlihat.
+            schedule();
+          }
         });
       },
-      { threshold: 0.05 },
+      { threshold: [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1] },
     );
     entries.forEach((entry) => {
       nearObserver.observe(entry.stage);
@@ -522,9 +615,9 @@ const uid = Math.random().toString(36).slice(2, 9);
       visibleObserver.observe(entry.stage);
     });
   } else {
-    entries.forEach((entry) => {
+    entries.forEach((entry, index) => {
       entry.near = true;
-      entry.visible = true;
+      entry.visible = index < MAX_CONTEXTS;
       requestSlot(entry);
     });
   }
