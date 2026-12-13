@@ -1,5 +1,6 @@
 ---
 import { SITE_URL, BUSINESS_NAME, BRAND_NAME, ADDRESS, HOURS_TEXT, SUNDAY_TEXT, MAPS_URL, AREAS, FOUNDED, WA_DEFAULT, WA_DISPLAY } from '../config';
+import { LOGO_TDK } from '../data/logo';
 
 interface Props {
   title: string;
@@ -66,13 +67,12 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/icon-512.png', SITE_URL).toString()} />
+    <meta property="og:image" content={new URL('/favicon.svg', SITE_URL).toString()} />
     <meta property="og:site_name" content={`${BRAND_NAME}, ${BUSINESS_NAME}`} />
     <meta property="og:locale" content="id_ID" />
     <meta name="twitter:card" content="summary" />
@@ -85,7 +85,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" href="/" aria-label="Talenta Neon Box, beranda">
-          <img class="brand-logo" src="/logo-tdk.png" alt="" width="73" height="34" />
+          <img class="brand-logo" src={LOGO_TDK} alt="" width="73" height="34" />
           <span class="brand-text">
             <span class="brand-word">TALENTA NEON BOX</span>
             <span class="brand-sub">SERANG · BANTEN</span>
@@ -121,7 +121,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
 
     <footer class="site-footer">
       <div class="wrap">
-        <p class="footer-brand"><img class="footer-logo" src="/logo-tdk.png" alt="" width="95" height="44" /><span class="footer-sign">TALENTA NEON BOX</span></p>
+        <p class="footer-brand"><img class="footer-logo" src={LOGO_TDK} alt="" width="95" height="44" /><span class="footer-sign">TALENTA NEON BOX</span></p>
         <p class="footer-legal">{BUSINESS_NAME}. Jasa pembuatan dan pemasangan neon box, huruf timbul, dan reklame sejak {FOUNDED}.</p>
         <div class="footer-facts">
           <p><span class="spec-label on-dark">Workshop</span><br />{ADDRESS}</p>
