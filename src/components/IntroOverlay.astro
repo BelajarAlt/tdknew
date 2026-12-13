@@ -1,0 +1,443 @@
+---
+// IntroOverlay: pembuka fullscreen beranda sesuai arahan pemilik.
+// Pengunjung melihat toko malam tanpa signage, memencet saklar, signage
+// menyala dengan zoom kamera, lalu masuk ke landing page.
+// Overlay tersembunyi secara default dan hanya ditampilkan JavaScript,
+// jadi tanpa JS (termasuk crawler) beranda tampil utuh seperti biasa.
+// Tampil sekali per sesi; Esc dan tombol lewati selalu tersedia.
+import { LOGO_TDK } from '../data/logo';
+const fontUrl = `${import.meta.env.BASE_URL}fonts/helvetiker_regular.typeface.json`;
+---
+
+<div class="intro" data-intro data-font-url={fontUrl} hidden>
+  <div class="intro-stage" data-intro-stage>
+    <canvas
+      data-intro-canvas
+      role="img"
+      aria-label="Simulasi 3D fasad toko pada malam hari tanpa signage. Papan nama gelap kosong dan toko sulit dikenali dari jalan."></canvas>
+    <div class="intro-loading" data-intro-loading aria-hidden="true">
+      <p class="intro-loading-text">Memuat simulasi 3D...</p>
+    </div>
+  </div>
+
+  <img class="intro-logo" src={LOGO_TDK} alt="" width="86" height="40" />
+
+  <button class="intro-skip" type="button" data-intro-skip>Lewati intro</button>
+
+  <div class="intro-panel">
+    <p class="intro-line" data-intro-line>Toko Anda di malam hari.</p>
+    <button
+      class="intro-switch"
+      type="button"
+      role="switch"
+      aria-checked="false"
+      data-intro-switch>
+      <span class="intro-switch-track" aria-hidden="true"><span class="intro-switch-thumb"></span></span>
+      <span class="intro-switch-label">Nyalakan signage</span>
+    </button>
+    <p class="intro-hint" data-intro-hint>Pencet saklarnya, atau klik saklar di dinding toko.</p>
+    <p class="intro-after" data-intro-after hidden>Toko Anda, terlihat dari jalan.</p>
+    <button class="intro-enter" type="button" data-intro-enter hidden>Masuk ke website</button>
+  </div>
+
+  <p class="sr-only" data-intro-live aria-live="polite"></p>
+</div>
+
+<style>
+  .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    height: 100dvh;
+    background: #0a2129;
+    color: var(--cream, #ffeed9);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .intro[hidden] {
+    display: none;
+  }
+  .intro.is-leaving {
+    opacity: 0;
+    transform: translateY(-2.5%);
+    pointer-events: none;
+  }
+
+  .intro-stage {
+    position: absolute;
+    inset: 0;
+  }
+  .intro canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  .intro canvas:active {
+    cursor: grabbing;
+  }
+  .intro[data-ready="true"] canvas {
+    opacity: 1;
+  }
+
+  .intro-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 50% 38%, #14333f 0%, #0a2129 62%);
+  }
+  .intro[data-ready="true"] .intro-loading {
+    display: none;
+  }
+  .intro-loading-text {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--tan, #e9c5a2);
+  }
+
+  .intro-logo {
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    width: 86px;
+    height: 40px;
+    object-fit: contain;
+  }
+
+  .intro-skip {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 2px solid rgba(233, 197, 162, 0.55);
+    border-radius: var(--radius, 2px);
+    background: rgba(10, 33, 41, 0.72);
+    color: var(--cream, #ffeed9);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .intro-skip:hover {
+    border-color: var(--tan, #e9c5a2);
+  }
+
+  .intro-panel {
+    position: absolute;
+    left: 50%;
+    bottom: max(22px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(92vw, 520px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 20px;
+    background: rgba(10, 33, 41, 0.78);
+    border: 1px solid rgba(233, 197, 162, 0.3);
+    border-radius: var(--radius, 2px);
+    text-align: center;
+  }
+  .intro-line {
+    margin: 0;
+    font-family: var(--font-display, "Barlow Condensed", "Arial Narrow", sans-serif);
+    font-size: clamp(1.5rem, 4.5vw, 2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--cream, #ffeed9);
+  }
+  .intro-hint {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--tan, #e9c5a2);
+  }
+  .intro-after {
+    margin: 0;
+    font-family: var(--font-display, "Barlow Condensed", "Arial Narrow", sans-serif);
+    font-size: clamp(1.4rem, 4vw, 1.8rem);
+    font-weight: 700;
+    color: var(--cream, #ffeed9);
+  }
+
+  /* Saklar HTML besar: target sentuh jauh di atas 44px, sinkron dengan
+     saklar 3D di dinding toko. */
+  .intro-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 56px;
+    padding: 10px 18px 10px 12px;
+    border: 2px solid var(--tan, #e9c5a2);
+    border-radius: var(--radius, 2px);
+    background: transparent;
+    color: var(--cream, #ffeed9);
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .intro-switch-track {
+    position: relative;
+    flex: none;
+    width: 62px;
+    height: 34px;
+    border: 2px solid var(--tan, #e9c5a2);
+    border-radius: 999px;
+    background: #12363f;
+    transition: background 0.25s ease;
+  }
+  .intro-switch-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--tan, #e9c5a2);
+    transition: transform 0.25s ease;
+  }
+  .intro-switch[aria-checked="true"] .intro-switch-track {
+    background: var(--copper, #c18652);
+  }
+  .intro-switch[aria-checked="true"] .intro-switch-thumb {
+    transform: translateX(28px);
+    background: var(--cream, #ffeed9);
+  }
+  .intro-switch[disabled] {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .intro-enter {
+    min-height: 52px;
+    padding: 12px 26px;
+    border: 2px solid var(--cream, #ffeed9);
+    border-radius: var(--radius, 2px);
+    background: var(--cream, #ffeed9);
+    color: var(--teal-deep, #12363f);
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .intro-enter:hover {
+    background: var(--tan, #e9c5a2);
+  }
+
+  .intro-skip:focus-visible,
+  .intro-switch:focus-visible,
+  .intro-enter:focus-visible {
+    outline: 2px solid var(--copper, #c18652);
+    outline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .intro,
+    .intro canvas,
+    .intro-switch-track,
+    .intro-switch-thumb {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { createSignScene, type SignSceneApi } from '../lib/sign-scene';
+
+  const LABEL_OFF =
+    'Simulasi 3D fasad toko pada malam hari tanpa signage. Papan nama gelap kosong dan toko sulit dikenali dari jalan.';
+  const LABEL_ON =
+    'Simulasi 3D fasad toko pada malam hari dengan neon box dan huruf timbul menyala. Nama toko terbaca jelas dari jalan.';
+  const SESSION_KEY = 'tdk-intro-seen';
+
+  const root = document.querySelector<HTMLElement>('[data-intro]');
+  if (root) initIntro(root);
+
+  function initIntro(root: HTMLElement): void {
+    const stage = root.querySelector<HTMLElement>('[data-intro-stage]');
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-intro-canvas]');
+    const switchBtn = root.querySelector<HTMLButtonElement>('[data-intro-switch]');
+    const enterBtn = root.querySelector<HTMLButtonElement>('[data-intro-enter]');
+    const skipBtn = root.querySelector<HTMLButtonElement>('[data-intro-skip]');
+    const line = root.querySelector<HTMLElement>('[data-intro-line]');
+    const hint = root.querySelector<HTMLElement>('[data-intro-hint]');
+    const after = root.querySelector<HTMLElement>('[data-intro-after]');
+    const live = root.querySelector<HTMLElement>('[data-intro-live]');
+    if (!stage || !canvas || !switchBtn || !enterBtn || !skipBtn) return;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let api: SignSceneApi | null = null;
+    let sceneReady = false;
+    let lit = false;
+    let entering = false;
+    let active = false;
+
+    function markSeen(): void {
+      try {
+        sessionStorage.setItem(SESSION_KEY, '1');
+      } catch {
+        // sessionStorage bisa tidak tersedia; intro tetap bisa dilewati.
+      }
+    }
+    function seen(): boolean {
+      try {
+        return sessionStorage.getItem(SESSION_KEY) === '1';
+      } catch {
+        return false;
+      }
+    }
+
+    function lockScroll(): void {
+      document.documentElement.style.overflow = 'hidden';
+    }
+    function unlockScroll(): void {
+      document.documentElement.style.overflow = '';
+    }
+
+    function focusHeading(): void {
+      const h1 = document.querySelector<HTMLElement>('h1');
+      if (h1) {
+        if (!h1.hasAttribute('tabindex')) h1.setAttribute('tabindex', '-1');
+        h1.focus({ preventScroll: true });
+      }
+    }
+
+    function close(focusMain: boolean): void {
+      if (!active) return;
+      active = false;
+      markSeen();
+      api?.setVisible(false);
+      const finish = (): void => {
+        root.hidden = true;
+        root.classList.remove('is-leaving');
+        unlockScroll();
+        if (focusMain) focusHeading();
+      };
+      if (reduced) {
+        finish();
+      } else {
+        root.classList.add('is-leaving');
+        window.setTimeout(finish, 520);
+      }
+    }
+
+    function showEnter(): void {
+      if (after) after.hidden = false;
+      if (hint) hint.hidden = true;
+      enterBtn!.hidden = false;
+      enterBtn!.focus();
+    }
+
+    async function turnOn(): Promise<void> {
+      if (lit || entering) return;
+      lit = true;
+      switchBtn!.setAttribute('aria-checked', 'true');
+      switchBtn!.disabled = true;
+      canvas!.setAttribute('aria-label', LABEL_ON);
+      if (live) live.textContent = 'Signage menyala. Neon box dan huruf timbul kini terlihat dari jalan.';
+      if (!api) {
+        // 3D belum siap atau gagal: jangan mengunci pengunjung.
+        showEnter();
+        return;
+      }
+      api.setLit(1, reduced);
+      if (reduced) {
+        showEnter();
+        return;
+      }
+      // Beri waktu transisi nyala ±700ms, lalu kamera mendekat.
+      await new Promise((resolve) => setTimeout(resolve, 650));
+      await api.playZoomIn(1400);
+      showEnter();
+    }
+
+    function resetState(): void {
+      lit = false;
+      entering = false;
+      switchBtn!.setAttribute('aria-checked', 'false');
+      switchBtn!.disabled = false;
+      enterBtn!.hidden = true;
+      if (after) after.hidden = true;
+      if (hint) hint.hidden = false;
+      canvas!.setAttribute('aria-label', LABEL_OFF);
+      api?.setLit(0, true);
+      api?.resetCamera();
+    }
+
+    async function loadScene(): Promise<void> {
+      if (sceneReady) return;
+      sceneReady = true;
+      try {
+        api = await createSignScene({
+          stage: stage!,
+          canvas: canvas!,
+          fontUrl: root.dataset.fontUrl ?? '/fonts/helvetiker_regular.typeface.json',
+          reduced,
+          initialLit: 0,
+          onFirstDrag: () => undefined,
+          onFail: () => {
+            // WebGL gagal: lewati intro, langsung ke landing page.
+            close(false);
+          },
+          onSwitchPress: () => {
+            void turnOn();
+          },
+        });
+        root.dataset.ready = 'true';
+        if (active) api.setVisible(true);
+        if (lit) api.setLit(1, true);
+      } catch {
+        close(false);
+      }
+    }
+
+    function open(): void {
+      resetState();
+      root.hidden = false;
+      active = true;
+      lockScroll();
+      void loadScene().then(() => {
+        if (active) api?.setVisible(true);
+      });
+      switchBtn!.focus();
+    }
+
+    switchBtn.addEventListener('click', () => {
+      void turnOn();
+    });
+    enterBtn.addEventListener('click', () => {
+      entering = true;
+      close(true);
+    });
+    skipBtn.addEventListener('click', () => close(true));
+    document.addEventListener('keydown', (event) => {
+      if (active && event.key === 'Escape') close(true);
+    });
+    document.querySelectorAll<HTMLElement>('[data-replay-intro]').forEach((el) => {
+      el.addEventListener('click', () => open());
+    });
+
+    if (!seen()) open();
+  }
+</script>

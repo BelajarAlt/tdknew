@@ -6,7 +6,7 @@ Direction supplied by Ma (palette, business facts) and transcribed by Joey. Anti
 
 A signage workshop in Serang that has built and installed signs since 2008. The website should feel like a well-kept workshop and a spec sheet: measured, cut, welded, wired, installed. Not a tech startup, not a template agency.
 
-Reading this as: local services website for shop owners, F&B franchises, and institution procurement staff in Banten, in a workshop-editorial visual language, dial ENERGY 2 / RHYTHM 3 / MOTION 1.
+Reading this as: local services website for shop owners, F&B franchises, and institution procurement staff in Banten, in a workshop-editorial visual language, dial ENERGY 2 / RHYTHM 3 / MOTION 2.
 
 ## Palette (from Ma)
 
@@ -34,11 +34,11 @@ The measurement ruler: a thin copper rule with tick marks (like the ruler on a c
 - One focal point per screen. Whitespace separates; sections vary in composition (RHYTHM 3): hero sign demo, index list, ledger, table, worksheet.
 - Radius: 2px on panels and buttons (cut sheet metal has near-square corners). No pills except the floating WhatsApp button, which keeps a round shape because it is a chat affordance (reason stated).
 - Shadows: none by default; hierarchy from rules, color blocks, and type size. One shadow allowed: the hero sign panel, because a mounted sign casts a shadow on a wall.
-- Glow: exactly one place, the hero lit letters (the product itself glows). Flicker once on load, disabled under prefers-reduced-motion.
+- Glow: only where the product itself glows. The site's main "dealt moment" is the fullscreen homepage intro: a dark night shop without signage, a switch the visitor presses, the signage lighting up with a camera zoom-in, then entry to the landing page. The same lit-sign moment repeats in the hero panel below and in the per-product 3D viewers on service pages, because each one demonstrates the product being sold. No decorative glow anywhere else. Intro rules: homepage only, once per session, always skippable (button and Esc), absent without JavaScript, no zoom under prefers-reduced-motion, and never a lock: if WebGL fails the visitor goes straight to the landing page. Product viewers are labeled as illustrations, never as project photos.
 - Buttons: rectangular, teal fill, cream text, specific labels ("Minta penawaran via WhatsApp", "Kirim spesifikasi ke owner"). No arrows as decoration.
 - No eyebrow pills, no badges, no icon grids. Icons only where functional (WhatsApp glyph, phone, map pin in contact rows), drawn simply.
 - Copy: plain Indonesian, specific numbers only from real sources (rating 4.8 dari 24 ulasan Google, sejak 2008, jam kerja). No em dashes. No buzzwords. Every claim traceable to Ma or the Canva portfolio review.
 
 ## Dials
 
-ENERGY 2 (confident, not shouting), RHYTHM 3 (sections visibly differ), MOTION 1 (hover states and the one hero light moment only).
+ENERGY 2 (confident, not shouting), RHYTHM 3 (sections visibly differ), MOTION 2 (the intro switch-and-zoom moment, the hero light toggle, and product viewer state changes; every motion demonstrates the product, and all of it collapses to instant states under prefers-reduced-motion).

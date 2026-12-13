@@ -141,3 +141,17 @@ Verifikasi putaran ini: `npm run build` sukses (29 halaman). Preview lokal: /, /
 - R-29 PASS: palet inti tetap teal, copper, tan, krem; hijau WhatsApp adalah warna kanal CTA, bukan warna palet halaman.
 - R-30 PASS: tidak meniru produk populer mana pun.
 - R-31 PASS: alasan tiap keputusan besar tertulis di DESIGN.md, komentar CSS, dan laporan ini.
+
+## Putaran 3: Intro fullscreen dan ilustrasi 3D per produk (2026-12-13)
+
+Arahan pemilik: intro fullscreen di beranda (toko malam tanpa signage, saklar dipencet, signage menyala dengan zoom kamera, lalu masuk landing page) dan ilustrasi 3D interaktif untuk setiap produk. DESIGN.md diperbarui: MOTION 2, intro adalah dealt moment utama.
+
+- R-02 PASS: tanpa em dash di teks tampil (0 berkas dist memuat em dash).
+- R-17/R-18 PASS: intro hanya di beranda dan tidak mengunci siapa pun: overlay tersembunyi tanpa JavaScript, tombol "Lewati intro" dan Esc selalu tersedia, sekali per sesi (sessionStorage tdk-intro-seen), WebGL gagal berarti intro dilewati otomatis, reduced-motion tanpa zoom dan nyala instan. Konten beranda tetap server-rendered utuh di bawah overlay, jadi SEO dan crawler tidak terpengaruh.
+- R-19 PASS (dial diperbarui): gerak baru adalah transisi nyala ±700ms, zoom kamera 1400ms easeInOutCubic, dan perubahan keadaan viewer produk. Semuanya mendemonstrasikan produk dan berhenti di luar viewport; reduced-motion mematikannya.
+- R-22 PASS: 11 ilustrasi produk adalah simulasi bentuk dan cahaya produk itu sendiri, berlabel jujur "Ilustrasi 3D interaktif. Bukan foto proyek." Teks pada objek generik (TALENTA, Buka), bukan merek klien.
+- R-25 PASS: saklar intro adalah switch aksesibel (role switch, aria-checked) sinkron dengan saklar 3D yang bisa diklik lewat raycast; fokus berpindah ke tombol masuk lalu ke H1; live region mengumumkan keadaan; target sentuh saklar 56px, tombol lain minimal 44px.
+- R-26 PASS: Three.js tetap lazy (dynamic import saat intro dibuka atau viewer masuk viewport). Chunk three ±189 KB gzip hanya dimuat saat dibutuhkan; sign-scene ±5,2 KB gzip, ProductViewer ±5,2 KB gzip. Overlay menampilkan latar malam, teks, dan saklar HTML sebelum 3D siap.
+- R-35 PASS dengan catatan: build 29 halaman sukses, overlay hanya di dist/index.html, 11 halaman layanan memuat viewer, preview lokal 200 untuk beranda dan halaman layanan contoh. Framing dan keseimbangan cahaya adegan produk belum terverifikasi visual di browser fisik, sama seperti catatan putaran sebelumnya; disarankan cek visual sekali setelah deploy, terutama tabung neon flex dan pantulan stainless.
+- C-2 PASS: semua kontrol berfungsi dari kode: saklar HTML dan 3D, tombol masuk, lewati, Esc, putar ulang intro, drag putar terbatas, toggle Nyala/Mati dan Siang/Malam per produk.
+- C-4 PASS: fallback panel teks untuk setiap viewer, satu frame statis pada reduced-motion, rasio aspek tetap tanpa layout shift.
