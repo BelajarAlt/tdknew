@@ -1,0 +1,48 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { ADDRESS, HOURS_TEXT, SUNDAY_TEXT, MAPS_URL, GOOGLE_RATING, GOOGLE_REVIEWS, CLIENTS, WA_DEFAULT, FOUNDED } from '../config';
+---
+<Layout
+  title="Tentang CV. Talenta Daya Kreasi — Talenta Neon Box Serang Sejak 2008"
+  description="Profil CV. Talenta Daya Kreasi (Talenta Neon Box): workshop neon box, huruf timbul, dan reklame di Cinanggung, Serang, berdiri 2008, ribuan klien, rating Google 4.8."
+  path="/tentang/"
+  breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Tentang', path: '/tentang/' }]}
+>
+  <section class="section wrap">
+    <p class="eyebrow">Tentang</p>
+    <h1>CV. Talenta Daya Kreasi (Talenta Neon Box)</h1>
+    <p class="lead">CV. Talenta Daya Kreasi, dikenal sebagai Talenta Neon Box, adalah usaha jasa pembuatan dan pemasangan neon box, huruf timbul, reklame, dan keperluan advertising lainnya yang berpusat di Serang, Banten, dan berdiri sejak {FOUNDED}.</p>
+
+    <h2>Fakta singkat</h2>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><th>Nama badan usaha</th><td>CV. Talenta Daya Kreasi</td></tr>
+          <tr><th>Nama merek</th><td>Talenta Neon Box</td></tr>
+          <tr><th>Berdiri</th><td>{FOUNDED}</td></tr>
+          <tr><th>Alamat workshop</th><td>{ADDRESS}</td></tr>
+          <tr><th>Jam kerja</th><td>{HOURS_TEXT}; {SUNDAY_TEXT}</td></tr>
+          <tr><th>Layanan</th><td>Neon box, huruf timbul, reklame, papan nama, neon flex, desain, survei, pemasangan, perbaikan/servis, pengurusan pajak reklame</td></tr>
+          <tr><th>Area layanan</th><td>Seluruh Banten (termasuk daerah terpencil dengan biaya pemasangan), DKI Jakarta, dan Jawa Barat</td></tr>
+          <tr><th>Pengalaman</th><td>Ribuan klien; vendor brand berskala besar</td></tr>
+          <tr><th>Rating Google</th><td>{GOOGLE_RATING} dari {GOOGLE_REVIEWS} ulasan — <a href={MAPS_URL} target="_blank" rel="noopener">lihat di Google Maps</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Cara kami bekerja</h2>
+    <p>Semua pekerjaan inti kami kerjakan sendiri: desain, produksi di workshop, pemasangan oleh tim kami, perbaikan, sampai pengurusan pajak reklame. Branding kendaraan dan videotron saat ini kami kerjakan melalui mitra terpilih yang dikoordinasikan Talenta, agar pelanggan tetap berurusan satu pintu.</p>
+    <p>Penawaran dan harga disampaikan langsung oleh owner melalui WhatsApp setelah kebutuhan jelas — bukan oleh perantara. Dengan begitu, bahan, jadwal, dan biaya yang Anda sepakati adalah yang benar-benar kami kerjakan.</p>
+
+    <h2>Klien yang pernah dilayani</h2>
+    <p>Talenta telah menjadi vendor untuk brand berskala besar dan melayani ribuan klien dari berbagai skala usaha. Nama yang boleh kami sebut di antaranya:</p>
+    <p>{CLIENTS.map((c) => <span class="tag">{c}</span>)}</p>
+    <p>Lihat kategori pekerjaan kami di halaman <a href="/proyek/">portofolio</a>.</p>
+
+    <div class="cta-band">
+      <h2>Kenalan lebih lanjut lewat WhatsApp</h2>
+      <p>Sampaikan kebutuhan signage Anda — owner yang akan membalas dan menyampaikan penawarannya.</p>
+      <a class="btn btn-wa" href={WA_DEFAULT} target="_blank" rel="noopener">Chat WhatsApp Owner</a>
+    </div>
+  </section>
+</Layout>

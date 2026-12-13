@@ -1,0 +1,10 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
+
+// Domain sementara sebelum domain .com/.co.id dibeli.
+// Saat domain utama berubah, ganti nilai `site` ini dan SITE_URL di src/config.ts.
+export default defineConfig({
+  site: 'https://talentaneonbox.vercel.app',
+  integrations: [sitemap()],
+});

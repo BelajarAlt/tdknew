@@ -1,0 +1,297 @@
+---
+import { SITE_URL, BUSINESS_NAME, BRAND_NAME, ADDRESS, HOURS_TEXT, SUNDAY_TEXT, MAPS_URL, AREAS, FOUNDED, WA_DEFAULT, WA_DISPLAY } from '../config';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  breadcrumbs?: { name: string; path: string }[];
+  schema?: Record<string, unknown>[];
+  ogType?: string;
+}
+const { title, description, path, breadcrumbs = [], schema = [], ogType = 'website' } = Astro.props;
+const canonical = new URL(path, SITE_URL).toString();
+
+const localBusiness = {
+  '@type': 'LocalBusiness',
+  '@id': `${SITE_URL}/#business`,
+  name: `${BUSINESS_NAME} (${BRAND_NAME})`,
+  legalName: BUSINESS_NAME,
+  alternateName: BRAND_NAME,
+  url: SITE_URL,
+  telephone: '+62-818-767-999',
+  foundingDate: String(FOUNDED),
+  description:
+    'Jasa pembuatan dan pemasangan neon box, huruf timbul, reklame, dan signage dari Serang, Banten, sejak 2008. Melayani Banten, DKI Jakarta, dan Jawa Barat.',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Jalan Trip Jamaksari Gang Merpati Nomor 25 Cinanggung',
+    addressLocality: 'Serang',
+    addressRegion: 'Banten',
+    addressCountry: 'ID',
+  },
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      opens: '09:00',
+      closes: '17:00',
+    },
+  ],
+  areaServed: AREAS.map((a) => ({ '@type': 'AdministrativeArea', name: a })),
+  sameAs: [MAPS_URL],
+  hasMap: MAPS_URL,
+};
+
+const graph: Record<string, unknown>[] = [localBusiness, ...schema];
+if (breadcrumbs.length > 0) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((b, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: b.name,
+      item: new URL(b.path, SITE_URL).toString(),
+    })),
+  });
+}
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={`${BRAND_NAME} — ${BUSINESS_NAME}`} />
+    <meta property="og:locale" content="id_ID" />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json" set:html={jsonLd} />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">T</span>
+        <span class="brand-text">Talenta <strong>Neon Box</strong><small>CV. Talenta Daya Kreasi · Serang</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <a href="/layanan/">Layanan</a>
+        <a href="/wilayah/">Wilayah</a>
+        <a href="/proyek/">Proyek</a>
+        <a href="/harga/">Harga</a>
+        <a href="/panduan/">Panduan</a>
+        <a href="/tentang/">Tentang</a>
+        <a href="/kontak/">Kontak</a>
+      </nav>
+      <a class="btn btn-wa header-cta" href={WA_DEFAULT} target="_blank" rel="noopener">Chat WhatsApp</a>
+    </header>
+
+    <main>
+      {breadcrumbs.length > 0 && (
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumbs.map((b, i) => (
+            <span>
+              {i > 0 && <span aria-hidden="true"> › </span>}
+              {i === breadcrumbs.length - 1 ? <span aria-current="page">{b.name}</span> : <a href={b.path}>{b.name}</a>}
+            </span>
+          ))}
+        </nav>
+      )}
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">Talenta Neon Box</p>
+          <p>{BUSINESS_NAME} — jasa pembuatan &amp; pemasangan neon box, huruf timbul, dan reklame sejak {FOUNDED}.</p>
+        </div>
+        <div>
+          <p class="footer-head">Alamat &amp; jam</p>
+          <p>{ADDRESS}</p>
+          <p>WhatsApp: <a href={WA_DEFAULT} target="_blank" rel="noopener">{WA_DISPLAY}</a></p>
+          <p>{HOURS_TEXT}<br />{SUNDAY_TEXT}</p>
+          <p><a href={MAPS_URL} target="_blank" rel="noopener">Lihat di Google Maps</a></p>
+        </div>
+        <div>
+          <p class="footer-head">Layanan</p>
+          <ul>
+            <li><a href="/layanan/neon-box/">Neon Box</a></li>
+            <li><a href="/layanan/huruf-timbul/">Huruf Timbul</a></li>
+            <li><a href="/layanan/reklame/">Reklame &amp; Papan Nama</a></li>
+            <li><a href="/harga/">Panduan Harga</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-head">Area layanan</p>
+          <p>Serang, Cilegon, Tangerang, Tangerang Selatan, Rangkasbitung, Pandeglang, Banten Selatan, DKI Jakarta, dan Jawa Barat — termasuk daerah terpencil di Banten dengan biaya pemasangan.</p>
+          <p><a href="/wilayah/">Lihat semua wilayah</a></p>
+        </div>
+      </div>
+      <p class="footer-bottom">© {new Date().getFullYear()} {BUSINESS_NAME} (Talenta Neon Box). Harga penawaran disampaikan langsung oleh owner melalui WhatsApp.</p>
+    </footer>
+
+    <a class="wa-float" href={WA_DEFAULT} target="_blank" rel="noopener" aria-label="Chat WhatsApp Talenta Neon Box">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1 2.9 1.2 3.1c.1.2 2 3.2 5 4.4.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.4M12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.8 9.8 0 1 1 8.3 4.6m0-21.6C5.5.2.2 5.5.2 12c0 2.1.6 4.1 1.6 5.9L.1 24l6.3-1.7A11.8 11.8 0 1 0 12 .2"/></svg>
+      <span>Minta Penawaran</span>
+    </a>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --teal: #1A4C59;
+    --teal-dark: #12363f;
+    --copper: #C18652;
+    --tan: #E9C5A2;
+    --cream: #FFEED9;
+    --cream-soft: #fff7ec;
+    --ink: #14333c;
+    --muted: #4c626a;
+    --line: #e3cdb2;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 17px;
+  }
+  h1, h2, h3 { color: var(--teal); line-height: 1.25; margin: 0 0 .5em; }
+  h1 { font-size: clamp(1.9rem, 5vw, 2.9rem); }
+  h2 { font-size: clamp(1.4rem, 3.5vw, 2rem); margin-top: 1.6em; }
+  h3 { font-size: 1.15rem; }
+  p { margin: 0 0 1em; }
+  a { color: var(--teal); text-decoration-color: var(--copper); text-underline-offset: 3px; }
+  a:hover { color: var(--teal-dark); }
+  ul { padding-left: 1.2em; }
+  li { margin-bottom: .35em; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .section { padding: 44px 0; }
+  .lead { font-size: 1.12rem; color: var(--ink); }
+  .muted { color: var(--muted); }
+  .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; font-weight: 700; color: var(--teal); margin-bottom: .6em; }
+  .eyebrow::before { content: ""; display: inline-block; width: 26px; height: 3px; background: var(--copper); vertical-align: middle; margin-right: 8px; border-radius: 2px; }
+
+  .site-header {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--teal); color: var(--cream);
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 12px 20px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--cream); text-decoration: none; }
+  .brand-mark {
+    width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center;
+    background: var(--cream); color: var(--teal); font-weight: 800; font-size: 1.4rem;
+    box-shadow: inset 0 -4px 0 var(--copper);
+  }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.15; font-size: 1.05rem; }
+  .brand-text small { color: var(--tan); font-size: .72rem; }
+  .main-nav { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+  .main-nav a { color: var(--cream); text-decoration: none; padding: 8px 10px; border-radius: 8px; font-size: .95rem; }
+  .main-nav a:hover { background: rgba(255,238,217,.14); color: #fff; }
+  .header-cta { margin-left: 6px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 20px; border-radius: 999px; font-weight: 700; text-decoration: none;
+    border: 2px solid transparent; font-size: 1rem; cursor: pointer;
+  }
+  .btn-wa { background: var(--teal); color: var(--cream); border-color: var(--copper); }
+  .btn-wa:hover { background: var(--teal-dark); color: #fff; box-shadow: 0 0 0 3px rgba(193,134,82,.45); }
+  .site-header .btn-wa { background: var(--cream); color: var(--teal); }
+  .site-header .btn-wa:hover { background: var(--tan); color: var(--teal-dark); }
+  .btn-ghost { background: transparent; color: var(--teal); border-color: var(--teal); }
+  .btn-ghost:hover { background: var(--tan); color: var(--teal-dark); }
+
+  .hero { background: var(--teal); color: var(--cream); padding: 56px 0 48px; }
+  .hero h1, .hero h2 { color: var(--cream); }
+  .hero .lead { color: var(--cream); }
+  .hero .eyebrow { color: var(--tan); }
+  .hero .btn-wa { background: var(--cream); color: var(--teal); }
+  .hero .btn-wa:hover { background: var(--tan); }
+  .hero .btn-ghost { color: var(--cream); border-color: var(--tan); }
+  .hero .btn-ghost:hover { background: rgba(233,197,162,.2); color: #fff; }
+  .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  .hero-stats { display: flex; gap: 26px; flex-wrap: wrap; margin-top: 30px; }
+  .hero-stats div { border-left: 3px solid var(--copper); padding-left: 12px; }
+  .hero-stats strong { display: block; font-size: 1.5rem; color: var(--cream); }
+  .hero-stats span { color: var(--tan); font-size: .9rem; }
+
+  .crumbs { max-width: 1080px; margin: 0 auto; padding: 16px 20px 0; font-size: .9rem; color: var(--muted); }
+  .crumbs a { color: var(--muted); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--cream-soft); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px; box-shadow: 0 1px 0 rgba(26,76,89,.05);
+  }
+  .card.tan { background: var(--tan); border-color: #d9b183; }
+  .card h3 { margin-top: 0; }
+  .card .card-link { font-weight: 700; }
+  .tag { display: inline-block; background: var(--tan); color: var(--teal-dark); border-radius: 999px; padding: 2px 10px; font-size: .8rem; font-weight: 600; margin: 0 4px 6px 0; }
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding-left: 28px; position: relative; }
+  .checklist li::before { content: "✓"; position: absolute; left: 0; color: var(--teal); font-weight: 800; }
+
+  .faq-item { background: var(--cream-soft); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 12px; }
+  .faq-item h3 { margin: 0 0 .4em; font-size: 1.05rem; }
+  .faq-item p:last-child { margin-bottom: 0; }
+
+  .cta-band { background: var(--teal); color: var(--cream); border-radius: var(--radius); padding: 28px; margin: 36px 0; }
+  .cta-band h2 { color: var(--cream); margin-top: 0; }
+  .cta-band .btn-wa { background: var(--cream); color: var(--teal); }
+  .cta-band .btn-wa:hover { background: var(--tan); }
+
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; background: var(--cream-soft); }
+  th, td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--tan); color: var(--teal-dark); }
+
+  form.estimator { background: var(--cream-soft); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  form.estimator label { display: block; font-weight: 600; color: var(--teal); margin: 14px 0 6px; }
+  form.estimator input, form.estimator select, form.estimator textarea {
+    width: 100%; padding: 11px 12px; border: 1px solid #c9b18c; border-radius: 10px;
+    font: inherit; background: #fff; color: var(--ink);
+  }
+  form.estimator input:focus, form.estimator select:focus, form.estimator textarea:focus { outline: 3px solid rgba(193,134,82,.5); border-color: var(--copper); }
+  .form-note { font-size: .9rem; color: var(--muted); }
+
+  .photo-placeholder {
+    border: 2px dashed var(--copper); border-radius: var(--radius); background: linear-gradient(135deg, var(--tan), var(--cream-soft));
+    min-height: 170px; display: grid; place-items: center; text-align: center; padding: 18px; color: var(--teal-dark);
+  }
+  .photo-placeholder strong { display: block; font-size: 1.05rem; }
+
+  .site-footer { background: var(--teal); color: var(--cream); margin-top: 56px; padding: 44px 20px 26px; }
+  .footer-grid { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 26px; }
+  .site-footer a { color: var(--tan); }
+  .site-footer a:hover { color: #fff; }
+  .footer-brand { font-size: 1.3rem; font-weight: 800; color: var(--cream); }
+  .footer-head { font-weight: 700; color: var(--cream); margin-bottom: .5em; }
+  .site-footer ul { list-style: none; padding: 0; margin: 0; }
+  .footer-bottom { max-width: 1080px; margin: 28px auto 0; border-top: 1px solid rgba(233,197,162,.35); padding-top: 16px; font-size: .9rem; color: var(--tan); }
+
+  .wa-float {
+    position: fixed; right: 16px; bottom: 16px; z-index: 50;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--teal); color: var(--cream); text-decoration: none; font-weight: 700;
+    padding: 13px 18px; border-radius: 999px; border: 2px solid var(--copper);
+    box-shadow: 0 8px 24px rgba(18,54,63,.35);
+  }
+  .wa-float:hover { background: var(--teal-dark); color: #fff; }
+  @media (min-width: 860px) { .wa-float { display: none; } .site-footer { margin-bottom: 0; } }
+  @media (max-width: 859px) { body { padding-bottom: 74px; } .header-cta { display: none; } }
+</style>

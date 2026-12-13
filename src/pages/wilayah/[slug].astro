@@ -1,0 +1,48 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { REGIONS } from '../../data/regions';
+import { SERVICES } from '../../data/services';
+import { waRegion } from '../../config';
+
+export function getStaticPaths() {
+  return REGIONS.map((r) => ({ params: { slug: r.slug }, props: { region: r } }));
+}
+const { region } = Astro.props;
+const topServices = SERVICES.slice(0, 6);
+---
+<Layout
+  title={region.title}
+  description={region.description}
+  path={`/wilayah/${region.slug}/`}
+  breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Wilayah', path: '/wilayah/' }, { name: region.name, path: `/wilayah/${region.slug}/` }]}
+>
+  <section class="section wrap">
+    <p class="eyebrow">Wilayah · {region.name}</p>
+    <h1>{region.h1}</h1>
+    <p class="lead">{region.intro}</p>
+    <p><a class="btn btn-wa" href={waRegion(region.name)} target="_blank" rel="noopener">Minta Penawaran untuk {region.name}</a></p>
+
+    <h2>Jarak &amp; mobilisasi dari Serang</h2>
+    <p>{region.distance}</p>
+    <p>{region.mobilization}</p>
+
+    <h2>Catatan untuk wilayah {region.name}</h2>
+    <ul class="checklist">{region.localNotes.map((t) => <li>{t}</li>)}</ul>
+
+    <h2>Daerah yang tercakup</h2>
+    <p>{region.coverage.map((c) => <span class="tag">{c}</span>)}</p>
+
+    <h2>Layanan yang bisa dipesan di {region.name}</h2>
+    <div class="grid">
+      {topServices.map((s) => (
+        <article class="card"><h3>{s.name}</h3><p>{s.short}</p><a class="card-link" href={`/layanan/${s.slug}/`}>Lihat {s.name} →</a></article>
+      ))}
+    </div>
+    <p style="margin-top:16px"><a href="/layanan/">Lihat semua layanan →</a></p>
+
+    <h2>Pertanyaan dari pelanggan {region.name}</h2>
+    {region.faqs.map((f) => (
+      <div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>
+    ))}
+  </section>
+</Layout>

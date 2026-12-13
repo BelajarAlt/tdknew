@@ -1,0 +1,50 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { GUIDES } from '../../data/guides';
+import { WA_DEFAULT, SITE_URL } from '../../config';
+
+export function getStaticPaths() {
+  return GUIDES.map((g) => ({ params: { slug: g.slug }, props: { guide: g } }));
+}
+const { guide } = Astro.props;
+const articleSchema = {
+  '@type': 'Article',
+  headline: guide.h1,
+  description: guide.description,
+  url: `${SITE_URL}/panduan/${guide.slug}/`,
+  author: { '@id': `${SITE_URL}/#business` },
+  publisher: { '@id': `${SITE_URL}/#business` },
+};
+---
+<Layout
+  title={guide.title}
+  description={guide.description}
+  path={`/panduan/${guide.slug}/`}
+  ogType="article"
+  breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Panduan', path: '/panduan/' }, { name: guide.h1, path: `/panduan/${guide.slug}/` }]}
+  schema={[articleSchema]}
+>
+  <article class="section wrap">
+    <p class="eyebrow">Panduan</p>
+    <h1>{guide.h1}</h1>
+    <p class="muted">Oleh CV. Talenta Daya Kreasi (Talenta Neon Box) · Diperbarui {guide.updated}</p>
+    <p class="lead">{guide.intro}</p>
+    {guide.sections.map((s) => (
+      <>
+        <h2>{s.heading}</h2>
+        {s.paragraphs.map((t) => <p>{t}</p>)}
+        {s.bullets && <ul>{s.bullets.map((b) => <li>{b}</li>)}</ul>}
+      </>
+    ))}
+    <h2>Pertanyaan terkait</h2>
+    {guide.faqs.map((f) => (
+      <div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>
+    ))}
+    <div class="cta-band">
+      <h2>Masih ragu memilih?</h2>
+      <p>Kirim foto lokasi dan kebutuhan Anda — owner akan menyarankan pilihan yang paling masuk akal beserta penawarannya.</p>
+      <a class="btn btn-wa" href={WA_DEFAULT} target="_blank" rel="noopener">Konsultasi via WhatsApp</a>
+    </div>
+    <p><a href="/panduan/">← Semua panduan</a> · <a href="/layanan/">Lihat layanan</a> · <a href="/harga/">Faktor harga</a></p>
+  </article>
+</Layout>

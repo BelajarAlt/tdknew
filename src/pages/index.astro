@@ -1,0 +1,102 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SERVICES } from '../data/services';
+import { REGIONS } from '../data/regions';
+import { waLink, MAPS_URL, GOOGLE_RATING, GOOGLE_REVIEWS, CLIENTS, FOUNDED } from '../config';
+const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jenis [neon box/huruf timbul/reklame], ukuran perkiraan [ ], lokasi [ ], target terpasang [ ]. Terima kasih.');
+---
+<Layout
+  title="Talenta Neon Box Serang — Neon Box, Huruf Timbul & Reklame Sejak 2008"
+  description="CV. Talenta Daya Kreasi (Talenta Neon Box): jasa pembuatan dan pemasangan neon box, huruf timbul, dan reklame dari Serang sejak 2008. Melayani Banten, Jakarta, dan Jawa Barat. Rating Google 4.8 dari 24 ulasan."
+  path="/"
+>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Serang · Banten · Sejak 2008</p>
+      <h1>Neon Box, Huruf Timbul &amp; Reklame yang Membuat Usaha Anda Terlihat</h1>
+      <p class="lead">CV. Talenta Daya Kreasi (Talenta Neon Box) membuat dan memasang signage untuk toko, restoran, klinik, kantor, dan proyek di Banten, DKI Jakarta, dan Jawa Barat — dari desain sampai terpasang, termasuk pengurusan pajak reklame.</p>
+      <div class="hero-cta">
+        <a class="btn btn-wa" href={wa} target="_blank" rel="noopener">Minta Penawaran via WhatsApp</a>
+        <a class="btn btn-ghost" href="/harga/">Lihat Cara Hitung Harga</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong>Sejak {FOUNDED}</strong><span>workshop di Serang</span></div>
+        <div><strong>Ribuan klien</strong><span>di Banten, Jakarta &amp; Jabar</span></div>
+        <div><strong>{GOOGLE_RATING} / 5</strong><span>{GOOGLE_REVIEWS} ulasan Google</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <p class="eyebrow">Layanan</p>
+    <h2>Dibuat &amp; Dipasang Sendiri</h2>
+    <p class="lead">Semua layanan inti dikerjakan sendiri oleh tim Talenta — desain, produksi, pemasangan, perbaikan, sampai pengurusan pajak reklame.</p>
+    <div class="grid">
+      {SERVICES.map((s) => (
+        <article class="card">
+          <h3>{s.name}</h3>
+          <p>{s.short}</p>
+          <a class="card-link" href={`/layanan/${s.slug}/`}>Lihat {s.name} →</a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <p class="eyebrow">Mengapa Talenta</p>
+    <h2>Workshop Nyata, Bukti Nyata</h2>
+    <div class="grid">
+      <article class="card tan">
+        <h3>Rating Google {GOOGLE_RATING} dari {GOOGLE_REVIEWS} ulasan</h3>
+        <p>Pelanggan menilai pekerjaan kami di Google Maps. Lihat sendiri ulasan dan foto lokasinya.</p>
+        <a class="card-link" href={MAPS_URL} target="_blank" rel="noopener">Buka Google Maps →</a>
+      </article>
+      <article class="card">
+        <h3>Dipercaya brand &amp; instansi</h3>
+        <p>Talenta telah menjadi vendor untuk brand berskala besar dan melayani ribuan klien, di antaranya:</p>
+        <p>{CLIENTS.map((c) => <span class="tag">{c}</span>)}</p>
+        <a class="card-link" href="/proyek/">Lihat portofolio →</a>
+      </article>
+      <article class="card">
+        <h3>Satu pintu, tanpa ribet</h3>
+        <ul class="checklist">
+          <li>Desain, produksi, dan pemasangan oleh tim sendiri</li>
+          <li>Pengurusan pajak reklame dibantu</li>
+          <li>Penawaran langsung dari owner via WhatsApp</li>
+          <li>Melayani daerah terpencil Banten dengan biaya pemasangan</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <p class="eyebrow">Proses</p>
+    <h2>Dari Chat sampai Terpasang</h2>
+    <div class="grid">
+      <article class="card"><h3>1. Ceritakan kebutuhan</h3><p>Kirim jenis signage, ukuran perkiraan, foto lokasi, dan target tanggal lewat WhatsApp.</p></article>
+      <article class="card"><h3>2. Survei &amp; desain</h3><p>Kami nilai lokasi — tatap muka atau dari foto/video untuk lokasi jauh — lalu siapkan desain.</p></article>
+      <article class="card"><h3>3. Penawaran owner</h3><p>Bahan, ukuran final, jadwal, dan harga disampaikan langsung oleh owner.</p></article>
+      <article class="card"><h3>4. Produksi &amp; pasang</h3><p>Signage dibuat di workshop Serang dan dipasang tim kami, termasuk urusan pajak reklame bila termasuk lingkup.</p></article>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <p class="eyebrow">Wilayah</p>
+    <h2>Melayani Banten, Jakarta &amp; Jawa Barat</h2>
+    <p class="lead">Prioritas kami: Serang, Cilegon, Tangerang, Tangerang Selatan, Rangkasbitung, Pandeglang, Banten Selatan, DKI Jakarta, dan Jawa Barat.</p>
+    <div class="grid">
+      {REGIONS.map((r) => (
+        <article class="card">
+          <h3>{r.name}</h3>
+          <p>{r.distance}</p>
+          <a class="card-link" href={`/wilayah/${r.slug}/`}>Signage di {r.name} →</a>
+        </article>
+      ))}
+    </div>
+    <div class="cta-band">
+      <h2>Siap membuat usaha Anda lebih terlihat?</h2>
+      <p>Kirim foto lokasi dan ukuran perkiraan — owner akan membalas dengan penawarannya.</p>
+      <a class="btn btn-wa" href={wa} target="_blank" rel="noopener">Chat WhatsApp Sekarang</a>
+    </div>
+  </section>
+</Layout>

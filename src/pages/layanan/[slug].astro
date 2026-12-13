@@ -1,0 +1,65 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { SERVICES, SERVICE_MAP } from '../../data/services';
+import { waService, SITE_URL } from '../../config';
+
+export function getStaticPaths() {
+  return SERVICES.map((s) => ({ params: { slug: s.slug }, props: { service: s } }));
+}
+const { service } = Astro.props;
+const related = service.related.map((slug) => SERVICE_MAP.get(slug)).filter(Boolean);
+const serviceSchema = {
+  '@type': 'Service',
+  name: service.name,
+  serviceType: service.name,
+  description: service.description,
+  url: `${SITE_URL}/layanan/${service.slug}/`,
+  provider: { '@id': `${SITE_URL}/#business` },
+  areaServed: ['Banten', 'DKI Jakarta', 'Jawa Barat'],
+};
+---
+<Layout
+  title={service.title}
+  description={service.description}
+  path={`/layanan/${service.slug}/`}
+  breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Layanan', path: '/layanan/' }, { name: service.name, path: `/layanan/${service.slug}/` }]}
+  schema={[serviceSchema]}
+>
+  <section class="section wrap">
+    <p class="eyebrow">Layanan · {service.name}</p>
+    <h1>{service.h1}</h1>
+    <p class="lead">{service.intro}</p>
+    <p><a class="btn btn-wa" href={waService(service.name)} target="_blank" rel="noopener">Minta Penawaran {service.name}</a></p>
+
+    <h2>Apa itu {service.name}?</h2>
+    {service.what.map((t) => <p>{t}</p>)}
+
+    <h2>Cocok untuk siapa?</h2>
+    <ul class="checklist">{service.suitable.map((t) => <li>{t}</li>)}</ul>
+
+    <h2>Pilihan yang tersedia</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pilihan</th><th>Keterangan</th></tr></thead>
+        <tbody>{service.options.map((o) => <tr><td><strong>{o.label}</strong></td><td>{o.detail}</td></tr>)}</tbody>
+      </table>
+    </div>
+
+    <h2>Proses pengerjaan</h2>
+    <ol>{service.process.map((t) => <li>{t}</li>)}</ol>
+    <p>Durasi dan jadwal disampaikan owner di penawaran setelah ukuran, bahan, dan lokasi jelas. Garansi pekerjaan disampaikan tertulis pada penawaran sesuai jenis pekerjaan.</p>
+
+    <h2>Pertanyaan seputar {service.name}</h2>
+    {service.faqs.map((f) => (
+      <div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>
+    ))}
+
+    <h2>Layanan terkait</h2>
+    <div class="grid">
+      {related.map((r) => r && (
+        <article class="card"><h3>{r.name}</h3><p>{r.short}</p><a class="card-link" href={`/layanan/${r.slug}/`}>Lihat {r.name} →</a></article>
+      ))}
+    </div>
+    <p style="margin-top:20px">Lihat juga <a href="/harga/">panduan faktor harga</a>, <a href="/wilayah/">wilayah layanan</a>, dan <a href="/proyek/">portofolio kami</a>.</p>
+  </section>
+</Layout>

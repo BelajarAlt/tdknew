@@ -1,0 +1,40 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { SERVICES } from '../../data/services';
+import { WA_DEFAULT } from '../../config';
+---
+<Layout
+  title="Layanan Signage — Neon Box, Huruf Timbul, Reklame | Talenta Neon Box"
+  description="Daftar layanan Talenta Neon Box Serang: neon box akrilik/flexi, huruf timbul stainless/kuningan/akrilik/LED, reklame, papan nama, neon flex, desain, survei, pemasangan, servis, dan pajak reklame."
+  path="/layanan/"
+  breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Layanan', path: '/layanan/' }]}
+>
+  <section class="section wrap">
+    <p class="eyebrow">Layanan</p>
+    <h1>Layanan Neon Box, Huruf Timbul &amp; Reklame</h1>
+    <p class="lead">Talenta Neon Box mengerjakan sendiri seluruh layanan inti signage: desain, survei, produksi, pemasangan, perbaikan/servis, dan pengurusan pajak reklame. Pilih layanan untuk melihat pilihan bahan, proses, dan pertanyaan yang sering diajukan.</p>
+    <div class="grid">
+      {SERVICES.map((s) => (
+        <article class="card">
+          <h2 style="font-size:1.2rem;margin-top:0">{s.name}</h2>
+          <p>{s.short}</p>
+          <a class="card-link" href={`/layanan/${s.slug}/`}>Detail {s.name} →</a>
+        </article>
+      ))}
+    </div>
+    <h2>Layanan pendukung</h2>
+    <ul class="checklist">
+      <li>Desain signage dan penyesuaian logo untuk produksi</li>
+      <li>Survei lokasi, termasuk penilaian awal jarak jauh dari foto/video</li>
+      <li>Pemasangan di dinding, fasad, tiang, dan ketinggian gedung</li>
+      <li>Perbaikan dan servis neon box, huruf timbul LED, dan signage lama</li>
+      <li>Pengurusan pajak reklame sesuai ketentuan daerah lokasi</li>
+      <li>Branding kendaraan dan videotron melalui mitra terpilih yang dikoordinasikan Talenta</li>
+    </ul>
+    <div class="cta-band">
+      <h2>Belum yakin butuh layanan yang mana?</h2>
+      <p>Kirim foto lokasi Anda — kami bantu sarankan jenis signage yang paling tepat dan sampaikan penawarannya.</p>
+      <a class="btn btn-wa" href={WA_DEFAULT} target="_blank" rel="noopener">Konsultasi via WhatsApp</a>
+    </div>
+  </section>
+</Layout>

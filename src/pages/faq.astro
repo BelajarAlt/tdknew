@@ -1,0 +1,41 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { WA_DEFAULT, SITE_URL } from '../config';
+const faqs = [
+  { q: 'Talenta Neon Box itu perusahaan apa?', a: 'CV. Talenta Daya Kreasi, dikenal sebagai Talenta Neon Box, adalah jasa pembuatan dan pemasangan neon box, huruf timbul, reklame, dan signage dari Serang, Banten, berdiri sejak 2008 dan telah melayani ribuan klien.' },
+  { q: 'Wilayah mana saja yang dilayani?', a: 'Seluruh Banten termasuk daerah terpencil dengan biaya pemasangan, DKI Jakarta, dan Jawa Barat. Prioritas: Kota & Kabupaten Serang, Cilegon, Kota & Kabupaten Tangerang, Tangerang Selatan, Rangkasbitung, Pandeglang, Banten Selatan (termasuk Malingping, Tanjung Lesung, Panimbang), dan Jakarta.' },
+  { q: 'Berapa harga neon box atau huruf timbul?', a: 'Harga ditentukan ukuran, bahan, lampu, rangka, dan lokasi pemasangan, sehingga penawaran disampaikan langsung oleh owner melalui WhatsApp setelah spesifikasi jelas. Gunakan estimator di halaman Harga untuk menyusun spesifikasi Anda.' },
+  { q: 'Bagaimana cara memesan?', a: 'Chat WhatsApp ke 0818-767-999 dengan jenis signage, ukuran perkiraan, foto lokasi, dan target tanggal. Owner akan membalas dengan pertanyaan lanjutan dan penawarannya.' },
+  { q: 'Apakah bisa survei lokasi dulu?', a: 'Bisa. Untuk Serang dan sekitarnya survei tatap muka mudah dijadwalkan. Untuk lokasi jauh, penilaian awal dilakukan dari foto/video lokasi, lalu survei tatap muka untuk pengukuran final bila diperlukan.' },
+  { q: 'Apakah pengurusan pajak reklame dibantu?', a: 'Ya, pengurusan pajak reklame dikerjakan sendiri oleh Talenta dan bisa termasuk dalam lingkup pekerjaan sesuai ketentuan daerah lokasi pemasangan.' },
+  { q: 'Layanan apa saja yang dikerjakan sendiri?', a: 'Neon box, huruf timbul, reklame, papan nama, neon flex, desain, survei, pemasangan, perbaikan/servis, dan pengurusan pajak reklame dikerjakan sendiri. Branding kendaraan dan videotron saat ini melalui mitra terpilih yang dikoordinasikan Talenta.' },
+  { q: 'Apakah bisa memperbaiki neon box lama?', a: 'Bisa. Kami melayani perbaikan dan servis signage, termasuk ganti modul LED, adaptor, muka flexi/akrilik, dan perapian kabel. Kirim foto kondisi signage Anda untuk dinilai.' },
+  { q: 'Di mana alamat workshop dan jam kerjanya?', a: 'Jalan Trip Jamaksari Gang Merpati Nomor 25 Cinanggung, Serang, Banten. Jam kerja Senin–Sabtu 09.00–17.00 WIB; Minggu tutup, kunjungan dengan janji temu owner.' },
+  { q: 'Apakah Talenta pernah mengerjakan brand besar?', a: 'Ya, Talenta telah menjadi vendor untuk brand berskala besar seperti DAP, AXIS, dan Es Teh Indonesia, serta melayani klien seperti Pertamina, XL, dan instansi pemerintahan.' },
+];
+const faqSchema = {
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Layout
+  title="FAQ — Pertanyaan Seputar Neon Box & Reklame | Talenta Neon Box"
+  description="Jawaban pertanyaan umum tentang Talenta Neon Box: wilayah layanan, cara pesan, harga, survei, pajak reklame, servis, alamat, dan jam kerja."
+  path="/faq/"
+  breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'FAQ', path: '/faq/' }]}
+  schema={[faqSchema]}
+>
+  <section class="section wrap">
+    <p class="eyebrow">FAQ</p>
+    <h1>Pertanyaan yang Sering Diajukan</h1>
+    <p class="lead">Jawaban singkat seputar layanan, harga, wilayah, dan cara memesan signage di Talenta Neon Box.</p>
+    {faqs.map((f) => (
+      <div class="faq-item"><h2 style="font-size:1.1rem;margin-top:0">{f.q}</h2><p>{f.a}</p></div>
+    ))}
+    <div class="cta-band">
+      <h2>Pertanyaan Anda belum terjawab?</h2>
+      <p>Tanyakan langsung ke owner lewat WhatsApp — sekalian sampaikan kebutuhan signage Anda.</p>
+      <a class="btn btn-wa" href={WA_DEFAULT} target="_blank" rel="noopener">Tanya via WhatsApp</a>
+    </div>
+  </section>
+</Layout>

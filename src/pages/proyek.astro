@@ -1,0 +1,58 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { WA_DEFAULT, CLIENTS, MAPS_URL, GOOGLE_RATING, GOOGLE_REVIEWS } from '../config';
+const categories = [
+  { name: 'Brand & Franchise', desc: 'Signage outlet dan identitas brand berskala besar, termasuk vendor untuk brand nasional.', clients: ['DAP', 'AXIS', 'Es Teh Indonesia', 'XL'] },
+  { name: 'Energi & Perusahaan', desc: 'Papan nama, signage kawasan, dan identitas perusahaan.', clients: ['Pertamina'] },
+  { name: 'Instansi Pemerintahan', desc: 'Papan nama instansi, huruf timbul gedung, dan signage kawasan pemerintahan.', clients: ['Instansi pemerintahan'] },
+  { name: 'Retail, Kuliner & Klinik', desc: 'Neon box dan papan nama toko, restoran, kafe, klinik, dan apotek di Banten, Jakarta, dan Jawa Barat.', clients: ['Ribuan klien sejak 2008'] },
+];
+---
+<Layout
+  title="Portofolio & Proyek Signage | Talenta Neon Box Serang"
+  description="Portofolio Talenta Neon Box: vendor brand besar seperti DAP, AXIS, Es Teh Indonesia, Pertamina, XL, dan instansi pemerintahan. Neon box, huruf timbul, dan reklame sejak 2008."
+  path="/proyek/"
+  breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Proyek', path: '/proyek/' }]}
+>
+  <section class="section wrap">
+    <p class="eyebrow">Proyek</p>
+    <h1>Portofolio &amp; Klien yang Pernah Kami Layani</h1>
+    <p class="lead">Sejak 2008, CV. Talenta Daya Kreasi telah melayani ribuan klien dan menjadi vendor untuk brand berskala besar. Di Google Maps, pelanggan memberi kami rating {GOOGLE_RATING} dari {GOOGLE_REVIEWS} ulasan — <a href={MAPS_URL} target="_blank" rel="noopener">lihat ulasannya di sini</a>.</p>
+    <p>{CLIENTS.map((c) => <span class="tag">{c}</span>)}</p>
+
+    <h2>Kategori pekerjaan</h2>
+    <div class="grid">
+      {categories.map((c) => (
+        <article class="card">
+          <div class="photo-placeholder" role="img" aria-label={`Ilustrasi kategori ${c.name} — foto proyek menyusul`}>
+            <div><strong>Foto proyek menyusul</strong><span>Galeri foto asli sedang disiapkan dari portofolio kami.</span></div>
+          </div>
+          <h3 style="margin-top:16px">{c.name}</h3>
+          <p>{c.desc}</p>
+          <p class="muted">Klien yang boleh disebut: {c.clients.join(', ')}</p>
+        </article>
+      ))}
+    </div>
+
+    <h2>Studi kasus proyek</h2>
+    <p>Setiap studi kasus kami tampilkan dengan struktur yang sama: kebutuhan klien, solusi bahan dan ukuran, proses pengerjaan, hasil akhir, dan durasi. Foto-foto proyek asli sedang kami kurasi dari portofolio untuk ditampilkan di halaman ini — kami tidak memakai foto stok yang seolah-olah proyek kami.</p>
+    <div class="grid">
+      <article class="card">
+        <h3>Struktur studi kasus</h3>
+        <ul>
+          <li>Klien / jenis usaha (dengan izin tampil)</li>
+          <li>Lokasi pemasangan</li>
+          <li>Kebutuhan dan tantangan lokasi</li>
+          <li>Solusi: bahan, ukuran, jenis lampu</li>
+          <li>Foto sebelum / sesudah</li>
+          <li>Durasi pengerjaan</li>
+        </ul>
+      </article>
+      <article class="card tan">
+        <h3>Mau contoh yang mirip usaha Anda?</h3>
+        <p>Ceritakan jenis usaha dan lokasi Anda lewat WhatsApp — kami kirimkan contoh pekerjaan yang relevan dan penawarannya.</p>
+        <a class="btn btn-wa" href={WA_DEFAULT} target="_blank" rel="noopener">Minta Contoh &amp; Penawaran</a>
+      </article>
+    </div>
+  </section>
+</Layout>

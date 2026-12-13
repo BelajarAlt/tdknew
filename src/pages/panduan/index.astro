@@ -1,0 +1,26 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { GUIDES } from '../../data/guides';
+---
+<Layout
+  title="Panduan Signage — Neon Box, Izin Reklame & Perawatan | Talenta"
+  description="Panduan praktis dari Talenta Neon Box: memilih neon box akrilik vs flexi, izin dan pajak reklame, serta merawat neon box dan umur lampu LED."
+  path="/panduan/"
+  breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Panduan', path: '/panduan/' }]}
+>
+  <section class="section wrap">
+    <p class="eyebrow">Panduan</p>
+    <h1>Panduan Signage untuk Pemilik Usaha</h1>
+    <p class="lead">Penjelasan jujur dari workshop yang mengerjakannya sejak 2008 — agar Anda memilih signage yang tepat dan tidak salah budget.</p>
+    <div class="grid">
+      {GUIDES.map((g) => (
+        <article class="card">
+          <h2 style="font-size:1.2rem;margin-top:0">{g.h1}</h2>
+          <p>{g.intro}</p>
+          <p class="muted">Diperbarui {g.updated}</p>
+          <a class="card-link" href={`/panduan/${g.slug}/`}>Baca panduan →</a>
+        </article>
+      ))}
+    </div>
+  </section>
+</Layout>

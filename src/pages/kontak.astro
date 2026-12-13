@@ -1,0 +1,71 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { ADDRESS, HOURS_TEXT, SUNDAY_TEXT, MAPS_URL, MAPS_EMBED, WA_NUMBER, WA_DISPLAY, waLink } from '../config';
+const wa = waLink('Halo Talenta Neon Box, saya mau bertanya tentang signage untuk usaha saya.');
+---
+<Layout
+  title="Kontak Talenta Neon Box Serang — WhatsApp, Alamat & Jam Kerja"
+  description="Hubungi CV. Talenta Daya Kreasi (Talenta Neon Box): WhatsApp 0818-767-999, Jalan Trip Jamaksari Gang Merpati Nomor 25 Cinanggung, Serang. Senin–Sabtu 09.00–17.00 WIB."
+  path="/kontak/"
+  breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Kontak', path: '/kontak/' }]}
+>
+  <section class="section wrap">
+    <p class="eyebrow">Kontak</p>
+    <h1>Hubungi Talenta Neon Box</h1>
+    <p class="lead">Cara tercepat: chat WhatsApp ke <strong>{WA_DISPLAY}</strong> — pesan Anda dibalas langsung oleh owner. Sampaikan jenis signage, ukuran perkiraan, foto lokasi, dan target tanggal agar penawaran bisa segera dihitung.</p>
+    <p><a class="btn btn-wa" href={wa} target="_blank" rel="noopener">Chat WhatsApp {WA_DISPLAY}</a></p>
+
+    <div class="grid" style="margin-top:24px">
+      <article class="card">
+        <h2 style="font-size:1.2rem;margin-top:0">Alamat workshop</h2>
+        <p>{ADDRESS}</p>
+        <p><a href={MAPS_URL} target="_blank" rel="noopener">Buka rute di Google Maps →</a></p>
+      </article>
+      <article class="card">
+        <h2 style="font-size:1.2rem;margin-top:0">Jam kerja</h2>
+        <p>{HOURS_TEXT}<br />{SUNDAY_TEXT}</p>
+        <p class="muted">Pesan WhatsApp di luar jam kerja tetap boleh dikirim; dibalas pada jam kerja berikutnya.</p>
+      </article>
+      <article class="card">
+        <h2 style="font-size:1.2rem;margin-top:0">Area layanan</h2>
+        <p>Seluruh Banten termasuk daerah terpencil (dengan biaya pemasangan), DKI Jakarta, dan Jawa Barat.</p>
+        <p><a href="/wilayah/">Lihat wilayah layanan →</a></p>
+      </article>
+    </div>
+
+    <h2>Peta lokasi</h2>
+    <div style="border:1px solid var(--line);border-radius:14px;overflow:hidden">
+      <iframe title="Peta lokasi Talenta Neon Box Serang" src={MAPS_EMBED} width="100%" height="360" style="border:0;display:block" loading="lazy" allowfullscreen></iframe>
+    </div>
+
+    <h2>Formulir singkat</h2>
+    <p>Isi singkat di bawah ini — tombolnya akan membuka WhatsApp dengan pesan terisi untuk owner.</p>
+    <form class="estimator" id="kontak-form">
+      <label for="nama">Nama Anda</label>
+      <input id="nama" type="text" placeholder="Nama" />
+      <label for="kebutuhan">Kebutuhan</label>
+      <input id="kebutuhan" type="text" placeholder="mis. neon box untuk toko, ukuran ±300×80 cm" />
+      <label for="lokasi">Lokasi pemasangan</label>
+      <input id="lokasi" type="text" placeholder="Kota/kecamatan" />
+      <label for="pesan">Pesan</label>
+      <textarea id="pesan" rows="3" placeholder="Target tanggal, pertanyaan, atau keterangan lain"></textarea>
+      <p class="form-note">Foto lokasi bisa dilampirkan di chat WhatsApp setelah pesan terkirim.</p>
+      <button class="btn btn-wa" type="submit">Kirim via WhatsApp</button>
+    </form>
+  </section>
+  <script define:vars={{ WA_NUMBER }}>
+    document.getElementById('kontak-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = (id) => document.getElementById(id).value.trim();
+      const lines = [
+        'Halo Talenta Neon Box, saya mau minta penawaran.',
+        `Nama: ${v('nama') || '-'}`,
+        `Kebutuhan: ${v('kebutuhan') || '-'}`,
+        `Lokasi: ${v('lokasi') || '-'}`,
+        `Pesan: ${v('pesan') || '-'}`,
+        'Foto lokasi menyusul. Terima kasih.',
+      ];
+      window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+    });
+  </script>
+</Layout>
