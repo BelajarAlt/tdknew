@@ -478,26 +478,66 @@ export const SERVICES: Service[] = [
       'Model huruf timbul untuk kesan premium dan permanen.',
       'Papan datar (akrilik, aluminium composite, plat) untuk kebutuhan sederhana dan indoor.',
       'Ukuran, posisi, dan ketinggian disesuaikan agar terbaca dari jarak pandang jalan.',
+      'Papan nama praktik adalah papan tiang dua sisi yang dipasang di trotoar depan klinik atau praktik dokter. Panelnya terbagi berisi nama klinik dan nama dokter yang praktik, dengan lampu di atas tiang agar tetap terbaca pada malam hari.',
     ],
     suitable: [
       'Toko baru yang sedang menyiapkan pembukaan',
       'Usaha lama yang papan namanya pudar atau rusak',
       'Kantor cabang, klinik, dan lembaga pendidikan',
       'Outlet franchise yang butuh standar tampilan seragam',
+      'Klinik, praktik dokter, dan apotek yang membutuhkan papan nama praktik terbaca dari trotoar dan jalan',
     ],
     options: [
       { label: 'Papan nama neon box', detail: 'Bercahaya, terbaca malam; akrilik atau flexi.' },
       { label: 'Papan nama huruf timbul', detail: 'Huruf 3D di dinding/fasad, kesan premium.' },
       { label: 'Papan datar', detail: 'Akrilik/ACP/plat dengan cutting sticker atau print.' },
       { label: 'Papan nama tiang', detail: 'Berdiri di tepi jalan agar terlihat dari dua arah.' },
+      { label: 'Papan nama praktik', detail: 'Papan tiang dua sisi di trotoar untuk klinik dan praktik dokter, panel terbagi nama klinik dan nama dokter, dengan lampu di atas tiang.' },
     ],
     process: processStd,
     faqs: [
+      { q: 'Papan nama praktik untuk klinik dan dokter bisa dibuat?', a: 'Bisa. Papan nama praktik dibuat sebagai papan tiang dua sisi di trotoar depan tempat praktik, panelnya terbagi berisi nama klinik dan nama dokter, dilengkapi lampu di atas tiang. Kirim nama klinik, nama dokter, dan foto lokasi lewat WhatsApp, kami susunkan rancangan panelnya untuk persetujuan Anda.' },
       { q: 'Papan nama lama saya masih bisa dipakai?', a: 'Bila rangka masih layak, sering cukup ganti muka, tulisan, atau lampu. Kirim foto papan lama untuk dinilai.' },
       { q: 'Ukuran papan nama yang ideal berapa?', a: 'Bergantung lebar fasad, jarak pandang jalan, dan aturan setempat. Saat survei kami bantu tentukan ukuran yang terbaca tanpa berlebihan.' },
       { q: 'Apakah termasuk izin/pajak reklame?', a: 'Pengurusan pajak reklame bisa termasuk dalam lingkup pekerjaan kami. Sampaikan lokasi pasangnya, kami jelaskan ketentuannya di penawaran.' },
     ],
     related: ['neon-box', 'reklame', 'totem', 'huruf-timbul'],
+  },
+  {
+    slug: 'branding-toko',
+    name: 'Branding Toko',
+    short: 'Branding fasad toko menyeluruh: papan atas, rolling door, dinding, dan kaca etalase dalam satu konsep',
+    title: 'Branding Toko Serang: Fasad Toko Menyeluruh Satu Konsep | Talenta',
+    description:
+      'Jasa branding toko di Serang dan Banten: papan atas menyala, branding rolling door, dinding, dan kaca etalase dirancang sebagai satu konsep desain fasad. Dibuat dan dipasang Talenta Neon Box. Minta penawaran via WhatsApp.',
+    h1: 'Branding Toko',
+    intro:
+      'Branding toko adalah penataan identitas visual seluruh fasad toko sebagai satu konsep desain: papan nama atas, rolling door, dinding samping, dan kaca etalase dikerjakan bersama agar toko terbaca sebagai satu brand dari jalan, bukan potongan signage yang berdiri sendiri. Talenta Neon Box mengerjakan branding toko untuk toko dan outlet di Serang, Banten, Jakarta, dan Jawa Barat, dari desain, produksi, sampai pemasangan, termasuk versi papan atas bercahaya untuk toko yang buka sampai malam.',
+    what: [
+      'Papan atas menjadi penanda utama toko, umumnya bercahaya seperti neon box agar nama dan slogan brand terbaca siang dan malam.',
+      'Rolling door diberi branding besar berisi nama brand, slogan, atau gambar produk, sehingga toko tetap berpromosi bahkan saat tutup.',
+      'Dinding samping dan kaca etalase menyambung konsep yang sama: warna, huruf, dan elemen grafis diseragamkan dengan papan atas dan door.',
+      'Seluruh elemen dirancang dalam satu rancangan fasad untuk persetujuan Anda sebelum produksi, sehingga hasil akhirnya utuh dan tidak saling bertabrakan.',
+    ],
+    suitable: [
+      'Toko dan outlet yang ingin fasadnya terbaca sebagai satu brand dari jalan',
+      'Toko dengan rolling door lebar yang ingin tetap berpromosi saat tutup',
+      'Franchise dan jaringan toko yang menjaga keseragaman tampilan antar cabang',
+      'Toko lama yang merenovasi tampilan fasadnya secara menyeluruh',
+    ],
+    options: [
+      { label: 'Papan atas menyala', detail: 'Papan nama atas bercahaya dengan nama dan slogan brand, terbaca malam hari.' },
+      { label: 'Branding rolling door', detail: 'Nama brand dan slogan besar pada bidang rolling door, tetap terlihat saat toko tutup.' },
+      { label: 'Branding dinding dan kaca etalase', detail: 'Warna dan grafis brand diteruskan ke dinding samping dan kaca etalase.' },
+      { label: 'Paket fasad menyeluruh', detail: 'Papan atas, rolling door, dinding, dan etalase dirancang dan dipasang sebagai satu konsep.' },
+    ],
+    process: processStd,
+    faqs: [
+      { q: 'Apa beda branding toko dengan papan nama biasa?', a: 'Papan nama berfokus pada satu penanda nama usaha. Branding toko menata seluruh fasad, papan atas, rolling door, dinding, dan kaca etalase, dalam satu konsep desain sehingga toko terbaca sebagai satu brand dari jalan.' },
+      { q: 'Rolling door toko saya bisa diberi branding?', a: 'Bisa. Bidang rolling door diberi nama brand dan slogan berukuran besar mengikuti permukaan door, sehingga toko tetap berpromosi saat tutup. Kondisi door dinilai dari foto lokasi sebelum rancangannya dibuat.' },
+      { q: 'Apakah bisa hanya sebagian fasad dulu?', a: 'Bisa. Branding dapat dikerjakan bertahap, misalnya papan atas dan rolling door lebih dulu, lalu dinding dan etalase menyusul dengan konsep desain yang sama. Sampaikan prioritas Anda, kami susunkan tahapannya di penawaran.' },
+    ],
+    related: ['papan-nama', 'neon-box', 'reklame', 'huruf-timbul'],
   },
   {
     slug: 'neon-flex',
@@ -575,7 +615,7 @@ export const SERVICES: Service[] = [
 export const SERVICE_GROUPS: { label: string; slugs: string[] }[] = [
   { label: 'Neon Box', slugs: ['neon-box', 'neon-box-kotak', 'neon-box-bulat', 'neon-box-custom', 'neon-box-akrilik', 'neon-box-flexi'] },
   { label: 'Huruf Timbul', slugs: ['huruf-timbul', 'huruf-timbul-led', 'huruf-timbul-stainless', 'huruf-timbul-akrilik', 'huruf-timbul-galvanis'] },
-  { label: 'Reklame dan Penanda', slugs: ['reklame', 'papan-nama', 'neon-flex', 'totem'] },
+  { label: 'Reklame dan Penanda', slugs: ['reklame', 'papan-nama', 'branding-toko', 'neon-flex', 'totem'] },
 ];
 
 export const SERVICE_MAP = new Map(SERVICES.map((s) => [s.slug, s]));

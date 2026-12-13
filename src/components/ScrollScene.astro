@@ -2,8 +2,10 @@
 // ScrollScene: panggung one-scroll-scene di awal beranda.
 // Satu adegan toko malam yang berkesinambungan digerakkan progres
 // scroll: toko gelap, signage menyala dengan zoom, close-up neonbox
-// kotak berdesain Ma, lalu mundur ke tampilan lebar dengan panel
-// headline dan CTA. Tanpa JavaScript atau bila WebGL gagal, panel
+// kotak berdesain Ma, mundur ke tampilan lebar dengan panel headline
+// dan CTA, lalu kamera terbang melewati sembilan adegan produk
+// (totem sampai studio interior) dalam garis waktu 13 fase. Tanpa
+// JavaScript atau bila WebGL gagal, panel
 // headline statis tampil sebagai hero biasa dan konten tidak hilang.
 // prefers-reduced-motion: satu layar statis menyala, tanpa pin panjang.
 import { waLink, GOOGLE_RATING, FOUNDED } from '../config';
@@ -55,6 +57,65 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
       </dl>
     </div>
 
+    <div class="ss-phase ss-phase-side" data-phase="5">
+      <p class="ss-line">Totem Sign</p>
+      <p class="ss-sub">Penanda kawasan yang terbaca dari jalan, siang dan malam.</p>
+      <p class="ss-sub"><a class="ss-link" href="/layanan/totem/">Lihat detail</a></p>
+    </div>
+
+    <div class="ss-phase ss-phase-side" data-phase="6">
+      <p class="ss-line">Papan Nama + Lampu</p>
+      <p class="ss-sub">Papan nama toko lebar dengan lampu sorot agar tetap terbaca setelah gelap.</p>
+      <p class="ss-sub"><a class="ss-link" href="/layanan/papan-nama/">Lihat detail</a></p>
+    </div>
+
+    <div class="ss-phase ss-phase-side" data-phase="7">
+      <p class="ss-line">Huruf Timbul Akrilik + Logo</p>
+      <p class="ss-sub">Huruf akrilik menyala dengan logo custom untuk fasad usaha.</p>
+      <p class="ss-sub"><a class="ss-link" href="/layanan/huruf-timbul-akrilik/">Lihat detail</a></p>
+    </div>
+
+    <div class="ss-phase ss-phase-side" data-phase="8">
+      <p class="ss-line">Papan Nama Praktik</p>
+      <p class="ss-sub">Papan tiang dua sisi untuk klinik dan praktik, terbaca dari trotoar.</p>
+      <p class="ss-sub"><a class="ss-link" href="/layanan/papan-nama/">Lihat detail</a></p>
+    </div>
+
+    <div class="ss-phase ss-phase-side" data-phase="9">
+      <p class="ss-line">Branding Toko</p>
+      <p class="ss-sub">Branding menyeluruh: papan atas, rolling door, dan fasad toko.</p>
+      <p class="ss-sub"><a class="ss-link" href="/layanan/branding-toko/">Lihat detail</a></p>
+    </div>
+
+    <div class="ss-phase ss-phase-side" data-phase="10">
+      <p class="ss-line">Huruf Timbul + Logo Interior</p>
+      <p class="ss-sub">Logo dan huruf timbul di dinding lobi untuk kesan profesional.</p>
+      <p class="ss-sub"><a class="ss-link" href="/layanan/huruf-timbul/">Lihat detail</a></p>
+    </div>
+
+    <div class="ss-phase ss-phase-side" data-phase="11">
+      <p class="ss-line">Neon Box Outdoor Custom</p>
+      <p class="ss-sub">Neon box bebas bentuk mengikuti logo, menyala di fasad gedung.</p>
+      <p class="ss-sub"><a class="ss-link" href="/layanan/neon-box-custom/">Lihat detail</a></p>
+    </div>
+
+    <div class="ss-phase ss-phase-side" data-phase="12">
+      <p class="ss-line">Neon Box Bulat</p>
+      <p class="ss-sub">Neon box bulat dua sisi yang menonjol dan terbaca dua arah.</p>
+      <p class="ss-sub"><a class="ss-link" href="/layanan/neon-box-bulat/">Lihat detail</a></p>
+    </div>
+
+    <div class="ss-phase ss-phase-side" data-phase="13">
+      <p class="ss-line">Huruf Timbul + Neon Box Custom</p>
+      <p class="ss-sub">Kombinasi huruf timbul dan neon box custom untuk interior usaha.</p>
+      <p class="ss-sub"><a class="ss-link" href="/layanan/neon-box-custom/">Lihat detail</a></p>
+    </div>
+
+    <div class="ss-indicator" data-ss-indicator>
+      <span class="ss-count" data-ss-count>01 / 13</span>
+      <div class="ss-dots" data-ss-dots></div>
+    </div>
+
     <p class="sr-only" data-ss-live aria-live="polite"></p>
   </div>
 </section>
@@ -75,7 +136,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     background: radial-gradient(ellipse at 50% 38%, #14333f 0%, #0a2129 62%);
   }
   .scroll-scene.is-live {
-    height: 400vh;
+    height: 1500vh;
   }
   .scroll-scene.is-live .ss-stage {
     position: sticky;
@@ -298,6 +359,66 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     line-height: 1.05;
     color: var(--cream, #ffeed9);
   }
+  /* Indikator fase: penghitung dan 13 titik navigasi, hanya pada
+     mode live. Titik berupa tombol yang menggulir ke pusat fase. */
+  .ss-indicator {
+    display: none;
+  }
+  .scroll-scene.is-live .ss-indicator {
+    position: absolute;
+    z-index: 4;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .ss-count {
+    padding: 4px 8px;
+    border: 1px solid rgba(233, 197, 162, 0.4);
+    border-radius: var(--radius, 2px);
+    background: rgba(10, 33, 41, 0.82);
+    color: var(--tan, #e9c5a2);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .ss-dots {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .ss-dot {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .ss-dot::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 2px solid var(--tan, #e9c5a2);
+    background: rgba(10, 33, 41, 0.55);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .ss-dot[aria-current="true"]::after {
+    background: var(--copper, #c18652);
+    border-color: var(--copper, #c18652);
+    transform: scale(1.3);
+  }
+  .ss-dot:focus-visible {
+    outline: 2px solid var(--copper, #c18652);
+    outline-offset: 1px;
+  }
   .sr-only {
     position: absolute;
     width: 1px;
@@ -403,6 +524,64 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
   const LABEL_ON =
     'Simulasi 3D fasad toko pada malam hari dengan huruf timbul, huruf OPEN di pintu, dan neon box kotak menyala. Nama toko terbaca jelas dari jalan.';
 
+  // Meta 13 fase: nama untuk indikator dan live region, pusat fase
+  // dalam unit (unit = progres * 13), dan deskripsi canvas per fase.
+  const PHASE_META: Array<{ name: string; center: number; label: string }> = [
+    { name: 'Toko Anda di malam hari', center: 0.6, label: LABEL_OFF },
+    { name: 'Signage menyala', center: 1.7, label: LABEL_ON },
+    {
+      name: 'Neon box kotak, bulat, atau custom',
+      center: 2.7,
+      label: 'Simulasi 3D close-up neon box kotak dua sisi menyala di fasad toko malam hari.',
+    },
+    { name: 'Penawaran Talenta Neon Box', center: 3.7, label: LABEL_ON },
+    {
+      name: 'Totem Sign',
+      center: 4.5,
+      label: 'Simulasi 3D totem sign hijau tinggi menyala di malam hari, penanda kantor wilayah di tepi jalan.',
+    },
+    {
+      name: 'Papan Nama + Lampu',
+      center: 5.5,
+      label: 'Simulasi 3D papan nama toko lebar dua bagian dengan dua lampu sorot di atasnya, di fasad toko pinggir jalan.',
+    },
+    {
+      name: 'Huruf Timbul Akrilik + Logo',
+      center: 6.5,
+      label: 'Simulasi 3D huruf timbul akrilik kuning menyala dan logo maskot lingkaran di fasad bangunan kafe dan biliar.',
+    },
+    {
+      name: 'Papan Nama Praktik',
+      center: 7.5,
+      label: 'Simulasi 3D papan nama praktik klinik gigi dua sisi bertiang di trotoar depan ruko, dengan lampu kecil di atasnya.',
+    },
+    {
+      name: 'Branding Toko',
+      center: 8.5,
+      label: 'Simulasi 3D branding toko menyeluruh di malam hari: pita papan atas menyala dan rolling door berhuruf besar.',
+    },
+    {
+      name: 'Huruf Timbul + Logo Interior',
+      center: 9.5,
+      label: 'Simulasi 3D logo timbul dan huruf timbul silver di dinding lobi berpanel kayu dengan strip LED vertikal.',
+    },
+    {
+      name: 'Neon Box Outdoor Custom',
+      center: 10.5,
+      label: 'Simulasi 3D neon box custom bentuk gelembung ucapan hijau menyala di fasad gedung panel batu.',
+    },
+    {
+      name: 'Neon Box Bulat',
+      center: 11.5,
+      label: 'Simulasi 3D neon box bulat dua sisi menyala menonjol dari fasad toko di malam hari, dengan logo gigi di tengah.',
+    },
+    {
+      name: 'Huruf Timbul + Neon Box Custom',
+      center: 12.5,
+      label: 'Simulasi 3D interior studio foto: neon box custom kuning melengkung dan huruf timbul merah menyala di dinding semen.',
+    },
+  ];
+
   const root = document.querySelector<HTMLElement>('[data-scroll-scene]');
   if (root) initScrollScene(root);
 
@@ -411,6 +590,8 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     const canvas = root.querySelector<HTMLCanvasElement>('[data-ss-canvas]');
     const switchBtn = root.querySelector<HTMLButtonElement>('[data-ss-switch]');
     const live = root.querySelector<HTMLElement>('[data-ss-live]');
+    const count = root.querySelector<HTMLElement>('[data-ss-count]');
+    const dotsBox = root.querySelector<HTMLElement>('[data-ss-dots]');
     const phases = Array.from(root.querySelectorAll<HTMLElement>('[data-phase]'));
     if (!stage || !canvas) return;
 
@@ -426,6 +607,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     let failed = false;
     let progress = 0;
     let announcedLit = false;
+    let activePhase = 1;
 
     function fade(p: number, inStart: number, inEnd: number, outStart: number, outEnd: number): number {
       if (p < inStart) return 0;
@@ -435,31 +617,75 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
       return 0;
     }
 
+    function scrollable(): number {
+      return Math.max(root.offsetHeight - stage!.offsetHeight, 1);
+    }
+
+    function scrollToUnit(unit: number): void {
+      const top = window.scrollY + root.getBoundingClientRect().top + (unit / 13) * scrollable();
+      window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
+    }
+
+    // Titik indikator: satu tombol per fase menuju pusat fasenya.
+    const dots: HTMLButtonElement[] = PHASE_META.map((meta, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'ss-dot';
+      dot.setAttribute('aria-label', `Ke fase ${i + 1}: ${meta.name}`);
+      dot.addEventListener('click', () => scrollToUnit(meta.center));
+      dotsBox?.appendChild(dot);
+      return dot;
+    });
+
     function applyPanels(p: number): void {
+      const unit = p * 13;
       const opacities: Record<string, number> = {
-        '1': fade(p, -0.01, 0, 0.28, 0.34),
-        '2': fade(p, 0.34, 0.42, 0.52, 0.58),
-        '3': fade(p, 0.58, 0.66, 0.76, 0.82),
-        '4': fade(p, 0.82, 0.92, 2, 2),
+        '1': fade(unit, -0.01, 0, 1.12, 1.36),
+        '2': fade(unit, 1.36, 1.68, 2.08, 2.32),
+        '3': fade(unit, 2.32, 2.64, 3.04, 3.28),
+        '4': fade(unit, 3.28, 3.68, 4.15, 4.35),
       };
+      for (let i = 0; i < 9; i += 1) {
+        const c = 4.5 + i;
+        opacities[String(5 + i)] = fade(unit, c - 0.42, c - 0.25, c + 0.25, c + 0.42);
+      }
       phases.forEach((el) => {
         const o = opacities[el.dataset.phase ?? ''] ?? 0;
         el.style.opacity = String(o);
         el.style.visibility = o > 0.01 ? 'visible' : 'hidden';
         el.style.pointerEvents = o > 0.6 ? 'auto' : 'none';
       });
-      const lit = p >= 0.3;
+
+      // Fase aktif: pusat fase terdekat dari unit saat ini.
+      let nearest = 1;
+      let best = Number.POSITIVE_INFINITY;
+      PHASE_META.forEach((meta, i) => {
+        const d = Math.abs(unit - meta.center);
+        if (d < best) {
+          best = d;
+          nearest = i + 1;
+        }
+      });
+      if (count) count.textContent = `${String(nearest).padStart(2, '0')} / 13`;
+      dots.forEach((dot, i) => {
+        if (i + 1 === nearest) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+      canvas!.setAttribute('aria-label', PHASE_META[nearest - 1].label);
+      if (nearest !== activePhase) {
+        activePhase = nearest;
+        if (nearest >= 5 && live) {
+          live.textContent = `Fase ${nearest} dari 13: ${PHASE_META[nearest - 1].name}.`;
+        }
+      }
+
+      const lit = unit >= 1.2;
       switchBtn?.setAttribute('aria-checked', String(lit));
-      canvas!.setAttribute('aria-label', lit ? LABEL_ON : LABEL_OFF);
       if (lit && !announcedLit && live) {
         announcedLit = true;
         live.textContent = 'Signage menyala. Huruf timbul, huruf OPEN, dan neon box kotak kini terlihat dari jalan.';
       }
       if (!lit) announcedLit = false;
-    }
-
-    function scrollable(): number {
-      return Math.max(root.offsetHeight - stage!.offsetHeight, 1);
     }
 
     function updateProgress(): void {
@@ -479,12 +705,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
       });
     };
 
-    function scrollToPhase(target: number): void {
-      const top = window.scrollY + root.getBoundingClientRect().top + target * scrollable();
-      window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
-    }
-
-    switchBtn?.addEventListener('click', () => scrollToPhase(0.55));
+    switchBtn?.addEventListener('click', () => scrollToUnit(2.2));
 
     async function start(): Promise<void> {
       try {
@@ -500,12 +721,14 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
             root.classList.remove('is-live');
             root.classList.add('is-failed');
           },
-          onSwitchPress: () => scrollToPhase(0.55),
+          onSwitchPress: () => scrollToUnit(2.2),
         });
         if (failed) return;
         root.dataset.ready = 'true';
         if (reduced) {
-          api.setScrollProgress(1);
+          // Reduced-motion: adegan toko menyala statis (unit 4.0),
+          // panel headline tampil sebagai hero biasa.
+          api.setScrollProgress(4 / 13);
           api.setVisible(true);
         } else {
           updateProgress();

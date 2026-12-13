@@ -7,6 +7,7 @@
 
 import { NEONBOX_FACE } from '../data/neonbox-face';
 import { boundsCorners, fitDistance, type Vec3Like } from './camera-fit';
+import { createStageDeck } from './stage-scenes';
 
 type ThreeModule = typeof import('three');
 type StandardMaterial = InstanceType<ThreeModule['MeshStandardMaterial']>;
@@ -143,9 +144,10 @@ export interface SignSceneApi {
   setVisible: (visible: boolean) => void;
   playZoomIn: (durationMs: number) => Promise<void>;
   resetCamera: () => void;
-  // Mode one-scroll-scene: progres scroll 0..1 menggerakkan nyala
-  // signage dan keyframe kamera (gelap, menyala + zoom, close-up
-  // neonbox, lalu mundur ke tampilan lebar menyala).
+  // Mode one-scroll-scene: progres scroll 0..1 keseluruhan
+  // menggerakkan garis waktu 13 fase (toko gelap, menyala + zoom,
+  // close-up neonbox, tampilan lebar menyala, lalu sembilan adegan
+  // produk).
   setScrollProgress: (progress: number) => void;
 }
 
@@ -195,6 +197,12 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0a2129);
   scene.fog = new THREE.Fog(0x0a2129, 18, 36);
+
+  // Seluruh konten toko (mesh, glow, bintang, dan lampu) tinggal di
+  // shopGroup agar bisa disembunyikan saat kamera terbang ke adegan
+  // produk pada garis waktu scroll 13 fase.
+  const shopGroup = new THREE.Group();
+  scene.add(shopGroup);
 
   const camera = new THREE.PerspectiveCamera(38, 16 / 10, 0.1, 80);
   const target = new THREE.Vector3(0.25, 2.15, 0.3);
@@ -305,9 +313,10 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     img.src = NEONBOX_FACE;
     return tex;
   })();
+  // Muka belakang neonbox diputar PI; rotasi itu membalik sumbu x
+  // lokal terhadap dunia sehingga tekstur normal terbaca benar dari
+  // sisi belakang. Flip repeat.x tambahan justru mencerminkannya.
   const neonFaceTexBack = neonFaceTex.clone();
-  neonFaceTexBack.wrapS = THREE.RepeatWrapping;
-  neonFaceTexBack.repeat.x = -1;
   neonFaceTexBack.needsUpdate = true;
 
   const sidewalkTex = canvasTexture(256, 256, (ctx, w, h) => {
@@ -341,7 +350,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   ): InstanceType<typeof THREE.Mesh> {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     mesh.position.set(x, y, z);
-    scene.add(mesh);
+    shopGroup.add(mesh);
     return mesh;
   }
 
@@ -360,7 +369,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // badan papan sehingga tidak menutup bidang gelapnya.
   const boardFrame = buildRectFrame(THREE, 9.2, 1.55, 0.2);
   boardFrame.position.set(0, 4.18, 0.1);
-  scene.add(boardFrame);
+  shopGroup.add(boardFrame);
 
   // Etalase: interior redup hangat, kaca tipis, dan rangka mullion.
   const interiorMat = new THREE.MeshStandardMaterial({
@@ -373,7 +382,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   });
   const interior = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 2.55), interiorMat);
   interior.position.set(0, 1.42, 0.015);
-  scene.add(interior);
+  shopGroup.add(interior);
 
   const glassMat = new THREE.MeshStandardMaterial({
     color: 0xa8c4c9,
@@ -384,7 +393,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   });
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 2.55), glassMat);
   glass.position.set(0, 1.42, 0.05);
-  scene.add(glass);
+  shopGroup.add(glass);
 
   const mullionMat = new THREE.MeshStandardMaterial({ color: 0x102c35, roughness: 0.7, metalness: 0.2 });
   [-4.4, -2.2, 0, 2.2, 4.4].forEach((x) => box(0.09, 2.6, 0.08, mullionMat, x, 1.42, 0.07));
@@ -408,7 +417,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // saat keadaan nyala, dan dua sekrup kecil di sudut pelat.
   const switchGroup = new THREE.Group();
   switchGroup.position.set(4.95, 1.55, 0.1);
-  scene.add(switchGroup);
+  shopGroup.add(switchGroup);
   const switchFrame = new THREE.Mesh(
     new THREE.BoxGeometry(0.3, 0.44, 0.03),
     new THREE.MeshStandardMaterial({ color: 0x12363f, roughness: 0.6, metalness: 0.3 }),
@@ -486,15 +495,17 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   });
   const lettersGroup = new THREE.Group();
   lettersGroup.position.set(-0.45, 4.18, 0.17);
-  scene.add(lettersGroup);
+  shopGroup.add(lettersGroup);
 
   // Huruf timbul OPEN digantung di bawah tepi depan kanopi di atas
   // pintu kanan etalase, seperti papan OPEN gantung toko pada
   // umumnya. Posisi di tepi depan kanopi (z 1.5) membuat garis
   // pandang kamera tahap tengah dan akhir tidak lagi menembus slab
   // kanopi, jadi OPEN tidak tertutup kanopi seperti saat menempel
-  // di kaca di bawah kanopi. Menyala hangat mengikuti keadaan
-  // signage dan hilang saat mati, sama seperti huruf timbul fasad.
+  // di kaca di bawah kanopi. X digeser ke 3.3 (dari 3.7) agar sudut
+  // neonbox kotak di kanan tidak menutup OPEN dari kamera samping
+  // pada tahap akhir. Menyala hangat mengikuti keadaan signage dan
+  // hilang saat mati, sama seperti huruf timbul fasad.
   const openFaceMat = new THREE.MeshStandardMaterial({
     color: 0xffe9c4,
     emissive: new THREE.Color(0xffc98a),
@@ -510,18 +521,26 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     metalness: 0.5,
   });
   const openGroup = new THREE.Group();
-  openGroup.position.set(3.7, 2.42, 1.5);
-  scene.add(openGroup);
+  openGroup.position.set(3.3, 2.42, 1.5);
+  shopGroup.add(openGroup);
   // Dua batang gantungan tipis dari bawah kanopi ke huruf OPEN.
   const hangerMat = new THREE.MeshStandardMaterial({ color: 0x2b3a40, roughness: 0.5, metalness: 0.6 });
   [-0.22, 0.22].forEach((ox) => {
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.34, 6), hangerMat);
-    rod.position.set(3.7 + ox, 2.69, 1.5);
-    scene.add(rod);
+    rod.position.set(3.3 + ox, 2.69, 1.5);
+    shopGroup.add(rod);
   });
 
+  // Font 3D dimuat sekali di awal dan dipakai bersama oleh huruf toko
+  // serta pembangun adegan produk; null bila gagal dimuat.
+  let font: Awaited<ReturnType<InstanceType<typeof FontLoader>['loadAsync']>> | null = null;
   try {
-    const font = await new FontLoader().loadAsync(fontUrl);
+    font = await new FontLoader().loadAsync(fontUrl);
+  } catch {
+    font = null;
+  }
+  try {
+    if (!font) throw new Error('Font 3D tidak tersedia');
     const geo = new TextGeometry('TOKO ANDA', {
       font,
       size: 0.62,
@@ -623,7 +642,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   });
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 2.7), glowMat);
   glow.position.set(-0.45, 4.18, 0.175);
-  scene.add(glow);
+  shopGroup.add(glow);
 
   // Halo kecil di belakang huruf OPEN pada kaca pintu.
   const openGlowMat = new THREE.MeshBasicMaterial({
@@ -635,8 +654,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     depthWrite: false,
   });
   const openGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.65), openGlowMat);
-  openGlow.position.set(3.7, 2.42, 1.42);
-  scene.add(openGlow);
+  openGlow.position.set(3.3, 2.42, 1.42);
+  shopGroup.add(openGlow);
 
   // --- Neon box kotak dua sisi di kanan fasad ---
   // Arahan Ma: neon box adegan toko adalah neon box kotak berframe
@@ -646,7 +665,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // Saat mati papan tetap terlihat gelap redup (warna muka digelapkan
   // di applyLit), saat menyala muka berpendar lewat emissiveMap.
   const neonGroup = new THREE.Group();
-  scene.add(neonGroup);
+  shopGroup.add(neonGroup);
   const blade = new THREE.Group();
   blade.position.set(5.0, 3.55, 1.25);
   blade.rotation.y = 1.05;
@@ -699,7 +718,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   const sidewalkMat = new THREE.MeshStandardMaterial({ map: sidewalkTex, roughness: 0.95, metalness: 0.02 });
   const sidewalk = new THREE.Mesh(new THREE.BoxGeometry(30, 0.12, 4.4), sidewalkMat);
   sidewalk.position.set(0, -0.06, 2.2);
-  scene.add(sidewalk);
+  shopGroup.add(sidewalk);
   box(30, 0.14, 0.25, new THREE.MeshStandardMaterial({ color: 0x33474f, roughness: 0.95 }), 0, -0.03, 4.52);
   const street = new THREE.Mesh(
     new THREE.PlaneGeometry(44, 18),
@@ -707,12 +726,12 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   );
   street.rotation.x = -Math.PI / 2;
   street.position.set(0, -0.1, 13.4);
-  scene.add(street);
+  shopGroup.add(street);
   const dashMat = new THREE.MeshStandardMaterial({ color: 0x51636b, roughness: 0.9 });
   [-8, -4, 0, 4, 8].forEach((x) => {
     const dash = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.012, 0.14), dashMat);
     dash.position.set(x, -0.09, 8.2);
-    scene.add(dash);
+    shopGroup.add(dash);
   });
 
   // Tumpahan cahaya signage ke trotoar.
@@ -727,12 +746,12 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   const spill = new THREE.Mesh(new THREE.PlaneGeometry(11, 5.6), spillMat);
   spill.rotation.x = -Math.PI / 2;
   spill.position.set(0.2, 0.015, 2.6);
-  scene.add(spill);
+  shopGroup.add(spill);
   const spill2Mat = spillMat.clone();
   const spill2 = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), spill2Mat);
   spill2.rotation.x = -Math.PI / 2;
   spill2.position.set(5.0, 0.016, 2.3);
-  scene.add(spill2);
+  shopGroup.add(spill2);
 
   // Bangunan tetangga sebagai siluet, plus lampu jalan redup.
   const neighborMat = new THREE.MeshStandardMaterial({ color: 0x0e242d, roughness: 1 });
@@ -747,13 +766,13 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   [[9.4, 4.2], [11.6, 3.1], [10.5, 1.8]].forEach(([x, y]) => {
     const win = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.75), windowMat);
     win.position.set(x, y, -0.29);
-    scene.add(win);
+    shopGroup.add(win);
   });
 
   const poleMat = new THREE.MeshStandardMaterial({ color: 0x1b3038, roughness: 0.7, metalness: 0.3 });
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.6, 10), poleMat);
   pole.position.set(-7.6, 1.8, 3.4);
-  scene.add(pole);
+  shopGroup.add(pole);
   box(0.9, 0.06, 0.06, poleMat, -7.2, 3.58, 3.4);
   const lampHead = new THREE.Mesh(
     new THREE.SphereGeometry(0.11, 14, 10),
@@ -765,7 +784,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     }),
   );
   lampHead.position.set(-6.82, 3.5, 3.4);
-  scene.add(lampHead);
+  shopGroup.add(lampHead);
 
   // Bintang redup, statis agar ringan.
   const starCount = 180;
@@ -793,31 +812,36 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       depthWrite: false,
     }),
   );
-  scene.add(stars);
+  shopGroup.add(stars);
 
   // --- Pencahayaan ---
-  scene.add(new THREE.HemisphereLight(0x33525e, 0x0b181d, 0.42));
+  shopGroup.add(new THREE.HemisphereLight(0x33525e, 0x0b181d, 0.42));
   const moon = new THREE.DirectionalLight(0x8fb4c0, 0.3);
   moon.position.set(7, 11, 7);
-  scene.add(moon);
+  shopGroup.add(moon);
 
   const storeLight = new THREE.PointLight(0xffb45e, 1.8, 7.5, 1.9);
   storeLight.position.set(0, 2.0, 1.1);
-  scene.add(storeLight);
+  shopGroup.add(storeLight);
 
   const signLight = new THREE.PointLight(0xffd9a0, 0, 14, 1.8);
   signLight.position.set(-0.45, 4.2, 1.25);
-  scene.add(signLight);
+  shopGroup.add(signLight);
 
   // Cahaya neonbox dijauhkan dari muka papan dan dilembutkan agar
   // tidak membuat hotspot silau pada kolase saat close-up.
   const neonLight = new THREE.PointLight(0xffe3b0, 0, 11, 1.8);
   neonLight.position.set(5.7, 3.9, 3.4);
-  scene.add(neonLight);
+  shopGroup.add(neonLight);
 
   const lampLight = new THREE.PointLight(0xffc98a, 2.4, 6.5, 2);
   lampLight.position.set(-6.82, 3.45, 3.4);
-  scene.add(lampLight);
+  shopGroup.add(lampLight);
+
+  // Dek sembilan adegan produk: dibangun malas per adegan saat kamera
+  // mendekat, tersembunyi pada mode non-scroll.
+  const deck = createStageDeck(THREE, { font, radialTex, buildRectFrame, makeRibbedFrameMaterial });
+  scene.add(deck.group);
 
   // --- Keadaan nyala ---
   let litTarget = opts.initialLit;
@@ -919,13 +943,16 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     );
   }
 
-  // Mode one-scroll-scene: progres scroll menggerakkan keyframe kamera
-  // dan nyala signage. Keyframe (p, box, az, pol): 0.00 lebar gelap;
-  // 0.30 tetap gelap; 0.55 menyala dengan zoom membingkai huruf
-  // timbul + neonbox; 0.80 close-up neonbox kotak; 1.00 mundur ke
-  // tampilan lebar menyala. Box diinterpolasi antar keyframe dan
-  // radius selalu dihitung dari box hasil interpolasi, jadi dolly
-  // bergerak halus tanpa pernah memotong signage.
+  // Mode one-scroll-scene: garis waktu 13 fase berbasis unit.
+  // unit = progres * 13. Fase toko memakai 4 unit pertama dengan
+  // keyframe lama yang diskalakan (unit 0 lebar gelap; 1.2 tetap
+  // gelap; 2.2 menyala dengan zoom; 3.2 close-up neonbox kotak; 4.0
+  // mundur ke tampilan lebar menyala). Sembilan fase produk berpusat
+  // di c = 4.5 + i: kunci di c-0.3 (az+0.18) dan c+0.3 (az-0.05)
+  // membuat kamera bergerak pelan saat dwell dan terbang antar adegan
+  // di antaranya. Box dan warna latar diinterpolasi antar kunci
+  // dengan t yang sama; radius selalu dihitung dari box hasil
+  // interpolasi, jadi kamera tidak pernah memotong subjek fokus.
   let scrollMode = false;
   let scrollP = 0;
   function smooth01(t: number): number {
@@ -935,35 +962,77 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   function litFromProgress(p: number): number {
     return smooth01((p - 0.3) / 0.25);
   }
+  function shopProgress(unit: number): number {
+    return THREE.MathUtils.clamp(unit / 4, 0, 1);
+  }
+  const SHOP_BG = new THREE.Color(0x0a2129);
   interface CamKey {
-    p: number;
+    u: number;
     box: FocusBox;
     az: number;
     pol: number;
+    bg: InstanceType<typeof THREE.Color>;
   }
-  function scrollCameraParams(): { box: FocusBox; az: number; pol: number } {
-    const keys: CamKey[] = [
-      { p: 0, box: wideBox, az: 0.16, pol: 1.32 },
-      { p: 0.3, box: wideBox, az: 0.2, pol: 1.32 },
-      { p: 0.55, box: zoomBox, az: 0.3, pol: 1.3 },
-      { p: 0.8, box: closeBox, az: 0.95, pol: 1.32 },
-      { p: 1, box: wideBox, az: 0.16, pol: 1.32 },
-    ];
-    let a = keys[0];
-    let b = keys[keys.length - 1];
-    for (let i = 0; i < keys.length - 1; i += 1) {
-      if (scrollP >= keys[i].p && scrollP <= keys[i + 1].p) {
-        a = keys[i];
-        b = keys[i + 1];
+  const camKeys: CamKey[] = [
+    { u: 0, box: wideBox, az: 0.16, pol: 1.32, bg: SHOP_BG },
+    { u: 1.2, box: wideBox, az: 0.2, pol: 1.32, bg: SHOP_BG },
+    { u: 2.2, box: zoomBox, az: 0.3, pol: 1.3, bg: SHOP_BG },
+    { u: 3.2, box: closeBox, az: 0.95, pol: 1.32, bg: SHOP_BG },
+    { u: 4.0, box: wideBox, az: 0.16, pol: 1.32, bg: SHOP_BG },
+    ...deck.scenes.flatMap((s, i) => {
+      const c = 4.5 + i;
+      const box: FocusBox = {
+        center: { x: s.focusCenter.x + s.offsetX, y: s.focusCenter.y, z: s.focusCenter.z },
+        half: s.focusHalf,
+      };
+      return [
+        { u: c - 0.3, box, az: s.az + 0.18, pol: s.pol, bg: s.bg },
+        { u: c + 0.3, box, az: s.az - 0.05, pol: s.pol, bg: s.bg },
+      ];
+    }),
+  ];
+  const bgScratch = new THREE.Color();
+  function scrollCameraParams(): { box: FocusBox; az: number; pol: number; bg: InstanceType<typeof THREE.Color> } {
+    const unit = scrollP * 13;
+    let a = camKeys[0];
+    let b = camKeys[camKeys.length - 1];
+    for (let i = 0; i < camKeys.length - 1; i += 1) {
+      if (unit >= camKeys[i].u && unit <= camKeys[i + 1].u) {
+        a = camKeys[i];
+        b = camKeys[i + 1];
         break;
       }
     }
-    const t = smooth01((scrollP - a.p) / Math.max(b.p - a.p, 0.0001));
+    const t = smooth01((unit - a.u) / Math.max(b.u - a.u, 0.0001));
+    bgScratch.lerpColors(a.bg, b.bg, t);
     return {
       box: lerpBox(a.box, b.box, t),
       az: a.az + (b.az - a.az) * t,
       pol: a.pol + (b.pol - a.pol) * t,
+      bg: bgScratch,
     };
+  }
+  // Visibilitas panggung mengikuti unit: toko tampil sampai unit 4.45,
+  // adegan produk dibangun malas saat mendekat dan hanya tampil di
+  // sekitar pusat fasenya. Cahaya adegan aktif meramp naik saat fase
+  // masuk dan penuh saat dwell.
+  function updateStage(unit: number): void {
+    shopGroup.visible = unit < 4.45;
+    deck.group.visible = true;
+    deck.scenes.forEach((s, i) => {
+      const c = 4.5 + i;
+      if (unit > c - 1.6) s.build();
+      s.group.visible = Math.abs(unit - c) < 1.05;
+      if (s.group.visible) {
+        s.applyState(THREE.MathUtils.clamp((unit - (c - 0.45)) / 0.45, 0, 1));
+      }
+    });
+  }
+  function showShopOnly(): void {
+    shopGroup.visible = true;
+    deck.group.visible = false;
+    if (scene.background instanceof THREE.Color) scene.background.copy(SHOP_BG);
+    if (scene.fog instanceof THREE.Fog) scene.fog.color.copy(SHOP_BG);
   }
   let zoomT = 0;
   let zoomStart = 0;
@@ -1001,6 +1070,9 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   function positionCamera(): void {
     if (scrollMode) {
       const k = scrollCameraParams();
+      if (scene.background instanceof THREE.Color) scene.background.copy(k.bg);
+      if (scene.fog instanceof THREE.Fog) scene.fog.color.copy(k.bg);
+      updateStage(scrollP * 13);
       // Offset drag/parallax kecil di sekitar keyframe.
       const effAz = k.az + (baseAz - 0.16) + parAz * 0.5;
       const effPol = THREE.MathUtils.clamp(k.pol + (basePol - 1.32) + parPol * 0.5, 1.05, 1.52);
@@ -1115,7 +1187,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   function frame(now: number): void {
     const dt = Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
-    if (scrollMode) litTarget = litFromProgress(scrollP);
+    if (scrollMode) litTarget = litFromProgress(shopProgress(scrollP * 13));
     lit = THREE.MathUtils.damp(lit, litTarget, 5, dt);
     let v = lit;
     if (flickerActive) {
@@ -1143,6 +1215,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
 
   const api: SignSceneApi = {
     setLit(targetLit: number, instant: boolean): void {
+      if (!scrollMode) showShopOnly();
       litTarget = targetLit;
       if (instant || reduced) {
         lit = targetLit;
@@ -1151,6 +1224,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       }
     },
     playZoomIn(durationMs: number): Promise<void> {
+      if (!scrollMode) showShopOnly();
       if (reduced || durationMs <= 0) {
         zoomT = 1;
         positionCamera();
@@ -1164,6 +1238,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       });
     },
     resetCamera(): void {
+      if (!scrollMode) showShopOnly();
       zoomT = 0;
       zoomResolve = null;
       baseAz = 0.16;
@@ -1177,7 +1252,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       scrollMode = true;
       scrollP = THREE.MathUtils.clamp(progress, 0, 1);
       if (reduced || !running) {
-        litTarget = litFromProgress(scrollP);
+        litTarget = litFromProgress(shopProgress(scrollP * 13));
         lit = litTarget;
         applyLit(lit);
         positionCamera();

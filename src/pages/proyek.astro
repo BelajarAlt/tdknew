@@ -22,7 +22,7 @@ import { CASE_STUDIES } from '../data/projects';
       <h2 id="studi-judul">Studi kasus proyek</h2>
       <div class="ruler" aria-hidden="true"></div>
     </div>
-    <p class="prose">Berikut pekerjaan nyata dari portofolio foto kami. Foto asli tiap proyek sedang kami ekspor dan kurasi dari portofolio untuk ditampilkan di halaman ini. Kami tidak memakai foto stok yang seolah-olah proyek kami.</p>
+    <p class="prose">Berikut pekerjaan nyata dari portofolio foto kami. Sebagian studi kasus di bawah menampilkan foto asli pekerjaannya. Kasus yang fotonya belum ditampilkan tetap berlabel Foto proyek menyusul sampai foto aslinya siap. Kami tidak memakai foto stok yang seolah-olah proyek kami.</p>
     <div class="ledger">
       {CASE_STUDIES.map((cs, i) => (
         <article class="ledger-entry">
@@ -30,17 +30,23 @@ import { CASE_STUDIES } from '../data/projects';
           <h3>{cs.title}</h3>
           <div class="ledger-meta">
             <p><span class="spec-label">Klien</span> {cs.client}</p>
-            <p><span class="spec-label">Wilayah</span> {cs.region}</p>
+            {cs.region && <p><span class="spec-label">Wilayah</span> {cs.region}</p>}
             <p><span class="spec-label">Pekerjaan</span> {cs.type}</p>
           </div>
           <div class="ledger-grid">
             <p>{cs.desc}</p>
-            <div class="photo-slot" role="img" aria-label={`Foto proyek ${cs.client}, foto proyek menyusul`}>
-              <div class="ruler" aria-hidden="true"></div>
-              <div class="photo-slot-body">
-                <div><strong>Foto proyek menyusul</strong><span>Foto asli {cs.client} sedang disiapkan dari portofolio kami.</span></div>
+            {cs.photo ? (
+              <div class="photo-slot has-photo">
+                <img src={cs.photo} alt={cs.photoAlt} loading="lazy" />
               </div>
-            </div>
+            ) : (
+              <div class="photo-slot" role="img" aria-label={`Foto proyek ${cs.client}, foto proyek menyusul`}>
+                <div class="ruler" aria-hidden="true"></div>
+                <div class="photo-slot-body">
+                  <div><strong>Foto proyek menyusul</strong><span>Foto asli {cs.client} sedang disiapkan dari portofolio kami.</span></div>
+                </div>
+              </div>
+            )}
           </div>
         </article>
       ))}
@@ -64,4 +70,17 @@ import { CASE_STUDIES } from '../data/projects';
       </div>
     </div>
   </section>
+
+  <style>
+    .photo-slot.has-photo { overflow: hidden; }
+    .photo-slot.has-photo img {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 2px;
+      display: block;
+    }
+  </style>
 </Layout>

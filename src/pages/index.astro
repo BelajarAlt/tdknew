@@ -21,12 +21,12 @@ const grouped = SERVICE_GROUPS.map((g) => ({
     .map((s) => ({ s, num: ++counter })),
 }));
 
-// 14 produk spesifik untuk grid ilustrasi 3D, dalam urutan grup.
+// 15 produk spesifik untuk grid ilustrasi 3D, dalam urutan grup.
 // Hub neon-box tidak ikut karena bentuk dan bahannya sudah terwakili.
 const PRODUCT_SLUGS = [
   'neon-box-kotak', 'neon-box-bulat', 'neon-box-custom', 'neon-box-akrilik', 'neon-box-flexi',
   'huruf-timbul', 'huruf-timbul-led', 'huruf-timbul-stainless', 'huruf-timbul-akrilik', 'huruf-timbul-galvanis',
-  'reklame', 'papan-nama', 'neon-flex', 'totem',
+  'reklame', 'papan-nama', 'branding-toko', 'neon-flex', 'totem',
 ];
 const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get(slug)?.name ?? slug }));
 ---
@@ -97,17 +97,23 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
               <h3>{cs.title}</h3>
               <div class="ledger-meta">
                 <p><span class="spec-label">Klien</span> {cs.client}</p>
-                <p><span class="spec-label">Wilayah</span> {cs.region}</p>
+                {cs.region && <p><span class="spec-label">Wilayah</span> {cs.region}</p>}
                 <p><span class="spec-label">Pekerjaan</span> {cs.type}</p>
               </div>
               <div class="ledger-grid">
                 <p>{cs.desc}</p>
-                <div class="photo-slot" role="img" aria-label={`Foto proyek ${cs.client}, foto proyek menyusul`}>
-                  <div class="ruler" aria-hidden="true"></div>
-                  <div class="photo-slot-body">
-                    <div><strong>Foto proyek menyusul</strong><span>Foto asli {cs.client} sedang disiapkan dari portofolio kami.</span></div>
+                {cs.photo ? (
+                  <div class="photo-slot has-photo">
+                    <img src={cs.photo} alt={cs.photoAlt} loading="lazy" />
                   </div>
-                </div>
+                ) : (
+                  <div class="photo-slot" role="img" aria-label={`Foto proyek ${cs.client}, foto proyek menyusul`}>
+                    <div class="ruler" aria-hidden="true"></div>
+                    <div class="photo-slot-body">
+                      <div><strong>Foto proyek menyusul</strong><span>Foto asli {cs.client} sedang disiapkan dari portofolio kami.</span></div>
+                    </div>
+                  </div>
+                )}
               </div>
             </article>
           ))}
@@ -124,7 +130,7 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
         </div>
       </div>
     </div>
-    <p style="margin-top:18px"><a class="text-link" href="/proyek/">Baca 10 studi kasus proyek</a></p>
+    <p style="margin-top:18px"><a class="text-link" href="/proyek/">Baca {CASE_STUDIES.length} studi kasus proyek</a></p>
   </section>
 
   <section class="section wrap chapter" data-chapter aria-labelledby="klien-judul">
@@ -260,6 +266,16 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
       font-size: 1.5rem;
       text-transform: uppercase;
       line-height: 1.05;
+    }
+    .photo-slot.has-photo { overflow: hidden; }
+    .photo-slot.has-photo img {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 2px;
+      display: block;
     }
     /* Bab-bab setelah panggung scroll-scene: reveal lembut saat masuk
        viewport. Keadaan tersembunyi hanya aktif setelah JS memasang

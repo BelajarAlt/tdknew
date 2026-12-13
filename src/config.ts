@@ -61,6 +61,12 @@ export const BRAND_CLIENTS = [
   'Artha Jaya',
   'JNE',
   'J&T Cargo',
+  'Golden Break',
+  'Hannochs',
+  'Duren Story',
+  'Raja Photo Studio',
+  'Klinik Gigi Widjaja',
+  'Jonathan Dental',
 ];
 
 // Klien instansi dan perusahaan yang terbukti di portofolio foto Talenta.
@@ -76,6 +82,7 @@ export const INSTITUTION_CLIENTS = [
   'SMKN 3 Kota Serang',
   'SMKN 1 Gunungkencana',
   'Bogor Botanical Garden Zoo',
+  'PT Deep Digital Development',
 ];
 
 // Klien unggulan yang terbukti di portofolio foto Talenta (carousel "TALENTA PORTO").
@@ -117,6 +124,13 @@ export const OTHER_CLIENTS = [
   'JNE',
   'J&T Cargo',
   'Bogor Botanical Garden Zoo',
+  'Golden Break',
+  'Hannochs',
+  'Duren Story',
+  'Raja Photo Studio',
+  'Klinik Gigi Widjaja',
+  'Jonathan Dental',
+  'PT Deep Digital Development',
 ];
 
 export function waLink(message: string): string {

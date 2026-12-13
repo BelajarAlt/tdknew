@@ -106,6 +106,10 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
   // aspek apa pun termasuk saat drag memutar kamera.
   const focusCenter = new THREE.Vector3(0, 0.2, 0);
   const focusHalf = new THREE.Vector3(4.6, 3.0, 1.4);
+  // Margin tepi bingkai per adegan (fraksi setengah bingkai). Adegan
+  // huruf lebar memakai 0.14 agar ujung huruf punya ruang napas ekstra
+  // pada aspek sempit dan pose drag ekstrem; adegan lain 0.08.
+  let focusMargin = 0.08;
   let azHome = 0.22;
   let baseAz = 0.22;
   let basePol = 1.3;
@@ -118,9 +122,11 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     hy: number,
     hz: number,
     az: number,
+    margin = 0.08,
   ): void {
     focusCenter.set(cx, cy, cz);
     focusHalf.set(hx, hy, hz);
+    focusMargin = margin;
     target.copy(focusCenter);
     azHome = az;
     baseAz = az;
@@ -768,10 +774,10 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     addShopFacade();
     const group = new THREE.Group();
     group.position.set(2.7, 1.8, 0.5);
-    // Grup diputar -0.5 rad agar muka lingkaran (normal lokal sumbu x)
-    // menghadap azimuth sekitar 1.07 dan terbaca dari kamera dasar
-    // 0.6, bukan terlihat menyamping seperti cakram tipis.
-    group.rotation.y = -0.5;
+    // Grup diputar PI/2 - 0.5 rad agar muka lingkaran (normal lokal
+    // sumbu z) menghadap azimuth sekitar 1.07 dan terbaca dari kamera
+    // dasar 0.6, bukan terlihat menyamping seperti cakram tipis.
+    group.rotation.y = Math.PI / 2 - 0.5;
     scene.add(group);
     const r = 1.05;
     const depth = 0.34;
@@ -792,18 +798,34 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
       ctx.font = '600 40px "Barlow", Arial, sans-serif';
       ctx.fillText('T A L E N T A', w / 2, 412);
     });
+    // Badan silinder silver polos tanpa cap bertekstur: cap silinder
+    // memetakan tekstur terbalik cermin pada satu sisi. Muka dibangun
+    // dari dua CircleGeometry: muka depan tekstur normal di z sisi
+    // kamera, muka belakang diputar y PI dengan klon tekstur agar
+    // terbaca benar dari belakang. Rotasi y PI membalik sumbu x muka
+    // belakang terhadap sumbu dunia, sehingga u tekstur tetap naik ke
+    // kanan layar penonton di sisi belakang; flip repeat.x tambahan
+    // justru akan mencerminkannya lagi.
     const faceMat = faceMaterial(tex, false);
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, depth, 48), [
+    const texBack = tex.clone();
+    texBack.needsUpdate = true;
+    const faceMatBack = faceMaterial(texBack, false);
+    const body = new THREE.Mesh(
+      new THREE.CylinderGeometry(r, r, depth, 48, 1, true),
       plainSilverMat,
-      faceMat,
-      faceMat,
-    ]);
-    body.rotation.z = Math.PI / 2;
+    );
+    body.rotation.x = Math.PI / 2;
     group.add(body);
-    [-depth / 2, depth / 2].forEach((x) => {
+    const faceFront = new THREE.Mesh(new THREE.CircleGeometry(r - 0.015, 48), faceMat);
+    faceFront.position.z = depth / 2;
+    group.add(faceFront);
+    const faceBack = new THREE.Mesh(new THREE.CircleGeometry(r - 0.015, 48), faceMatBack);
+    faceBack.position.z = -depth / 2;
+    faceBack.rotation.y = Math.PI;
+    group.add(faceBack);
+    [-depth / 2, depth / 2].forEach((z) => {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(r - 0.01, 0.045, 12, 64), plainSilverMat);
-      ring.rotation.y = Math.PI / 2;
-      ring.position.x = x;
+      ring.position.z = z;
       group.add(ring);
     });
     // Bracket dari dinding.
@@ -814,6 +836,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     setFocus(2.3, 1.55, 0.35, 2.6, 2.0, 1.7, 0.6);
     applyState = (v) => {
       faceMat.emissiveIntensity = 1.7 * v;
+      faceMatBack.emissiveIntensity = 1.7 * v;
       point.intensity = 10 * v;
       glow.opacity = 0.3 * v;
       hemi.intensity = 0.5 - 0.12 * v;
@@ -841,12 +864,13 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
       curveSegments: 8,
     });
     geo.translate(0, 0, -depth / 2);
-    // Emas kaya mendekati emas logo resmi di header: warna dasar lebih
-    // dalam dan emisi tidak terlalu tinggi agar tone mapping tidak
-    // mencuci warnanya menjadi pucat.
+    // Emas jenuh mendekati emas logo resmi di header: warna dasar
+    // dalam (0xb97e1e) dan emisi oranye emas (0xffa028) pada intensitas
+    // moderat, agar tone mapping tidak mencuci muka menjadi krem lemon
+    // pucat saat menyala.
     const faceMat = std({
-      color: 0xc9922e,
-      emissive: new THREE.Color(0xffb84d),
+      color: 0xb97e1e,
+      emissive: new THREE.Color(0xffa028),
       emissiveIntensity: 0,
       roughness: 0.34,
       metalness: 0.35,
@@ -863,12 +887,14 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
       scene.add(rod);
     });
     const glow = glowPlane(4.6, 3.2, 0xffd9a0, 0, 2.0, -0.08);
-    point.position.set(0, 2.0, 1.8);
+    // Point light dijauhkan dan dilembutkan agar tidak membuat hotspot
+    // putih di tengah muka emas.
+    point.position.set(0, 2.3, 3.4);
     setFocus(0, 1.4, -0.2, 2.9, 2.0, 1.1, 0.26);
     applyState = (v) => {
-      faceMat.emissiveIntensity = 1.05 * v;
-      point.intensity = 9 * v;
-      glow.opacity = 0.28 * v;
+      faceMat.emissiveIntensity = 0.6 * v;
+      point.intensity = 5 * v;
+      glow.opacity = 0.24 * v;
       hemi.intensity = 0.5 - 0.12 * v;
     };
   }
@@ -961,6 +987,18 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
   }
 
   // --- Adegan huruf timbul ---
+  // Bounding box fokus adegan huruf dihitung dari rentang huruf
+  // sebenarnya, bukan perkiraan mata. Lebar huruf sama dengan parameter
+  // width (geometri diskalakan width/gw), tinggi huruf dari metrik
+  // helvetiker pada size 0.7 (gw "TALENTA" 4,188 dan "KANTOR DINAS"
+  // 6,958; tinggi glyph kapital 0,709) diskalakan width/gw, dan
+  // kedalaman ekstrusi ikut terskala: (depth + 2 x bevelThickness) x
+  // width/gw, sehingga muka depan huruf lebih dekat ke kamera daripada
+  // kedalaman nominalnya (0,35 sampai 0,49 satuan). Box fokus di bawah
+  // memuat seluruh rentang itu termasuk bevel, dengan margin bingkai
+  // 14 persen. Uji numerik (replikasi fitDistance/projectExtremes pada
+  // aspek 4/3, 3/4, 16/10; azimuth dasar dan dasar +/- 0,6; polar
+  // 1,05/1,3/1,52) memberi |NDC| sudut box huruf terburuk 0,584.
 
   function buildHurufTimbul(): void {
     const { lampMat } = addGovFacade();
@@ -970,7 +1008,8 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     const glow = glowPlane(9.4, 2.6, 0xffd9a0, 0, 2.35, -0.36);
     spot.position.set(0, -1.7, 3.4);
     spot.target.position.set(0, 2.35, -0.4);
-    setFocus(0, 1.3, -0.3, 4.6, 2.6, 1.2, 0.2);
+    // Box huruf: x +/-3,8, y 1,93..2,77, z -0,39..-0,04.
+    setFocus(0, 1.3, -0.3, 5.4, 2.9, 1.4, 0.2, 0.14);
     applyState = daynightState([lampMat], glow);
   }
 
@@ -982,7 +1021,8 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     const glow = glowPlane(8.2, 2.8, 0xffd9a0, 0, 1.15, -0.4);
     spot.position.set(0, 3.4, 2.6);
     spot.target.position.set(0, 1.15, -0.4);
-    setFocus(0, 0.5, -0.3, 3.9, 2.2, 1.1, 0.24);
+    // Box huruf: x +/-3,0, y 0,63..1,67, z -0,40..0,06.
+    setFocus(0, 0.5, -0.3, 4.7, 2.5, 1.3, 0.24, 0.14);
     applyState = daynightState([stripMat], glow);
   }
 
@@ -999,7 +1039,8 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     addLettersAt('TALENTA', 6.4, 0.3, face, side, 0, 2.0, -0.42);
     const glow = glowPlane(8.6, 3.0, 0xffd9a0, 0, 2.0, -0.46);
     point.position.set(0, 2.0, 1.4);
-    setFocus(0, 1.3, -0.3, 4.1, 2.2, 1.1, 0.24);
+    // Box huruf: x +/-3,2, y 1,45..2,55, z -0,44..0,05.
+    setFocus(0, 1.3, -0.3, 4.9, 2.5, 1.3, 0.24, 0.14);
     const twin = face.userData.canvasTwin as StdMat | undefined;
     applyState = (v) => {
       face.emissiveIntensity = 0.3 * v;
@@ -1031,7 +1072,8 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     addLettersAt('TALENTA', 5.8, 0.3, face, side, 0, 0.95, -0.4);
     const glow = glowPlane(7.8, 3.0, 0xffd9a0, 0, 0.95, -0.44);
     point.position.set(0, 1.0, 1.4);
-    setFocus(0, 0.35, -0.3, 3.8, 2.1, 1.1, 0.24);
+    // Box huruf: x +/-2,9, y 0,45..1,45, z -0,42..0,03.
+    setFocus(0, 0.35, -0.3, 4.6, 2.4, 1.3, 0.24, 0.14);
     applyState = glowLettersState(face, side, glow, 2.1, (v) => {
       bulbMat.emissiveIntensity = 0.5 + 0.9 * v;
     });
@@ -1045,7 +1087,8 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     const glow = glowPlane(7.6, 2.4, 0xffd9a0, 0, 2.45, -0.1);
     spot.position.set(0, 3.6, 3.2);
     spot.target.position.set(0, 2.45, -0.2);
-    setFocus(0, 1.2, 0, 3.7, 2.6, 1.2, 0.22);
+    // Box huruf: x +/-2,8, y 1,96..2,94, z -0,10..0,31.
+    setFocus(0, 1.2, 0, 4.5, 2.9, 1.4, 0.22, 0.14);
     applyState = daynightState([lampMat], glow);
   }
 
@@ -1341,6 +1384,171 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     };
   }
 
+  // Branding toko: fasad toko malam dengan pita papan atas menyala,
+  // branding besar pada rolling door, etalase kaca, dinding samping,
+  // dan trotoar depan. Teks generik toko lampu, bukan brand asli.
+  // Toggle Mati/Nyala meramp emisi pita atas dan cahaya depannya.
+  function buildBrandingToko(): void {
+    groundPlane(18, 10, floorMat, -2.2, 2.2);
+    // Dinding utama dan dinding samping.
+    box(12, 6.2, 0.4, std({ color: 0x1d4552, roughness: 0.92, metalness: 0.02 }), 0, 0.9, -0.85);
+    box(12, 0.5, 0.46, std({ color: 0x14333e, roughness: 0.9 }), 0, 3.95, -0.83);
+    [-5.9, 5.9].forEach((x) => {
+      box(0.35, 6.2, 2.6, std({ color: 0x173a46, roughness: 0.92 }), x, 0.9, 0.3);
+    });
+    // Trotoar depan toko.
+    box(12, 0.12, 2.2, std({ color: 0x46626c, roughness: 0.95 }), 0, -2.14, 0.6);
+    box(12, 0.03, 1.6, std({ color: 0x1c262b, roughness: 0.98 }), 0, -2.19, 2.6);
+
+    // Pita papan atas menyala: gradasi merah muda ke merah, slogan
+    // generik, dan lencana kecil di kanan.
+    const bandTex = canvasTexture(1400, 220, (ctx, w, h) => {
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#ff8fab');
+      g.addColorStop(0.55, '#f04e6e');
+      g.addColorStop(1, '#d7263d');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.fillRect(0, 0, w, 26);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 96px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+      ctx.fillText('Terang Lampunya, Panjang Umurnya', w / 2 - 70, 142);
+      // Lencana kecil: lingkaran putih dengan bohlam sederhana.
+      const bx = w - 118;
+      const by = h / 2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.arc(bx, by, 66, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(bx, by - 12, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(bx - 10, by + 12, 20, 8);
+      ctx.fillRect(bx - 10, by + 24, 20, 6);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#ffffff';
+      [-0.9, -0.45, 0, 0.45, 0.9].forEach((a) => {
+        ctx.beginPath();
+        ctx.moveTo(bx + Math.sin(a) * 34, by - 12 - Math.cos(a) * 34);
+        ctx.lineTo(bx + Math.sin(a) * 46, by - 12 - Math.cos(a) * 46);
+        ctx.stroke();
+      });
+    });
+    const bandMat = std({
+      map: bandTex,
+      emissiveMap: bandTex,
+      emissive: new THREE.Color(0xfff2dd),
+      emissiveIntensity: 0,
+      roughness: 0.5,
+      metalness: 0.03,
+    });
+    const band = new THREE.Mesh(new THREE.BoxGeometry(10.4, 1.6, 0.4), [
+      frameMat, frameMat, frameMat, frameMat, bandMat, frameMat,
+    ]);
+    band.position.set(0, 2.65, -0.5);
+    scene.add(band);
+    box(10.6, 0.09, 0.46, plainSilverMat, 0, 3.49, -0.5);
+    box(10.6, 0.09, 0.46, plainSilverMat, 0, 1.81, -0.5);
+
+    // Rolling door biru gelap bergelombang vertikal dengan huruf besar
+    // putih dan tagline tergambar pada tekstur door.
+    const doorTex = canvasTexture(1200, 580, (ctx, w, h) => {
+      ctx.fillStyle = '#12283f';
+      ctx.fillRect(0, 0, w, h);
+      for (let x = 0; x < w; x += 36) {
+        const g = ctx.createLinearGradient(x, 0, x + 36, 0);
+        g.addColorStop(0, 'rgba(0,0,0,0.34)');
+        g.addColorStop(0.45, 'rgba(140,190,230,0.16)');
+        g.addColorStop(1, 'rgba(0,0,0,0.34)');
+        ctx.fillStyle = g;
+        ctx.fillRect(x, 0, 36, h);
+      }
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      for (let y = 56; y < h; y += 58) ctx.fillRect(0, y, w, 3);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.font = '600 42px "Barlow", Arial, sans-serif';
+      ctx.fillText('T O K O   L A M P U', w / 2, 92);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 250px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+      ctx.fillText('TERANG', w / 2, 330);
+      ctx.fillStyle = '#ffd9a0';
+      ctx.font = '600 66px "Barlow", Arial, sans-serif';
+      ctx.fillText('Cahaya untuk Semua', w / 2, 445);
+    });
+    const doorMat = std({
+      map: doorTex,
+      emissiveMap: doorTex,
+      emissive: new THREE.Color(0xbfd9e8),
+      emissiveIntensity: 0,
+      roughness: 0.55,
+      metalness: 0.35,
+    });
+    const door = new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.3, 0.12), [
+      darkMetalMat, darkMetalMat, darkMetalMat, darkMetalMat, doorMat, darkMetalMat,
+    ]);
+    door.position.set(-0.7, -0.5, -0.55);
+    scene.add(door);
+    [-4.2, 2.8].forEach((x) => {
+      box(0.16, 3.4, 0.2, darkMetalMat, x, -0.5, -0.5);
+    });
+    box(7.2, 0.2, 0.22, darkMetalMat, -0.7, 1.24, -0.5);
+
+    // Etalase kaca di kanan door dengan interior lampu redup.
+    const glassTex = canvasTexture(420, 580, (ctx, w, h) => {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, '#3a2c1c');
+      g.addColorStop(0.6, '#241a10');
+      g.addColorStop(1, '#120d08');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(255,217,160,0.75)';
+      [90, 210, 330].forEach((x) => {
+        ctx.beginPath();
+        ctx.arc(x, 120, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x, 260, 15, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.fillRect(20, 360, w - 40, 14);
+      ctx.fillRect(50, 374, 80, 160);
+      ctx.fillRect(240, 374, 110, 160);
+    });
+    const glass = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.1, 3.3),
+      std({
+        map: glassTex,
+        emissiveMap: glassTex,
+        emissive: new THREE.Color(0xffd9a0),
+        emissiveIntensity: 0.4,
+        roughness: 0.25,
+        metalness: 0.2,
+      }),
+    );
+    glass.position.set(4.35, -0.5, -0.6);
+    scene.add(glass);
+    box(2.3, 0.12, 0.14, darkMetalMat, 4.35, 1.2, -0.56);
+    box(2.3, 0.12, 0.14, darkMetalMat, 4.35, -2.2, -0.56);
+
+    const glow = glowPlane(11.5, 3.4, 0xff9a7a, 0, 2.65, -0.2);
+    point.position.set(0, 2.6, 2.4);
+    // Fokus mencakup seluruh fasad: pita atas, door, etalase, trotoar.
+    setFocus(0, 0.55, -0.2, 5.6, 3.0, 1.4, 0.26);
+    applyState = (v) => {
+      bandMat.emissiveIntensity = 1.6 * v;
+      doorMat.emissiveIntensity = 0.18 * v;
+      point.intensity = 9 * v;
+      glow.opacity = 0.3 * v;
+      hemi.intensity = 0.5 - 0.12 * v;
+    };
+  }
+
   switch (slug) {
     case 'neon-box':
     case 'neon-box-kotak':
@@ -1385,6 +1593,9 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     case 'neon-flex':
       buildNeonFlex();
       break;
+    case 'branding-toko':
+      buildBrandingToko();
+      break;
     default:
       buildNeonBoxKotak(['NEON', 'BOX'], 'T A L E N T A', 1.6, false);
   }
@@ -1392,7 +1603,8 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
   // --- Kamera dan interaksi putar terbatas ---
   // Jarak kamera dihitung ulang setiap penempatan kamera dari delapan
   // sudut bounding box fokus pada azimuth/polar dan aspek saat ini,
-  // dengan margin tepi 8 persen. Karena itu objek utama selalu utuh
+  // dengan margin tepi per adegan (focusMargin, 8 persen umumnya dan
+  // 14 persen untuk adegan huruf lebar). Karena itu objek utama selalu utuh
   // dan terpusat pada aspek apa pun, termasuk selama drag memutar
   // kamera dan setelah resize atau rotasi layar. Tidak ada clamp
   // radius maksimum yang bisa memotong objek pada aspek sempit.
@@ -1403,7 +1615,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
   function positionCamera(): void {
     const corners = boundsCorners(focusCenter, focusHalf);
     fitRadius = THREE.MathUtils.clamp(
-      fitDistance(corners, target, az, pol, camera.fov, camera.aspect, 0.08),
+      fitDistance(corners, target, az, pol, camera.fov, camera.aspect, focusMargin),
       3,
       90,
     );
