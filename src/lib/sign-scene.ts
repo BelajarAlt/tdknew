@@ -6,6 +6,7 @@
 // mengimpor modul ini tidak membebani halaman sebelum adegan dibutuhkan.
 
 import { NEONBOX_FACE } from '../data/neonbox-face';
+import { boundsCorners, fitDistance, type Vec3Like } from './camera-fit';
 
 type ThreeModule = typeof import('three');
 type StandardMaterial = InstanceType<ThreeModule['MeshStandardMaterial']>;
@@ -401,27 +402,66 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // --- Saklar dinding: objek yang bisa dipencet pengunjung ---
   // Pelat saklar di dinding kanan etalase, tuasnya bergerak mengikuti
   // keadaan nyala. Klik terdeteksi lewat raycast pada pointerup.
+  // Bentuknya dibuat terbaca sebagai saklar, bukan papan kosong:
+  // pelat kecil abu terang berbingkai gelap, ceruk gelap di tengah,
+  // tuas besar kontras dengan ujung terang, titik indikator menyala
+  // saat keadaan nyala, dan dua sekrup kecil di sudut pelat.
   const switchGroup = new THREE.Group();
   switchGroup.position.set(4.95, 1.55, 0.1);
   scene.add(switchGroup);
+  const switchFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(0.3, 0.44, 0.03),
+    new THREE.MeshStandardMaterial({ color: 0x12363f, roughness: 0.6, metalness: 0.3 }),
+  );
+  switchFrame.position.z = 0.005;
+  switchGroup.add(switchFrame);
   const switchPlateMat = new THREE.MeshStandardMaterial({
-    color: 0xe9c5a2,
-    roughness: 0.5,
-    metalness: 0.1,
+    color: 0xd9dee1,
+    roughness: 0.45,
+    metalness: 0.15,
     emissive: new THREE.Color(0xffd9a0),
     emissiveIntensity: 0.12,
   });
-  const switchPlate = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.5, 0.06), switchPlateMat);
+  const switchPlate = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.38, 0.05), switchPlateMat);
+  switchPlate.position.z = 0.03;
   switchGroup.add(switchPlate);
+  const switchRecess = new THREE.Mesh(
+    new THREE.BoxGeometry(0.13, 0.24, 0.02),
+    new THREE.MeshStandardMaterial({ color: 0x1b3038, roughness: 0.7, metalness: 0.2 }),
+  );
+  switchRecess.position.z = 0.058;
+  switchGroup.add(switchRecess);
   const switchLeverPivot = new THREE.Group();
-  switchLeverPivot.position.set(0, 0, 0.05);
+  switchLeverPivot.position.set(0, 0, 0.07);
   switchGroup.add(switchLeverPivot);
   const switchLever = new THREE.Mesh(
-    new THREE.BoxGeometry(0.1, 0.2, 0.07),
-    new THREE.MeshStandardMaterial({ color: 0x8a5a30, roughness: 0.4, metalness: 0.4 }),
+    new THREE.BoxGeometry(0.09, 0.17, 0.06),
+    new THREE.MeshStandardMaterial({ color: 0x8a5a30, roughness: 0.35, metalness: 0.45 }),
   );
-  switchLever.position.y = 0.06;
+  switchLever.position.y = 0.05;
   switchLeverPivot.add(switchLever);
+  const switchLeverTip = new THREE.Mesh(
+    new THREE.BoxGeometry(0.09, 0.045, 0.065),
+    new THREE.MeshStandardMaterial({ color: 0xffeed9, roughness: 0.4, metalness: 0.1 }),
+  );
+  switchLeverTip.position.y = 0.125;
+  switchLeverPivot.add(switchLeverTip);
+  const switchDotMat = new THREE.MeshStandardMaterial({
+    color: 0x554422,
+    emissive: new THREE.Color(0xffc98a),
+    emissiveIntensity: 0,
+    roughness: 0.5,
+  });
+  const switchDot = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), switchDotMat);
+  switchDot.position.set(0, 0.155, 0.06);
+  switchGroup.add(switchDot);
+  const switchScrewMat = new THREE.MeshStandardMaterial({ color: 0x6e767e, roughness: 0.4, metalness: 0.7 });
+  [[-0.09, 0.16], [0.09, 0.16], [-0.09, -0.16], [0.09, -0.16]].forEach(([sx, sy]) => {
+    const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.012, 8), switchScrewMat);
+    screw.rotation.x = Math.PI / 2;
+    screw.position.set(sx, sy, 0.058);
+    switchGroup.add(screw);
+  });
   const switchHit = new THREE.Mesh(
     new THREE.BoxGeometry(0.8, 1.0, 0.3),
     new THREE.MeshBasicMaterial({ visible: false }),
@@ -448,11 +488,12 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   lettersGroup.position.set(-0.45, 4.18, 0.17);
   scene.add(lettersGroup);
 
-  // Huruf timbul OPEN di bagian atas kaca pintu kanan etalase, di
-  // depan kaca. Posisinya digeser ke kanan dan ke atas agar pada frame
-  // zoom intro tidak tertutup panel teks tengah di dasar layar:
-  // proyeksi x 3.7 berada di sekitar 73 persen lebar layar, di luar
-  // panel tengah selebar 460px. Menyala hangat mengikuti keadaan
+  // Huruf timbul OPEN digantung di bawah tepi depan kanopi di atas
+  // pintu kanan etalase, seperti papan OPEN gantung toko pada
+  // umumnya. Posisi di tepi depan kanopi (z 1.5) membuat garis
+  // pandang kamera tahap tengah dan akhir tidak lagi menembus slab
+  // kanopi, jadi OPEN tidak tertutup kanopi seperti saat menempel
+  // di kaca di bawah kanopi. Menyala hangat mengikuti keadaan
   // signage dan hilang saat mati, sama seperti huruf timbul fasad.
   const openFaceMat = new THREE.MeshStandardMaterial({
     color: 0xffe9c4,
@@ -469,8 +510,15 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     metalness: 0.5,
   });
   const openGroup = new THREE.Group();
-  openGroup.position.set(3.7, 2.18, 0.08);
+  openGroup.position.set(3.7, 2.42, 1.5);
   scene.add(openGroup);
+  // Dua batang gantungan tipis dari bawah kanopi ke huruf OPEN.
+  const hangerMat = new THREE.MeshStandardMaterial({ color: 0x2b3a40, roughness: 0.5, metalness: 0.6 });
+  [-0.22, 0.22].forEach((ox) => {
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.34, 6), hangerMat);
+    rod.position.set(3.7 + ox, 2.69, 1.5);
+    scene.add(rod);
+  });
 
   try {
     const font = await new FontLoader().loadAsync(fontUrl);
@@ -496,7 +544,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
 
     const openGeo = new TextGeometry('OPEN', {
       font,
-      size: 0.2,
+      size: 0.24,
       depth: 0.05,
       curveSegments: 6,
       bevelEnabled: true,
@@ -558,7 +606,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       alphaTest: 0.08,
       roughness: 0.4,
     });
-    const openPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.25), openFallbackMat);
+    const openPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.3), openFallbackMat);
     openPlane.position.z = 0.03;
     openGroup.add(openPlane);
     openGroup.userData.fallbackMat = openFallbackMat;
@@ -587,7 +635,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     depthWrite: false,
   });
   const openGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.65), openGlowMat);
-  openGlow.position.set(3.7, 2.18, 0.07);
+  openGlow.position.set(3.7, 2.42, 1.42);
   scene.add(openGlow);
 
   // --- Neon box kotak dua sisi di kanan fasad ---
@@ -607,21 +655,24 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   const bladeH = 1.125;
   const bladeD = 0.3;
   blade.add(buildRectFrame(THREE, bladeW, bladeH, bladeD));
+  // Muka kolase: roughness lebih tinggi dan emisi moderat agar cahaya
+  // titik di dekat papan tidak mencuci sebagian muka menjadi silau
+  // pada close-up; kolase harus terbaca merata.
   const bladeFaceMat = new THREE.MeshStandardMaterial({
     map: neonFaceTex,
     emissiveMap: neonFaceTex,
     emissive: new THREE.Color(0xfff2dd),
     emissiveIntensity: 0,
-    roughness: 0.35,
-    metalness: 0.02,
+    roughness: 0.58,
+    metalness: 0,
   });
   const bladeFaceMatBack = new THREE.MeshStandardMaterial({
     map: neonFaceTexBack,
     emissiveMap: neonFaceTexBack,
     emissive: new THREE.Color(0xfff2dd),
     emissiveIntensity: 0,
-    roughness: 0.35,
-    metalness: 0.02,
+    roughness: 0.58,
+    metalness: 0,
   });
   const bladeFaceGeo = new THREE.PlaneGeometry(bladeW - 0.14, bladeH - 0.14);
   const bladeFaceA = new THREE.Mesh(bladeFaceGeo, bladeFaceMat);
@@ -758,8 +809,10 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   signLight.position.set(-0.45, 4.2, 1.25);
   scene.add(signLight);
 
-  const neonLight = new THREE.PointLight(0xffe3b0, 0, 9, 1.8);
-  neonLight.position.set(5.0, 3.55, 2.1);
+  // Cahaya neonbox dijauhkan dari muka papan dan dilembutkan agar
+  // tidak membuat hotspot silau pada kolase saat close-up.
+  const neonLight = new THREE.PointLight(0xffe3b0, 0, 11, 1.8);
+  neonLight.position.set(5.7, 3.9, 3.4);
   scene.add(neonLight);
 
   const lampLight = new THREE.PointLight(0xffc98a, 2.4, 6.5, 2);
@@ -788,14 +841,14 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     openSideMat.emissiveIntensity = 0.8 * v;
     if (fallbackOpenMat) fallbackOpenMat.emissiveIntensity = 3.2 * v;
     openGlowMat.opacity = 0.45 * v;
-    bladeFaceMat.emissiveIntensity = 1.6 * v;
-    bladeFaceMatBack.emissiveIntensity = 1.6 * v;
+    bladeFaceMat.emissiveIntensity = 1.05 * v;
+    bladeFaceMatBack.emissiveIntensity = 1.05 * v;
     // Muka neon box tetap terlihat saat mati, tetapi gelap redup:
     // warna material menggelapkan texture mengikuti keadaan nyala.
     bladeFaceMat.color.setScalar(0.3 + 0.7 * v);
     bladeFaceMatBack.color.setScalar(0.3 + 0.7 * v);
-    signLight.intensity = 16 * v;
-    neonLight.intensity = 7 * v;
+    signLight.intensity = 12 * v;
+    neonLight.intensity = 3.2 * v;
     spillMat.opacity = 0.5 * v;
     spill2Mat.opacity = 0.42 * v;
     glowMat.opacity = 0.3 * v;
@@ -803,6 +856,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     storeLight.intensity = 1.5 + 1.9 * v;
     switchLeverPivot.rotation.x = -0.55 + v * 1.1;
     switchPlateMat.emissiveIntensity = 0.12 + 0.5 * v;
+    switchDotMat.emissiveIntensity = 2.2 * v;
     const signageVisible = v > 0.02;
     lettersGroup.visible = signageVisible;
     openGroup.visible = signageVisible;
@@ -825,40 +879,55 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   }
 
   // --- Kamera dan interaksi ---
-  // Bingkai zoom memuat huruf timbul fasad dan neon box sekaligus.
-  // Hitungan lebar terlihat (FOV tegak 38 derajat, tan 19 derajat =
-  // 0.3443): huruf TOKO ANDA lebar 5.5 berpusat x -0.45, jadi tepinya
-  // x -3.2 sampai 2.3. Neon box custom berpusat x 5.0, diputar 1.0 rad
-  // terhadap fasad: setengah lebar bentuk 1.0 menyumbang
-  // 1.0*cos(1.0) = 0.54 ke sumbu x dunia dan setengah kedalaman 0.16
-  // menyumbang 0.16*sin(1.0) = 0.13, jadi tepi kanan neon box sekitar
-  // x 5.67. Gabungan kedua signage membentang x -3.2 sampai 5.67,
-  // titik tengah bentangannya x 1.24. Target zoom memakai titik
-  // tengah bentangan gabungan yang digeser sedikit ke neon box:
-  // x 1.45. Setengah lebar yang wajib terlihat dengan margin:
-  // max(1.45 + 3.35, 5.9 - 1.45) = 4.8.
-  // Pada aspek 16/10 fitRadius = 6.7 / (0.3443 * 1.6) = 12.16 dan
-  // radius zoom nominal 12.16 * 0.76 = 9.24 memberi lebar terlihat
-  // pada bidang fasad sekitar 2 * 9.09 * 0.3443 * 1.6 = 10.0, di atas
-  // kebutuhan 2 * 4.8 = 9.6. Pada portrait 390x844 (aspek 0.462)
-  // fitRadius terpotong di 16, jadi radius zoom dinaikkan oleh batas
-  // bawah sadar aspek menjadi 4.8 / (0.3443 * 0.462) * 1.05 = 31.7
-  // dengan lebar terlihat sekitar 10.1, tetap memuat kedua signage.
-  // Tinggi terlihat pada 16/10 sekitar 6.3 di sekitar y 3.84, memuat
-  // tepi atas huruf 4.52 dan tepi bawah neon box 3.06 dengan longgar.
-  let radius = 12;
-  let fitRadius = 12;
-  let zoomRadius = 9.24;
-  let closeRadius = 5.2;
-  const zoomFactor = 0.24;
+  // Framing berbasis bounding box fokus per fase (lihat camera-fit.ts):
+  // jarak kamera dihitung dari delapan sudut box pada azimuth/polar
+  // dan aspek canvas saat ini, jadi signage utama selalu utuh dan
+  // terpusat pada aspek apa pun, termasuk mobile portrait. Cara lama
+  // memakai setengah lebar tetap pada bidang target plus clamp radius
+  // maksimum 16, yang memotong signage pada aspek sempit dan
+  // mengabaikan kedalaman objek serta pencampuran sumbu kamera.
+  //
+  // Bentangan signage: huruf TOKO ANDA lebar 5.5 berpusat x -0.45
+  // (tepi x -3.2 sampai 2.3, y sekitar 3.83 sampai 4.53) dan neonbox
+  // kotak berpusat (5.0, 3.55, 1.25) diputar 1.05 rad (tepi kanan
+  // sekitar x 5.9, y 2.99 sampai 4.11, muka depan z sampai sekitar
+  // 2.2). Box lebar dan zoom memakai bentangan gabungan itu; box
+  // close-up hanya neonbox.
+  interface FocusBox {
+    center: Vec3Like;
+    half: Vec3Like;
+  }
+  const wideBox: FocusBox = { center: { x: 1.35, y: 2.2, z: 0.3 }, half: { x: 4.9, y: 2.5, z: 2.2 } };
+  const zoomBox: FocusBox = { center: { x: 1.35, y: 3.75, z: 0.5 }, half: { x: 4.9, y: 1.05, z: 2.0 } };
+  const closeBox: FocusBox = { center: { x: 5.0, y: 3.55, z: 1.25 }, half: { x: 0.9, y: 0.85, z: 1.2 } };
+
+  function lerpBox(a: FocusBox, b: FocusBox, t: number): FocusBox {
+    const l = (x: number, y: number): number => x + (y - x) * t;
+    return {
+      center: { x: l(a.center.x, b.center.x), y: l(a.center.y, b.center.y), z: l(a.center.z, b.center.z) },
+      half: { x: l(a.half.x, b.half.x), y: l(a.half.y, b.half.y), z: l(a.half.z, b.half.z) },
+    };
+  }
+
+  // Margin tepi 6 persen: signage mengisi bingkai secara sinematik
+  // tetapi tidak pernah menyentuh tepi pada aspek apa pun.
+  function radiusFor(box: FocusBox, az: number, pol: number): number {
+    return THREE.MathUtils.clamp(
+      fitDistance(boundsCorners(box.center, box.half), box.center, az, pol, camera.fov, camera.aspect, 0.06),
+      3,
+      90,
+    );
+  }
+
   // Mode one-scroll-scene: progres scroll menggerakkan keyframe kamera
-  // dan nyala signage. Keyframe (p, target, radius, az, pol):
-  // 0.00 lebar gelap; 0.30 tetap gelap; 0.55 menyala dengan zoom
-  // membingkai huruf timbul + neonbox; 0.80 close-up neonbox kotak;
-  // 1.00 mundur ke tampilan lebar menyala.
+  // dan nyala signage. Keyframe (p, box, az, pol): 0.00 lebar gelap;
+  // 0.30 tetap gelap; 0.55 menyala dengan zoom membingkai huruf
+  // timbul + neonbox; 0.80 close-up neonbox kotak; 1.00 mundur ke
+  // tampilan lebar menyala. Box diinterpolasi antar keyframe dan
+  // radius selalu dihitung dari box hasil interpolasi, jadi dolly
+  // bergerak halus tanpa pernah memotong signage.
   let scrollMode = false;
   let scrollP = 0;
-  const neonTarget = new THREE.Vector3(4.85, 3.5, 1.0);
   function smooth01(t: number): number {
     const c = THREE.MathUtils.clamp(t, 0, 1);
     return c * c * (3 - 2 * c);
@@ -868,20 +937,17 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   }
   interface CamKey {
     p: number;
-    tx: number;
-    ty: number;
-    tz: number;
-    r: number;
+    box: FocusBox;
     az: number;
     pol: number;
   }
-  function scrollCameraParams(): CamKey {
+  function scrollCameraParams(): { box: FocusBox; az: number; pol: number } {
     const keys: CamKey[] = [
-      { p: 0, tx: 0.25, ty: 2.15, tz: 0.3, r: fitRadius, az: 0.16, pol: 1.32 },
-      { p: 0.3, tx: 0.25, ty: 2.15, tz: 0.3, r: fitRadius * 0.98, az: 0.2, pol: 1.32 },
-      { p: 0.55, tx: zoomTarget.x, ty: zoomTarget.y, tz: zoomTarget.z, r: zoomRadius, az: 0.3, pol: 1.22 },
-      { p: 0.8, tx: neonTarget.x, ty: neonTarget.y, tz: neonTarget.z, r: closeRadius, az: 0.95, pol: 1.3 },
-      { p: 1, tx: 0.25, ty: 2.15, tz: 0.3, r: fitRadius, az: 0.16, pol: 1.32 },
+      { p: 0, box: wideBox, az: 0.16, pol: 1.32 },
+      { p: 0.3, box: wideBox, az: 0.2, pol: 1.32 },
+      { p: 0.55, box: zoomBox, az: 0.3, pol: 1.3 },
+      { p: 0.8, box: closeBox, az: 0.95, pol: 1.32 },
+      { p: 1, box: wideBox, az: 0.16, pol: 1.32 },
     ];
     let a = keys[0];
     let b = keys[keys.length - 1];
@@ -893,23 +959,16 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       }
     }
     const t = smooth01((scrollP - a.p) / Math.max(b.p - a.p, 0.0001));
-    const lerp = (x: number, y: number): number => x + (y - x) * t;
     return {
-      p: scrollP,
-      tx: lerp(a.tx, b.tx),
-      ty: lerp(a.ty, b.ty),
-      tz: lerp(a.tz, b.tz),
-      r: lerp(a.r, b.r),
-      az: lerp(a.az, b.az),
-      pol: lerp(a.pol, b.pol),
+      box: lerpBox(a.box, b.box, t),
+      az: a.az + (b.az - a.az) * t,
+      pol: a.pol + (b.pol - a.pol) * t,
     };
   }
   let zoomT = 0;
   let zoomStart = 0;
   let zoomDuration = 1400;
   let zoomResolve: (() => void) | null = null;
-  const baseTarget = new THREE.Vector3(0.25, 2.15, 0.3);
-  const zoomTarget = new THREE.Vector3(1.45, 3.84, 0.3);
   let baseAz = 0.16;
   let basePol = 1.32;
   let parAz = 0;
@@ -921,44 +980,36 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
+  function placeCamera(box: FocusBox, effAz: number, effPol: number): void {
+    const r = radiusFor(box, effAz, effPol);
+    // Kabut mengikuti jarak kamera agar fasad tidak tenggelam kabut
+    // saat radius portrait menjauh.
+    if (scene.fog instanceof THREE.Fog) {
+      scene.fog.near = r + 6;
+      scene.fog.far = r + 26;
+    }
+    target.set(box.center.x, box.center.y, box.center.z);
+    const sinPol = Math.sin(effPol);
+    camera.position.set(
+      target.x + r * sinPol * Math.sin(effAz),
+      target.y + r * Math.cos(effPol),
+      target.z + r * sinPol * Math.cos(effAz),
+    );
+    camera.lookAt(target);
+  }
+
   function positionCamera(): void {
     if (scrollMode) {
       const k = scrollCameraParams();
-      if (scene.fog instanceof THREE.Fog) {
-        scene.fog.near = k.r + 6;
-        scene.fog.far = k.r + 26;
-      }
-      target.set(k.tx, k.ty, k.tz);
       // Offset drag/parallax kecil di sekitar keyframe.
       const effAz = k.az + (baseAz - 0.16) + parAz * 0.5;
       const effPol = THREE.MathUtils.clamp(k.pol + (basePol - 1.32) + parPol * 0.5, 1.05, 1.52);
-      const sinPol = Math.sin(effPol);
-      camera.position.set(
-        target.x + k.r * sinPol * Math.sin(effAz),
-        target.y + k.r * Math.cos(effPol),
-        target.z + k.r * sinPol * Math.cos(effAz),
-      );
-      camera.lookAt(target);
+      placeCamera(k.box, effAz, effPol);
       return;
     }
     const e = easeInOutCubic(zoomT);
-    const effRadius = fitRadius + (zoomRadius - fitRadius) * e;
-    // Kabut mengikuti jarak kamera agar fasad tidak tenggelam kabut
-    // saat radius zoom portrait menjauh; pada radius awal nilainya
-    // kembali seperti semula (sekitar 18 sampai 38).
-    if (scene.fog instanceof THREE.Fog) {
-      scene.fog.near = effRadius + 6;
-      scene.fog.far = effRadius + 26;
-    }
-    const effPol = pol - 0.1 * e;
-    target.lerpVectors(baseTarget, zoomTarget, e);
-    const sinPol = Math.sin(effPol);
-    camera.position.set(
-      target.x + effRadius * sinPol * Math.sin(az),
-      target.y + effRadius * Math.cos(effPol),
-      target.z + effRadius * sinPol * Math.cos(az),
-    );
-    camera.lookAt(target);
+    const box = lerpBox(wideBox, zoomBox, e);
+    placeCamera(box, az, pol - 0.02 * e);
   }
 
   function renderOnce(): void {
@@ -966,26 +1017,20 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   }
 
   function resize(): void {
-    const w = stage.clientWidth;
-    const h = stage.clientHeight;
-    if (!w || !h) return;
+    // Ukuran visual stage dari bounding rect agar aspek kamera sama
+    // dengan aspek yang benar-benar tampil, termasuk setelah rotasi
+    // layar. Radius kamera dihitung ulang di positionCamera dari
+    // bounding box fokus dan aspek terbaru.
+    const rect = stage.getBoundingClientRect();
+    const w = Math.round(rect.width) || stage.clientWidth;
+    const h = Math.round(rect.height) || stage.clientHeight;
+    if (!w || !h) {
+      requestAnimationFrame(() => resize());
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const fitDistance = 6.7 / (tanHalfFov * camera.aspect);
-    fitRadius = THREE.MathUtils.clamp(fitDistance, 11.6, 16);
-    // Radius zoom nominal mengecilkan fitRadius sebesar zoomFactor,
-    // tetapi tidak boleh lebih kecil dari radius yang dibutuhkan agar
-    // bentangan kedua signage (setengah lebar 4.8 dari zoomTarget,
-    // faktor 1.05 untuk bidang fasad yang sedikit lebih dekat)
-    // tetap masuk bingkai pada aspek saat ini, termasuk portrait.
-    const requiredZoomRadius = (4.8 / (tanHalfFov * camera.aspect)) * 1.05;
-    zoomRadius = Math.max(fitRadius * (1 - zoomFactor), requiredZoomRadius);
-    // Radius close-up neonbox: cukup dekat agar muka kolase terbaca,
-    // cukup jauh agar papan selebar 2.0 tetap utuh pada aspek ini.
-    closeRadius = THREE.MathUtils.clamp((1.35 / (tanHalfFov * camera.aspect)) * 1.1, 4.2, 12);
-    radius = fitRadius;
     camera.updateProjectionMatrix();
     positionCamera();
     if (reduced || !running) renderOnce();

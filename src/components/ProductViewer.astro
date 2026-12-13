@@ -349,25 +349,23 @@ const uid = Math.random().toString(36).slice(2, 9);
 
   // Korban penggusuran untuk seorang kandidat: viewer aktif yang sudah
   // tidak terlihat lebih dulu (paling lama tidak terlihat). Bila semua
-  // viewer aktif masih terlihat sebagian, kandidat yang terlihat lebih
-  // penuh boleh menggusur viewer dengan rasio terlihat jauh lebih kecil
-  // (misalnya kartu yang tinggal seujung di tepi viewport), agar kartu
-  // yang sedang diperhatikan pengunjung tidak menunggu kartu tepi.
-  // Viewer yang sedang dibuat tidak digusur di sini.
+  // viewer aktif masih terlihat sebagian, kandidat prioritas (kartu
+  // yang benar-benar terlihat di viewport atau disentuh pengunjung)
+  // menggusur viewer aktif dengan rasio terlihat terendah bila rasio
+  // itu di bawah rasio kandidat atau di bawah 0.35 (kartu tepi).
+  // Dengan begitu kartu yang sedang diperhatikan pengunjung render
+  // dalam hitungan detik, bukan menunggu kartu zona dekat yang hanya
+  // terlihat seujung. Viewer yang sedang dibuat tidak digusur di sini.
   function evictionVictim(candidate: ViewerEntry): ViewerEntry | null {
     const pool = entries.filter((e) => e.api && e.hasSlot && e !== candidate);
     const hidden = pool
       .filter((e) => !e.visible)
       .sort((a, b) => a.lastVisibleAt - b.lastVisibleAt);
     if (hidden.length > 0) return hidden[0];
-    if (candidate.priority || candidate.ratio > 0.25) {
-      // Enam slot selalu dipegang kartu dengan rasio terlihat
-      // tertinggi; kartu tepi yang baru terlihat seujung menunggu
-      // sampai scroll menaikkannya, bukan mengunci kartu penuh.
-      const barely = pool
-        .filter((e) => e.ratio < candidate.ratio - 0.02)
-        .sort((a, b) => a.ratio - b.ratio || a.lastVisibleAt - b.lastVisibleAt);
-      return barely[0] ?? null;
+    if (candidate.priority) {
+      const sorted = pool.sort((a, b) => a.ratio - b.ratio || a.lastVisibleAt - b.lastVisibleAt);
+      const victim = sorted[0];
+      if (victim && (victim.ratio < candidate.ratio || victim.ratio < 0.35)) return victim;
     }
     return null;
   }
@@ -556,6 +554,9 @@ const uid = Math.random().toString(36).slice(2, 9);
 
   if ('IntersectionObserver' in window) {
     const entryByStage = new Map(entries.map((e) => [e.stage, e]));
+    // Zona prefetch 900px: inisialisasi dimulai jauh sebelum kartu
+    // masuk viewport, agar saat kartu terlihat adegannya sudah render
+    // atau hampir selesai, bukan baru mulai memuat.
     const nearObserver = new IntersectionObserver(
       (observed) => {
         observed.forEach((item) => {
@@ -566,7 +567,7 @@ const uid = Math.random().toString(36).slice(2, 9);
           else schedule();
         });
       },
-      { rootMargin: '400px', threshold: 0 },
+      { rootMargin: '900px', threshold: 0 },
     );
     const farObserver = new IntersectionObserver(
       (observed) => {
@@ -596,8 +597,12 @@ const uid = Math.random().toString(36).slice(2, 9);
           if (nowVisible) {
             if (!wasVisible) entry.lastVisibleAt = Date.now();
             entry.near = true;
+            // Kartu yang benar-benar terlihat adalah prioritas
+            // tertinggi: ia boleh menggusur kartu zona dekat yang
+            // hanya terlihat seujung agar render dalam hitungan detik.
+            entry.priority = true;
             entry.api?.setVisible(true);
-            if (!entry.api && !entry.failed) requestSlot(entry);
+            if (!entry.api && !entry.failed) requestSlot(entry, true);
             else schedule();
           } else {
             entry.api?.setVisible(false);

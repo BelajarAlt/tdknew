@@ -10,6 +10,8 @@
 // di empat sudut. Bentuk bulat memakai ring silver polos tanpa siku, dan
 // bentuk custom memakai tepi silver mengikuti bentuk tanpa siku.
 
+import { boundsCorners, fitDistance } from './camera-fit';
+
 export interface ProductSceneApi {
   setState: (target: number, instant: boolean) => void;
   setVisible: (visible: boolean) => void;
@@ -26,6 +28,11 @@ export interface ProductSceneOptions {
   onFirstDrag: () => void;
   onFail: () => void;
 }
+
+// Cache font 3D bersama antar viewer: berkas font JSON hanya dimuat
+// sekali per halaman, sehingga viewer kartu berikutnya tidak membayar
+// biaya unduh dan parse font berulang kali.
+const fontCache = new Map<string, Promise<unknown>>();
 
 export async function createProductScene(opts: ProductSceneOptions): Promise<ProductSceneApi> {
   const { stage, canvas, fontUrl, slug, reduced } = opts;
@@ -91,11 +98,33 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
 
   const camera = new THREE.PerspectiveCamera(36, 16 / 10, 0.1, 90);
   const target = new THREE.Vector3(0, 0.2, 0);
-  // Ukuran yang harus muat di bingkai kamera; diatur per adegan.
-  let fitHalfW = 4.6;
-  let fitHalfH = 3.0;
+  // Bounding box fokus per adegan: pusat dan setengah ukuran wilayah
+  // yang wajib utuh dan terpusat di bingkai (produk utama plus konteks
+  // secukupnya). Target kamera selalu pusat box ini, dan jarak kamera
+  // dihitung dari delapan sudutnya pada sudut azimuth/polar dan aspek
+  // canvas saat ini (lihat camera-fit.ts), jadi framing benar pada
+  // aspek apa pun termasuk saat drag memutar kamera.
+  const focusCenter = new THREE.Vector3(0, 0.2, 0);
+  const focusHalf = new THREE.Vector3(4.6, 3.0, 1.4);
+  let azHome = 0.22;
   let baseAz = 0.22;
   let basePol = 1.3;
+
+  function setFocus(
+    cx: number,
+    cy: number,
+    cz: number,
+    hx: number,
+    hy: number,
+    hz: number,
+    az: number,
+  ): void {
+    focusCenter.set(cx, cy, cz);
+    focusHalf.set(hx, hy, hz);
+    target.copy(focusCenter);
+    azHome = az;
+    baseAz = az;
+  }
 
   type StdMat = InstanceType<typeof THREE.MeshStandardMaterial>;
   type Group = InstanceType<typeof THREE.Group>;
@@ -189,11 +218,18 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
   point.position.set(0, 0.3, 1.6);
   scene.add(point);
 
-  // Font 3D dimuat sekali; kegagalan font memakai huruf canvas texture.
+  // Font 3D dimuat sekali per halaman lewat cache bersama; kegagalan
+  // font memakai huruf canvas texture.
   let font: Awaited<ReturnType<InstanceType<typeof FontLoader>['loadAsync']>> | null = null;
   try {
-    font = await new FontLoader().loadAsync(fontUrl);
+    let pending = fontCache.get(fontUrl);
+    if (!pending) {
+      pending = new FontLoader().loadAsync(fontUrl);
+      fontCache.set(fontUrl, pending);
+    }
+    font = (await pending) as typeof font;
   } catch {
+    fontCache.delete(fontUrl);
     font = null;
   }
 
@@ -659,7 +695,10 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     addShopFacade();
     const group = new THREE.Group();
     group.position.set(2.9, 1.75, 0.55);
-    group.rotation.y = Math.PI / 2 - 0.32;
+    // Diputar 1.07 rad dari fasad: muka papan menghadap miring ke jalan
+    // dan terbaca dari azimuth kamera dasar 0.55 (selisih sekitar 30
+    // derajat dari tegak lurus muka), bukan nyaris menyamping.
+    group.rotation.y = Math.PI / 2 - 0.5;
     scene.add(group);
     const w = 2.3;
     const h = 1.55;
@@ -680,10 +719,9 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     box(0.07, 0.07, 1.5, darkMetalMat, 2.9, 0.82, -0.05);
     const glow = glowPlane(5.2, 3.4, 0xffd9a0, 2.9, 1.75, 0.4);
     point.position.set(2.9, 1.8, 2.0);
-    target.set(1.1, 0.7, 0);
-    fitHalfW = 5.0;
-    fitHalfH = 3.1;
-    baseAz = 0.42;
+    // Fokus: papan menonjol (pusat 2.9, 1.75, 0.55) plus bracket dan
+    // etalase di bawahnya; target di pusat box agar papan terpusat.
+    setFocus(2.5, 1.5, 0.4, 2.6, 2.0, 1.8, 0.55);
     applyState = (v) => {
       faceMat.emissiveIntensity = glowStrength * v;
       point.intensity = 10 * v;
@@ -716,10 +754,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     });
     const glow = glowPlane(6.6, 3.4, 0xffd9a0, 0, 1.95, -0.1);
     point.position.set(0, 2.0, 1.8);
-    target.set(0, 0.7, 0);
-    fitHalfW = 5.0;
-    fitHalfH = 3.1;
-    baseAz = 0.24;
+    setFocus(0, 1.35, -0.2, 3.3, 2.1, 1.1, 0.24);
     applyState = (v) => {
       faceMat.emissiveIntensity = glowStrength * v;
       point.intensity = 10 * v;
@@ -733,6 +768,10 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     addShopFacade();
     const group = new THREE.Group();
     group.position.set(2.7, 1.8, 0.5);
+    // Grup diputar -0.5 rad agar muka lingkaran (normal lokal sumbu x)
+    // menghadap azimuth sekitar 1.07 dan terbaca dari kamera dasar
+    // 0.6, bukan terlihat menyamping seperti cakram tipis.
+    group.rotation.y = -0.5;
     scene.add(group);
     const r = 1.05;
     const depth = 0.34;
@@ -772,10 +811,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     box(0.07, 0.5, 0.07, darkMetalMat, 2.7, 2.68, 0.5);
     const glow = glowPlane(4.2, 4.2, 0xffd9a0, 2.7, 1.8, 0.35);
     point.position.set(2.7, 1.85, 2.0);
-    target.set(1.1, 0.7, 0);
-    fitHalfW = 5.0;
-    fitHalfH = 3.1;
-    baseAz = 0.45;
+    setFocus(2.3, 1.55, 0.35, 2.6, 2.0, 1.7, 0.6);
     applyState = (v) => {
       faceMat.emissiveIntensity = 1.7 * v;
       point.intensity = 10 * v;
@@ -805,12 +841,15 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
       curveSegments: 8,
     });
     geo.translate(0, 0, -depth / 2);
+    // Emas kaya mendekati emas logo resmi di header: warna dasar lebih
+    // dalam dan emisi tidak terlalu tinggi agar tone mapping tidak
+    // mencuci warnanya menjadi pucat.
     const faceMat = std({
-      color: 0xd9a441,
-      emissive: new THREE.Color(0xffc766),
+      color: 0xc9922e,
+      emissive: new THREE.Color(0xffb84d),
       emissiveIntensity: 0,
-      roughness: 0.3,
-      metalness: 0.55,
+      roughness: 0.34,
+      metalness: 0.35,
     });
     const mesh = new THREE.Mesh(geo, [faceMat, plainSilverMat]);
     mesh.scale.setScalar(1.6);
@@ -825,12 +864,9 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     });
     const glow = glowPlane(4.6, 3.2, 0xffd9a0, 0, 2.0, -0.08);
     point.position.set(0, 2.0, 1.8);
-    target.set(0, 0.8, 0);
-    fitHalfW = 4.8;
-    fitHalfH = 3.2;
-    baseAz = 0.26;
+    setFocus(0, 1.4, -0.2, 2.9, 2.0, 1.1, 0.26);
     applyState = (v) => {
-      faceMat.emissiveIntensity = 1.35 * v;
+      faceMat.emissiveIntensity = 1.05 * v;
       point.intensity = 9 * v;
       glow.opacity = 0.28 * v;
       hemi.intensity = 0.5 - 0.12 * v;
@@ -915,10 +951,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     box(1.82, 0.1, 0.3, plainSilverMat, 0, -1.38, 0);
     const glow = glowPlane(4.4, 5.4, 0xffd9a0, 0, 0.35, 0.25);
     point.position.set(0, 0.4, 2.2);
-    target.set(0, 0.2, 0);
-    fitHalfW = 4.4;
-    fitHalfH = 3.4;
-    baseAz = 0.3;
+    setFocus(0, 0.1, 0, 2.2, 2.6, 1.2, 0.3);
     applyState = (v) => {
       faceMat.emissiveIntensity = 1.4 * v;
       point.intensity = 9 * v;
@@ -937,10 +970,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     const glow = glowPlane(9.4, 2.6, 0xffd9a0, 0, 2.35, -0.36);
     spot.position.set(0, -1.7, 3.4);
     spot.target.position.set(0, 2.35, -0.4);
-    target.set(0, 0.8, 0);
-    fitHalfW = 5.8;
-    fitHalfH = 3.5;
-    baseAz = 0.2;
+    setFocus(0, 1.3, -0.3, 4.6, 2.6, 1.2, 0.2);
     applyState = daynightState([lampMat], glow);
   }
 
@@ -952,10 +982,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     const glow = glowPlane(8.2, 2.8, 0xffd9a0, 0, 1.15, -0.4);
     spot.position.set(0, 3.4, 2.6);
     spot.target.position.set(0, 1.15, -0.4);
-    target.set(0, 0.3, 0);
-    fitHalfW = 5.2;
-    fitHalfH = 3.1;
-    baseAz = 0.24;
+    setFocus(0, 0.5, -0.3, 3.9, 2.2, 1.1, 0.24);
     applyState = daynightState([stripMat], glow);
   }
 
@@ -972,10 +999,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     addLettersAt('TALENTA', 6.4, 0.3, face, side, 0, 2.0, -0.42);
     const glow = glowPlane(8.6, 3.0, 0xffd9a0, 0, 2.0, -0.46);
     point.position.set(0, 2.0, 1.4);
-    target.set(0, 0.7, 0);
-    fitHalfW = 5.2;
-    fitHalfH = 3.1;
-    baseAz = 0.24;
+    setFocus(0, 1.3, -0.3, 4.1, 2.2, 1.1, 0.24);
     const twin = face.userData.canvasTwin as StdMat | undefined;
     applyState = (v) => {
       face.emissiveIntensity = 0.3 * v;
@@ -1007,10 +1031,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     addLettersAt('TALENTA', 5.8, 0.3, face, side, 0, 0.95, -0.4);
     const glow = glowPlane(7.8, 3.0, 0xffd9a0, 0, 0.95, -0.44);
     point.position.set(0, 1.0, 1.4);
-    target.set(0, 0.3, 0);
-    fitHalfW = 5.0;
-    fitHalfH = 3.1;
-    baseAz = 0.24;
+    setFocus(0, 0.35, -0.3, 3.8, 2.1, 1.1, 0.24);
     applyState = glowLettersState(face, side, glow, 2.1, (v) => {
       bulbMat.emissiveIntensity = 0.5 + 0.9 * v;
     });
@@ -1024,10 +1045,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     const glow = glowPlane(7.6, 2.4, 0xffd9a0, 0, 2.45, -0.1);
     spot.position.set(0, 3.6, 3.2);
     spot.target.position.set(0, 2.45, -0.2);
-    target.set(0, 0.7, 0);
-    fitHalfW = 5.4;
-    fitHalfH = 3.5;
-    baseAz = 0.22;
+    setFocus(0, 1.2, 0, 3.7, 2.6, 1.2, 0.22);
     applyState = daynightState([lampMat], glow);
   }
 
@@ -1074,10 +1092,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     ]);
     panel.position.set(0, 3.05, -0.4);
     scene.add(panel);
-    target.set(0, 0.9, 0);
-    fitHalfW = 5.2;
-    fitHalfH = 3.8;
-    baseAz = 0.24;
+    setFocus(0, 1.2, -0.2, 3.9, 3.4, 1.3, 0.24);
     const lampMat = std({
       color: 0x554422,
       emissive: new THREE.Color(0xffd9a0),
@@ -1136,10 +1151,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     const glow = glowPlane(7.4, 3.4, 0xffd9a0, 0, 1.15, -0.36);
     spot.position.set(0, 3.2, 2.4);
     spot.target.position.set(0, 1.15, -0.4);
-    target.set(0, 0.3, 0);
-    fitHalfW = 5.2;
-    fitHalfH = 3.1;
-    baseAz = 0.24;
+    setFocus(0, 0.5, -0.3, 3.7, 2.2, 1.1, 0.24);
     const base = daynightState([stripMat], glow);
     applyState = (v) => {
       base(v);
@@ -1320,10 +1332,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
 
     const glow = glowPlane(5.8, 3.2, 0xffc98a, 0, 0.55, -0.3);
     point.position.set(0, 0.55, 1.2);
-    target.set(0, 0.3, 0);
-    fitHalfW = 4.4;
-    fitHalfH = 2.9;
-    baseAz = 0.2;
+    setFocus(0, 0.35, -0.2, 2.9, 1.9, 1.0, 0.2);
     applyState = (v) => {
       tubeMat.emissiveIntensity = 2.6 * v;
       point.intensity = 11 * v;
@@ -1381,11 +1390,23 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
   }
 
   // --- Kamera dan interaksi putar terbatas ---
+  // Jarak kamera dihitung ulang setiap penempatan kamera dari delapan
+  // sudut bounding box fokus pada azimuth/polar dan aspek saat ini,
+  // dengan margin tepi 8 persen. Karena itu objek utama selalu utuh
+  // dan terpusat pada aspek apa pun, termasuk selama drag memutar
+  // kamera dan setelah resize atau rotasi layar. Tidak ada clamp
+  // radius maksimum yang bisa memotong objek pada aspek sempit.
   let fitRadius = 9;
   let az = baseAz;
   let pol = basePol;
 
   function positionCamera(): void {
+    const corners = boundsCorners(focusCenter, focusHalf);
+    fitRadius = THREE.MathUtils.clamp(
+      fitDistance(corners, target, az, pol, camera.fov, camera.aspect, 0.08),
+      3,
+      90,
+    );
     const sinPol = Math.sin(pol);
     camera.position.set(
       target.x + fitRadius * sinPol * Math.sin(az),
@@ -1400,16 +1421,23 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
   }
 
   function resize(): void {
-    const w = stage.clientWidth;
-    const h = stage.clientHeight;
-    if (!w || !h) return;
+    // Ukuran visual stage dari bounding rect, bukan clientWidth, agar
+    // aspek kamera selalu sama dengan aspek yang benar-benar tampil
+    // di layar (termasuk bila ada transform pada leluhur).
+    const rect = stage.getBoundingClientRect();
+    const w = Math.round(rect.width) || stage.clientWidth;
+    const h = Math.round(rect.height) || stage.clientHeight;
+    if (!w || !h) {
+      // Stage belum terlayout; coba lagi frame berikutnya agar kamera
+      // tidak terjebak pada aspek awal.
+      requestAnimationFrame(() => {
+        if (!disposed) resize();
+      });
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const distW = fitHalfW / (tanHalf * camera.aspect);
-    const distH = fitHalfH / tanHalf;
-    fitRadius = THREE.MathUtils.clamp(Math.max(distW, distH), 7.5, 17);
     camera.updateProjectionMatrix();
     positionCamera();
     if (reduced || !running) renderOnce();
@@ -1435,7 +1463,10 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
       dragMoved = true;
       opts.onFirstDrag();
     }
-    baseAz = THREE.MathUtils.clamp(baseAz - dx * 0.005, -0.6, 0.6);
+    // Drag berputar relatif terhadap azimuth dasar adegan (azHome),
+    // agar adegan dengan azimuth dasar besar seperti neonbox menonjol
+    // tetap punya rentang putar dua arah yang seimbang.
+    baseAz = THREE.MathUtils.clamp(baseAz - dx * 0.005, azHome - 0.6, azHome + 0.6);
     basePol = THREE.MathUtils.clamp(basePol + dy * 0.003, 1.05, 1.52);
     if (reduced) {
       az = baseAz;
