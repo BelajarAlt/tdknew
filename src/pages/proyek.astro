@@ -1,53 +1,115 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { WA_DEFAULT, CLIENTS, MAPS_URL, GOOGLE_RATING, GOOGLE_REVIEWS } from '../config';
-const categories = [
-  { name: 'Brand & Franchise', desc: 'Signage outlet dan identitas brand berskala besar, termasuk vendor untuk brand nasional.', clients: ['DAP', 'AXIS', 'Es Teh Indonesia', 'XL'] },
-  { name: 'Energi & Perusahaan', desc: 'Papan nama, signage kawasan, dan identitas perusahaan.', clients: ['Pertamina'] },
-  { name: 'Instansi Pemerintahan', desc: 'Papan nama instansi, huruf timbul gedung, dan signage kawasan pemerintahan.', clients: ['Instansi pemerintahan'] },
-  { name: 'Retail, Kuliner & Klinik', desc: 'Neon box dan papan nama toko, restoran, kafe, klinik, dan apotek di Banten, Jakarta, dan Jawa Barat.', clients: ['Ribuan klien sejak 2008'] },
+import { WA_DEFAULT, CLIENTS, OTHER_CLIENTS, MAPS_URL, GOOGLE_RATING, GOOGLE_REVIEWS } from '../config';
+
+// Studi kasus nyata dari portofolio foto Talenta (carousel "TALENTA PORTO", 98 halaman).
+// Foto asli sedang diekspor dari portofolio — slot foto diberi label jelas, tanpa foto stok.
+const caseStudies = [
+  {
+    title: 'Es Teh Indonesia — Vendor Signage di Banten',
+    client: 'Es Teh Indonesia',
+    region: 'Banten',
+    type: 'Huruf timbul 3D, neon box bulat dua sisi, panel backlit',
+    desc: 'Talenta menjadi vendor signage Es Teh Indonesia di Banten, mengerjakan fascia huruf 3D untuk tampak depan outlet, neon box bulat dua sisi yang terbaca dari dua arah jalan, dan panel backlit untuk interior. Kombinasi ini menjaga identitas brand tetap konsisten di setiap outlet.',
+  },
+  {
+    title: 'Mixue — Neon Box Tiang & Panel Interior',
+    client: 'Mixue',
+    region: 'Banten',
+    type: 'Neon box tiang dua sisi, panel dinding backlit',
+    desc: 'Untuk Mixue, Talenta membuat neon box tiang dua sisi yang menonjol di tepi jalan serta panel dinding backlit untuk interior outlet. Neon box tiang membantu outlet terlihat dari kejauhan, sementara panel interior memperkuat tampilan brand di dalam ruangan.',
+  },
+  {
+    title: 'PLN — Huruf Timbul Stainless & Monumen',
+    client: 'PLN',
+    region: 'Citra Raya (Tangerang), Cilegon, Serang',
+    type: 'Huruf timbul stainless, monumen, neon box',
+    desc: 'Pekerjaan untuk PLN meliputi huruf timbul stainless di ULTG Citra Raya dan UPT Cilegon, monumen UPT Cilegon, serta neon box Icon Plus Serang. Huruf stainless dipilih untuk tampilan formal dan ketahanan jangka panjang di lingkungan perusahaan listrik.',
+  },
+  {
+    title: 'Bank BJB — Huruf Timbul Stainless',
+    client: 'Bank BJB',
+    region: 'Pandeglang & Banten',
+    type: 'Huruf timbul stainless',
+    desc: 'Talenta mengerjakan huruf timbul stainless untuk Bank BJB KC Pandeglang dan KCK Banten. Material stainless memberi kesan kokoh dan profesional yang sesuai untuk identitas gedung perbankan, sekaligus tahan cuaca untuk pemakaian outdoor.',
+  },
+  {
+    title: 'Eiger Adventure Store Serang Barat',
+    client: 'Eiger',
+    region: 'Serang',
+    type: 'Neon box projecting, banner tiang',
+    desc: 'Di Eiger Adventure Store Serang Barat, Talenta memasang neon box projecting yang menonjol tegak lurus fasad toko serta banner tiang. Keduanya membuat toko mudah dikenali pengendara yang melintas dari dua arah.',
+  },
+  {
+    title: 'TIKI — Neon Box Beberapa Cabang',
+    client: 'TIKI',
+    region: 'Kedaton, Saketi & Maja (Lebak)',
+    type: 'Neon box',
+    desc: 'Talenta membuat neon box untuk TIKI di Azalea Kedaton, Saketi, dan Cabang Maja, Lebak. Pekerjaan multi-cabang seperti ini menuntut tampilan yang seragam mengikuti standar brand, termasuk untuk cabang di wilayah Lebak.',
+  },
+  {
+    title: 'Artha Jaya — Billboard Supermarket Bahan Bangunan',
+    client: 'Artha Jaya',
+    region: 'Kramatwatu (Serang) & Rangkasbitung',
+    type: 'Billboard',
+    desc: 'Untuk Artha Jaya, Talenta mengerjakan billboard supermarket bahan bangunan di Kramatwatu dan Rangkasbitung. Billboard berukuran besar membantu toko bahan bangunan terlihat jelas dari jalan utama oleh pelanggan dan pengendara yang melintas.',
+  },
+  {
+    title: 'DAP / PT Era National Totalindo — Puluhan Toko HP se-Banten',
+    client: 'DAP (PT Era National Totalindo)',
+    region: 'Seluruh Banten',
+    type: 'Fascia billboard, neon box tiang',
+    desc: 'Talenta menjadi vendor signage DAP/PT Era National Totalindo untuk puluhan toko HP di Banten, berupa fascia billboard tampak depan dan neon box tiang. Skala pekerjaan ini menunjukkan kemampuan produksi dan pemasangan berulang dengan standar tampilan yang sama di banyak titik.',
+  },
+  {
+    title: 'Polda Banten & Polres Cilegon — Signage Instansi',
+    client: 'Polda Banten, Polres Cilegon',
+    region: 'Serang & Cilegon',
+    type: 'Huruf menyala, papan informasi, emblem 3D',
+    desc: 'Untuk Polda Banten dan Polres Cilegon, Talenta mengerjakan huruf menyala SPKT, papan informasi, dan emblem 3D. Signage instansi kepolisian menuntut kerapian dan keterbacaan tinggi agar masyarakat mudah menemukan layanan yang dituju.',
+  },
+  {
+    title: 'Pertamina Gas Negara — Stasiun Gas Bojonegara',
+    client: 'Pertamina Gas Negara',
+    region: 'Bojonegara, Kabupaten Serang',
+    type: 'Papan keselamatan, logo 3D',
+    desc: 'Di Stasiun Gas Bojonegara, Talenta mengerjakan papan keselamatan dan logo 3D Pertamina Gas Negara. Papan keselamatan di fasilitas energi harus terbaca jelas dan tahan lingkungan operasional, sehingga material dan finishing dipilih mengikuti kebutuhan lokasi.',
+  },
 ];
 ---
 <Layout
   title="Portofolio & Proyek Signage | Talenta Neon Box Serang"
-  description="Portofolio Talenta Neon Box: vendor brand besar seperti DAP, AXIS, Es Teh Indonesia, Pertamina, XL, dan instansi pemerintahan. Neon box, huruf timbul, dan reklame sejak 2008."
+  description="Portofolio Talenta Neon Box: Es Teh Indonesia, Mixue, PLN, Bank BJB, Eiger, TIKI, Artha Jaya, DAP, Polda Banten, dan Pertamina Gas Negara. Neon box, huruf timbul, dan reklame sejak 2008."
   path="/proyek/"
   breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Proyek', path: '/proyek/' }]}
 >
   <section class="section wrap">
     <p class="eyebrow">Proyek</p>
     <h1>Portofolio &amp; Klien yang Pernah Kami Layani</h1>
-    <p class="lead">Sejak 2008, CV. Talenta Daya Kreasi telah melayani ribuan klien dan menjadi vendor untuk brand berskala besar. Di Google Maps, pelanggan memberi kami rating {GOOGLE_RATING} dari {GOOGLE_REVIEWS} ulasan — <a href={MAPS_URL} target="_blank" rel="noopener">lihat ulasannya di sini</a>.</p>
+    <p class="lead">Sejak 2008, CV. Talenta Daya Kreasi telah melayani ribuan klien dan menjadi vendor signage berulang untuk jaringan F&amp;B, perusahaan, dan instansi di Banten. Di Google Maps, pelanggan memberi kami rating {GOOGLE_RATING} dari {GOOGLE_REVIEWS} ulasan — <a href={MAPS_URL} target="_blank" rel="noopener">lihat ulasannya di sini</a>.</p>
     <p>{CLIENTS.map((c) => <span class="tag">{c}</span>)}</p>
 
-    <h2>Kategori pekerjaan</h2>
+    <h2>Studi kasus proyek</h2>
+    <p>Berikut pekerjaan nyata dari portofolio foto kami. Foto asli tiap proyek sedang kami ekspor dan kurasi dari portofolio untuk ditampilkan di halaman ini — kami tidak memakai foto stok yang seolah-olah proyek kami.</p>
     <div class="grid">
-      {categories.map((c) => (
+      {caseStudies.map((cs) => (
         <article class="card">
-          <div class="photo-placeholder" role="img" aria-label={`Ilustrasi kategori ${c.name} — foto proyek menyusul`}>
-            <div><strong>Foto proyek menyusul</strong><span>Galeri foto asli sedang disiapkan dari portofolio kami.</span></div>
+          <div class="photo-placeholder" role="img" aria-label={`Foto proyek ${cs.client} — foto proyek menyusul`}>
+            <div><strong>Foto proyek menyusul</strong><span>Foto asli {cs.client} sedang disiapkan dari portofolio kami.</span></div>
           </div>
-          <h3 style="margin-top:16px">{c.name}</h3>
-          <p>{c.desc}</p>
-          <p class="muted">Klien yang boleh disebut: {c.clients.join(', ')}</p>
+          <h3 style="margin-top:16px">{cs.title}</h3>
+          <p class="muted">Klien: {cs.client} · Wilayah: {cs.region}</p>
+          <p class="muted">Pekerjaan: {cs.type}</p>
+          <p>{cs.desc}</p>
         </article>
       ))}
     </div>
 
-    <h2>Studi kasus proyek</h2>
-    <p>Setiap studi kasus kami tampilkan dengan struktur yang sama: kebutuhan klien, solusi bahan dan ukuran, proses pengerjaan, hasil akhir, dan durasi. Foto-foto proyek asli sedang kami kurasi dari portofolio untuk ditampilkan di halaman ini — kami tidak memakai foto stok yang seolah-olah proyek kami.</p>
+    <h2>Klien lain dalam portofolio kami</h2>
+    <p>Selain studi kasus di atas, portofolio foto kami juga memuat pekerjaan untuk:</p>
+    <p>{OTHER_CLIENTS.map((c) => <span class="tag">{c}</span>)}</p>
+
     <div class="grid">
-      <article class="card">
-        <h3>Struktur studi kasus</h3>
-        <ul>
-          <li>Klien / jenis usaha (dengan izin tampil)</li>
-          <li>Lokasi pemasangan</li>
-          <li>Kebutuhan dan tantangan lokasi</li>
-          <li>Solusi: bahan, ukuran, jenis lampu</li>
-          <li>Foto sebelum / sesudah</li>
-          <li>Durasi pengerjaan</li>
-        </ul>
-      </article>
       <article class="card tan">
         <h3>Mau contoh yang mirip usaha Anda?</h3>
         <p>Ceritakan jenis usaha dan lokasi Anda lewat WhatsApp — kami kirimkan contoh pekerjaan yang relevan dan penawarannya.</p>

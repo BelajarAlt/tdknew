@@ -39,7 +39,46 @@ export const AREAS = [
   'Jawa Barat',
 ];
 
-export const CLIENTS = ['DAP', 'AXIS', 'Es Teh Indonesia', 'Pertamina', 'XL', 'Instansi pemerintahan'];
+// Klien unggulan yang terbukti di portofolio foto Talenta (carousel "TALENTA PORTO").
+export const CLIENTS = [
+  'Es Teh Indonesia',
+  'Mixue',
+  'DAP',
+  'PLN',
+  'Bank BJB',
+  'Pertamina Gas Negara',
+  'Eiger',
+  'TIKI',
+  'Artha Jaya',
+  'Polda Banten',
+];
+
+// Klien lain yang juga terbukti di portofolio foto Talenta.
+export const OTHER_CLIENTS = [
+  'Bee Crepes',
+  'FDR',
+  'Indomie',
+  'Janji Jiwa',
+  'Kopi Lain Hati',
+  'Tomoro Coffee',
+  'Ayam Geprek Juara',
+  'Ai-CHA',
+  'Xie Boba',
+  "d'BestO",
+  'Hisana',
+  'foodpedia',
+  'Kimia Farma',
+  'Forbis Hotel',
+  'BPJS Ketenagakerjaan',
+  'Polres Cilegon',
+  'Kodim 0602 Serang',
+  'Kemenkumham Kanwil Banten',
+  'SMKN 3 Kota Serang',
+  'SMKN 1 Gunungkencana',
+  'JNE',
+  'J&T Cargo',
+  'Bogor Botanical Garden Zoo',
+];
 
 export function waLink(message: string): string {
   return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;

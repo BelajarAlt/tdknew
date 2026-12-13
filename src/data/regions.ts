@@ -8,6 +8,9 @@ export interface Region {
   distance: string;
   mobilization: string;
   localNotes: string[];
+  // Bukti pekerjaan nyata dari portofolio foto Talenta. Kosong = belum ada foto
+  // proyek di wilayah itu yang ditampilkan; halaman menulis mobilisasi apa adanya.
+  proof: string[];
   coverage: string[];
   faqs: { q: string; a: string }[];
 }
@@ -29,6 +32,16 @@ export const REGIONS: Region[] = [
       'Sebagai workshop lokal, perbaikan dan servis signage di Serang bisa ditangani lebih cepat karena tim dan material berada di kota yang sama.',
       'Pengurusan pajak reklame untuk lokasi di Serang dikerjakan sendiri oleh Talenta sebagai bagian dari layanan.',
       'Kunjungan ke workshop Senin–Sabtu 09.00–17.00 WIB; Minggu tutup, kunjungan dengan janji temu owner.',
+    ],
+    proof: [
+      'Eiger Adventure Store Serang Barat — neon box projecting dan banner tiang',
+      'PLN Icon Plus Serang — neon box',
+      'Polda Banten — huruf menyala SPKT, papan informasi, emblem 3D',
+      'Artha Jaya Kramatwatu — billboard supermarket bahan bangunan',
+      'Pertamina Gas Negara Stasiun Gas Bojonegara — papan keselamatan dan logo 3D',
+      'Kodim 0602 Serang dan SMKN 3 Kota Serang — signage instansi dan sekolah',
+      'Kemenkumham Kanwil Banten — signage kantor wilayah',
+      'Ayam Geprek Juara Cabang Serang dan Bening’s Serang — signage outlet dan klinik',
     ],
     coverage: ['Kota Serang', 'Kabupaten Serang', 'Cikande', 'Kragilan', 'Ciruas', 'Anyer', 'Bojonegara', 'Pamarayan', 'Jawilan'],
     faqs: [
@@ -55,6 +68,11 @@ export const REGIONS: Region[] = [
       'Untuk kebutuhan perusahaan dan kawasan industri, kami terbiasa bekerja mengikuti jadwal dan ketentuan akses lokasi proyek.',
       'Servis dan perbaikan signage lama di Cilegon bisa dijadwalkan bersamaan dengan survei pemasangan baru.',
     ],
+    proof: [
+      'PLN UPT Cilegon — huruf timbul stainless dan monumen',
+      'Polres Cilegon — signage instansi kepolisian',
+      'Biydan Cilegon dan TBK Bromo Cilegon — signage usaha lokal',
+    ],
     coverage: ['Kota Cilegon', 'Ciwandan', 'Citangkil', 'Gerogol', 'Purwakarta (Cilegon)', 'Jombang (Cilegon)', 'Cibeber', 'Grogol'],
     faqs: [
       { q: 'Material apa yang tahan di Cilegon yang dekat laut?', a: 'Untuk outdoor jangka panjang kami umumnya menyarankan stainless dan rangka/finishing anti-karat. Spesifikasi final dibahas di penawaran mengikuti titik pasang dan paparan cuaca.' },
@@ -79,6 +97,9 @@ export const REGIONS: Region[] = [
       'Kawasan ruko dan perumahan baru di Tangerang banyak membutuhkan papan nama seragam untuk outlet — kami bisa membuat beberapa unit dengan standar tampilan yang sama.',
       'Untuk lokasi di dalam mal atau kawasan berizin khusus, jadwal pasang mengikuti ketentuan pengelola; sampaikan ketentuannya saat konsultasi.',
       'Pengurusan pajak reklame untuk lokasi Tangerang bisa termasuk dalam lingkup pekerjaan sesuai kesepakatan.',
+    ],
+    proof: [
+      'PLN ULTG Citra Raya, Tangerang — huruf timbul stainless',
     ],
     coverage: ['Kota Tangerang', 'Kabupaten Tangerang', 'Tangerang Selatan', 'Cikupa', 'Balaraja', 'Tigaraksa', 'Serpong', 'BSD', 'Ciputat', 'Pamulang'],
     faqs: [
@@ -105,6 +126,7 @@ export const REGIONS: Region[] = [
       'Untuk brand dan franchise, kami bisa menjaga konsistensi material, warna, dan bentuk huruf antar-outlet mengikuti standar brand Anda.',
       'Pengurusan pajak reklame di Jakarta memiliki ketentuan daerahnya sendiri; ruang lingkup bantuan kami jelaskan di penawaran.',
     ],
+    proof: [],
     coverage: ['Jakarta Pusat', 'Jakarta Utara', 'Jakarta Barat', 'Jakarta Selatan', 'Jakarta Timur', 'Kepulauan Seribu (proyek khusus)'],
     faqs: [
       { q: 'Apakah Talenta menerima proyek signage berskala di Jakarta?', a: 'Ya, kami melayani kebutuhan outlet, kantor, dan proyek dengan produksi terpusat di Serang dan pemasangan terjadwal di Jakarta. Sampaikan jumlah titik dan target jadwal Anda.' },
@@ -129,6 +151,14 @@ export const REGIONS: Region[] = [
       'Untuk kawasan wisata seperti Tanjung Lesung dan Panimbang, signage penginapan, restoran, dan usaha wisata terbantu neon box yang terbaca malam hari oleh pengunjung.',
       'Material outdoor untuk area pesisir selatan disarankan tahan korosi; pilihan stainless dan finishing anti-karat dibahas di penawaran.',
       'Jadwal pemasangan jarak jauh direncanakan mengikuti cuaca dan kesiapan akses lokasi agar tim tidak bolak-balik.',
+    ],
+    proof: [
+      'Bank BJB KC Pandeglang — huruf timbul stainless',
+      'TIKI Cabang Maja, Lebak — neon box',
+      'Artha Jaya Rangkasbitung — billboard supermarket bahan bangunan',
+      'TIKI Saketi — neon box',
+      'SMKN 1 Gunungkencana — signage sekolah',
+      'Kantor desa di Kabupaten Pandeglang — papan nama instansi desa',
     ],
     coverage: ['Pandeglang', 'Rangkasbitung', 'Malingping', 'Tanjung Lesung', 'Panimbang', 'Labuan', 'Cibaliung', 'Saketi', 'Menes', 'Bayah'],
     faqs: [

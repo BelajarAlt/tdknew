@@ -26,6 +26,17 @@ const topServices = SERVICES.slice(0, 6);
     <p>{region.distance}</p>
     <p>{region.mobilization}</p>
 
+    <h2>Bukti pekerjaan di {region.name}</h2>
+    {region.proof.length > 0 ? (
+      <>
+        <p>Dari portofolio foto kami, pekerjaan yang sudah terpasang di wilayah {region.name} antara lain:</p>
+        <ul class="checklist">{region.proof.map((t) => <li>{t}</li>)}</ul>
+        <p>Lihat studi kasusnya di halaman <a href="/proyek/">portofolio proyek</a>.</p>
+      </>
+    ) : (
+      <p>Portofolio foto kami belum menampilkan proyek di {region.name}, dan kami tidak mengarangnya. Layanan untuk {region.name} tetap kami kerjakan dengan mobilisasi terjadwal dari workshop Serang — produksi di Serang, pemasangan oleh tim kami di lokasi Anda. Bukti pekerjaan kami di Banten bisa dilihat di halaman <a href="/proyek/">portofolio proyek</a>.</p>
+    )}
+
     <h2>Catatan untuk wilayah {region.name}</h2>
     <ul class="checklist">{region.localNotes.map((t) => <li>{t}</li>)}</ul>
 
