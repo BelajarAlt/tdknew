@@ -1,12 +1,15 @@
 ---
-// ProductViewer: ilustrasi 3D interaktif satu produk layanan.
-// Dimuat malas saat masuk viewport; fallback panel teks bila WebGL gagal.
-// Caption jujur: ilustrasi, bukan foto proyek.
+// ProductViewer: ilustrasi 3D interaktif satu produk layanan dalam konteks
+// pemakaiannya. Dimuat malas saat mendekati viewport dengan anggaran
+// konteks WebGL bersama (maksimal 6 aktif di satu halaman); fallback panel
+// teks bila WebGL gagal. Caption jujur: ilustrasi, bukan foto proyek.
+// Mode compact untuk grid produk: stage 4/3, kontrol kecil, caption ringkas.
 interface Props {
   slug: string;
   name: string;
+  compact?: boolean;
 }
-const { slug, name } = Astro.props;
+const { slug, name, compact = false } = Astro.props;
 const fontUrl = `${import.meta.env.BASE_URL}fonts/helvetiker_regular.typeface.json`;
 
 const DAYNIGHT = new Set(['huruf-timbul', 'huruf-timbul-stainless', 'huruf-timbul-galvanis', 'papan-nama']);
@@ -16,17 +19,21 @@ const labels = daynight
   : { off: 'Mati', on: 'Nyala', group: 'Pilih keadaan cahaya ilustrasi' };
 
 const DESCRIPTIONS: Record<string, string> = {
-  'neon-box': 'neon box dua sisi terpasang di dinding dengan bracket, muka menyala merata saat dinyalakan',
-  'neon-box-akrilik': 'neon box muka akrilik yang menyala lembut dan merata saat dinyalakan',
-  'neon-box-flexi': 'neon box muka flexi matte dengan cahaya lebih redup saat dinyalakan',
-  'huruf-timbul': 'huruf timbul bertuliskan TALENTA di dinding, dengan lampu sorot kecil yang menyala pada suasana malam',
-  'huruf-timbul-stainless': 'huruf timbul stainless metalik bertuliskan TALENTA yang memantulkan cahaya lingkungan, dengan lampu sorot pada suasana malam',
-  'huruf-timbul-led': 'huruf timbul bertuliskan TALENTA dengan pendaran halo LED dari belakang huruf saat dinyalakan',
-  'huruf-timbul-akrilik': 'huruf timbul akrilik bertuliskan TALENTA yang menyala tembus cahaya dari dalam saat dinyalakan',
-  'huruf-timbul-galvanis': 'huruf timbul galvanis abu metalik matte bertuliskan TALENTA, dengan lampu sorot pada suasana malam',
-  reklame: 'panel reklame besar di atas tiang di tepi jalan malam, dengan lampu panel yang menyala saat dinyalakan',
-  'papan-nama': 'papan nama kantor di dinding lobi dengan lampu aksen di atasnya yang menyala pada suasana malam',
-  'neon-flex': 'tulisan tabung neon flex bertuliskan Buka yang berpendar saat dinyalakan',
+  'neon-box': 'neon box kotak dua sisi berbingkai aluminium silver bersiku, terpasang menonjol di fasad toko malam dengan bracket, muka menyala merata saat dinyalakan',
+  'neon-box-kotak': 'neon box kotak klasik berbingkai aluminium silver bersiku, terpasang menonjol di fasad toko malam dengan bracket, muka menyala merata saat dinyalakan',
+  'neon-box-bulat': 'neon box bulat dua sisi berbingkai ring silver polos, terpasang menonjol tegak lurus fasad toko malam, muka menyala merata saat dinyalakan',
+  'neon-box-custom': 'neon box bentuk custom menyerupai monogram TDK bertepi silver, terpasang di fasad toko malam, muka menyala saat dinyalakan',
+  'neon-box-akrilik': 'neon box muka akrilik berbingkai aluminium silver bersiku di fasad toko malam, menyala lembut dan merata saat dinyalakan',
+  'neon-box-flexi': 'neon box muka flexi matte berbingkai aluminium silver bersiku di fasad toko malam, dengan cahaya lebih redup saat dinyalakan',
+  totem: 'panel totem vertikal dua sisi bertuliskan PUSAT USAHA, berdiri sendiri di area masuk kawasan dengan alas dan paving, menyala saat dinyalakan',
+  'huruf-timbul': 'huruf timbul bertuliskan KANTOR DINAS di fasad kantor pemerintahan generik dengan kolom dan tangga, lampu sorot tanah menyala pada suasana malam',
+  'huruf-timbul-stainless': 'huruf timbul stainless metalik bertuliskan TALENTA di dinding lobi dengan meja resepsionis, lampu aksen menyala pada suasana malam',
+  'huruf-timbul-led': 'huruf timbul bertuliskan TALENTA di fasad toko malam dengan pendaran halo LED dari belakang huruf saat dinyalakan',
+  'huruf-timbul-akrilik': 'huruf timbul akrilik bertuliskan TALENTA di dinding interior kafe dengan lampu gantung dan meja, menyala tembus cahaya dari dalam saat dinyalakan',
+  'huruf-timbul-galvanis': 'huruf timbul galvanis abu metalik matte bertuliskan TALENTA di palang gerbang gudang dengan dua pilar, lampu pilar menyala pada suasana malam',
+  reklame: 'panel reklame besar di atas tiang di tepi jalan malam dengan garis jalan, lampu panel menyala saat dinyalakan',
+  'papan-nama': 'papan nama kantor di dinding lobi dengan meja resepsionis dan lampu aksen di atasnya yang menyala pada suasana malam',
+  'neon-flex': 'tulisan tabung neon flex bertuliskan Buka pada jendela kafe dengan interior redup di belakangnya, berpendar saat dinyalakan',
 };
 const desc = DESCRIPTIONS[slug] ?? 'produk signage Talenta';
 const ariaOn = `Ilustrasi 3D ${name}: ${desc}. Keadaan ${daynight ? 'malam' : 'menyala'}.`;
@@ -35,7 +42,7 @@ const uid = Math.random().toString(36).slice(2, 9);
 ---
 
 <figure
-  class="product-viewer"
+  class={compact ? 'product-viewer is-compact' : 'product-viewer'}
   data-product-viewer
   data-slug={slug}
   data-font-url={fontUrl}
@@ -55,10 +62,16 @@ const uid = Math.random().toString(36).slice(2, 9);
     <button type="button" data-state-btn="on" aria-pressed="true">{labels.on}</button>
   </div>
 
-  <figcaption>
-    <span class="spec-label">Ilustrasi 3D</span>{' '}
-    Ilustrasi 3D interaktif {name}. Bukan foto proyek. Geser untuk memutar, gunakan tombol {labels.off} dan {labels.on} untuk membandingkan keadaan.
-  </figcaption>
+  {
+    compact ? (
+      <figcaption>Ilustrasi 3D interaktif. Bukan foto proyek.</figcaption>
+    ) : (
+      <figcaption>
+        <span class="spec-label">Ilustrasi 3D</span>{' '}
+        Ilustrasi 3D interaktif {name}. Bukan foto proyek. Geser untuk memutar, gunakan tombol {labels.off} dan {labels.on} untuk membandingkan keadaan.
+      </figcaption>
+    )
+  }
 
   <p class="sr-only" id={`pv-desc-${uid}`}>
     Ilustrasi tiga dimensi {desc}. Ilustrasi ini contoh bentuk dan cahaya, bukan foto proyek dan bukan
@@ -83,6 +96,10 @@ const uid = Math.random().toString(36).slice(2, 9);
     .product-stage {
       aspect-ratio: 4 / 3;
     }
+  }
+  .product-viewer.is-compact .product-stage {
+    aspect-ratio: 4 / 3;
+    box-shadow: 0 8px 18px rgba(18, 54, 63, 0.22);
   }
   .product-viewer canvas {
     position: absolute;
@@ -131,11 +148,17 @@ const uid = Math.random().toString(36).slice(2, 9);
       0 0 6px rgba(255, 238, 217, 0.85),
       0 0 22px rgba(233, 197, 162, 0.7);
   }
+  .product-viewer.is-compact .fallback-title {
+    font-size: clamp(1.1rem, 3.4vw, 1.6rem);
+  }
   .fallback-note {
     margin: 0;
     max-width: 46ch;
     color: var(--tan, #e9c5a2);
     font-size: 0.9rem;
+  }
+  .product-viewer.is-compact .fallback-note {
+    font-size: 0.8rem;
   }
   .fallback-note:empty {
     display: none;
@@ -153,6 +176,11 @@ const uid = Math.random().toString(36).slice(2, 9);
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.3s ease;
+  }
+  .product-viewer.is-compact .product-hint {
+    right: 8px;
+    bottom: 6px;
+    font-size: 11px;
   }
   .product-viewer[data-ready="true"] .product-hint {
     opacity: 1;
@@ -179,6 +207,16 @@ const uid = Math.random().toString(36).slice(2, 9);
     font-weight: 600;
     cursor: pointer;
   }
+  .product-viewer.is-compact .product-controls {
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .product-viewer.is-compact .product-controls button {
+    min-height: 40px;
+    min-width: 72px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+  }
   .product-controls button:hover {
     background: var(--tan-soft, rgba(233, 197, 162, 0.45));
   }
@@ -194,6 +232,11 @@ const uid = Math.random().toString(36).slice(2, 9);
     margin-top: 12px;
     color: var(--ink, #12262c);
     font-size: 0.98rem;
+  }
+  .product-viewer.is-compact figcaption {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: var(--teal, #1a4c59);
   }
   .product-viewer .spec-label {
     font-size: 11px;
@@ -224,98 +267,272 @@ const uid = Math.random().toString(36).slice(2, 9);
 <script>
   import { createProductScene, type ProductSceneApi } from '../lib/product-scenes';
 
-  const roots = document.querySelectorAll<HTMLElement>('[data-product-viewer]');
-  roots.forEach((root) => initViewer(root));
+  // Manajer konteks WebGL bersama untuk semua viewer di halaman: maksimal
+  // 6 konteks aktif bersamaan. Viewer dibuat saat masuk zona dekat
+  // viewport (rootMargin 400px) dan slot tersedia; bila penuh, viewer
+  // mengantre. Viewer yang keluar jauh (rootMargin 1200px tidak lagi
+  // beririsan) di-dispose dan slotnya dibebaskan untuk antrean.
+  const MAX_CONTEXTS = 6;
+  const LOADING_NOTE = 'Memuat ilustrasi 3D...';
+  const FAILED_NOTE =
+    'Ilustrasi 3D tidak dapat dimuat di perangkat ini. Keterangan produk di bawah tetap lengkap, dan foto proyek asli ada di halaman Proyek.';
 
-  function initViewer(root: HTMLElement): void {
+  interface ViewerEntry {
+    root: HTMLElement;
+    stage: HTMLElement;
+    canvas: HTMLCanvasElement;
+    fallback: HTMLElement;
+    fallbackNote: HTMLElement;
+    hint: HTMLElement | null;
+    live: HTMLElement | null;
+    buttons: HTMLButtonElement[];
+    reduced: boolean;
+    stateTarget: number;
+    api: ProductSceneApi | null;
+    near: boolean;
+    visible: boolean;
+    creating: boolean;
+    releaseAfterCreate: boolean;
+    failed: boolean;
+    hasSlot: boolean;
+  }
+
+  const entries: ViewerEntry[] = [];
+  const queue: ViewerEntry[] = [];
+  let activeContexts = 0;
+
+  function freshCanvas(entry: ViewerEntry): void {
+    // Canvas lama konteksnya sudah dilepas paksa; ganti elemen agar
+    // adegan baru bisa dibuat bersih saat viewer kembali dekat.
+    const next = document.createElement('canvas');
+    next.setAttribute('data-canvas', '');
+    next.setAttribute('role', 'img');
+    next.setAttribute('aria-label', entry.canvas.getAttribute('aria-label') ?? '');
+    const describedBy = entry.canvas.getAttribute('aria-describedby');
+    if (describedBy) next.setAttribute('aria-describedby', describedBy);
+    entry.canvas.replaceWith(next);
+    entry.canvas = next;
+  }
+
+  function showLoading(entry: ViewerEntry): void {
+    entry.root.dataset.ready = 'false';
+    entry.fallback.hidden = false;
+    entry.fallbackNote.textContent = LOADING_NOTE;
+  }
+
+  function showFailed(entry: ViewerEntry): void {
+    entry.failed = true;
+    entry.root.dataset.ready = 'false';
+    entry.fallback.hidden = false;
+    entry.canvas.hidden = true;
+    entry.fallbackNote.textContent = FAILED_NOTE;
+    entry.hint?.remove();
+  }
+
+  function processQueue(): void {
+    while (activeContexts < MAX_CONTEXTS && queue.length > 0) {
+      const next = queue.shift();
+      if (!next) break;
+      if (next.near && !next.api && !next.creating && !next.failed) {
+        void createEntry(next);
+      }
+    }
+  }
+
+  function requestSlot(entry: ViewerEntry): void {
+    if (entry.failed || entry.api || entry.creating) return;
+    if (activeContexts < MAX_CONTEXTS) {
+      void createEntry(entry);
+    } else if (!queue.includes(entry)) {
+      queue.push(entry);
+      showLoading(entry);
+    }
+  }
+
+  async function createEntry(entry: ViewerEntry): Promise<void> {
+    entry.creating = true;
+    entry.hasSlot = true;
+    activeContexts += 1;
+    showLoading(entry);
+    entry.canvas.hidden = false;
+    try {
+      const api = await createProductScene({
+        stage: entry.stage,
+        canvas: entry.canvas,
+        fontUrl: entry.root.dataset.fontUrl ?? '/fonts/helvetiker_regular.typeface.json',
+        slug: entry.root.dataset.slug ?? '',
+        reduced: entry.reduced,
+        initialState: entry.stateTarget,
+        onFirstDrag: () => entry.hint?.classList.add('is-hidden'),
+        onFail: () => {
+          if (entry.api) releaseEntry(entry, true);
+          else showFailed(entry);
+        },
+      });
+      entry.creating = false;
+      if (entry.releaseAfterCreate || !entry.near) {
+        entry.releaseAfterCreate = false;
+        api.dispose();
+        entry.hasSlot = false;
+        activeContexts -= 1;
+        freshCanvas(entry);
+        showLoading(entry);
+        processQueue();
+        if (entry.near && !entry.failed) requestSlot(entry);
+        return;
+      }
+      if (entry.failed) {
+        api.dispose();
+        entry.hasSlot = false;
+        activeContexts -= 1;
+        processQueue();
+        return;
+      }
+      entry.api = api;
+      entry.root.dataset.ready = 'true';
+      entry.fallback.hidden = true;
+      api.setState(entry.stateTarget, entry.reduced);
+      api.setVisible(entry.visible);
+    } catch {
+      entry.creating = false;
+      entry.hasSlot = false;
+      activeContexts -= 1;
+      showFailed(entry);
+      processQueue();
+    }
+  }
+
+  function releaseEntry(entry: ViewerEntry, permanent = false): void {
+    const queuedAt = queue.indexOf(entry);
+    if (queuedAt >= 0) queue.splice(queuedAt, 1);
+    if (entry.creating) {
+      entry.releaseAfterCreate = true;
+      return;
+    }
+    if (entry.api) {
+      entry.api.dispose();
+      entry.api = null;
+    }
+    if (entry.hasSlot) {
+      entry.hasSlot = false;
+      activeContexts -= 1;
+    }
+    freshCanvas(entry);
+    entry.hint?.classList.remove('is-hidden');
+    if (permanent) {
+      showFailed(entry);
+    } else {
+      showLoading(entry);
+    }
+    processQueue();
+  }
+
+  function setEntryState(entry: ViewerEntry, on: boolean, announce: boolean): void {
+    entry.stateTarget = on ? 1 : 0;
+    entry.buttons.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String((btn.dataset.stateBtn === 'on') === on));
+    });
+    entry.canvas.setAttribute(
+      'aria-label',
+      (on ? entry.root.dataset.ariaOn : entry.root.dataset.ariaOff) ?? '',
+    );
+    if (announce && entry.live) {
+      const label =
+        entry.buttons.find((b) => (b.dataset.stateBtn === 'on') === on)?.textContent?.trim() ?? '';
+      entry.live.textContent = `Keadaan ilustrasi: ${label}.`;
+    }
+    entry.api?.setState(entry.stateTarget, entry.reduced);
+  }
+
+  const roots = document.querySelectorAll<HTMLElement>('[data-product-viewer]');
+  roots.forEach((root) => {
+    if (root.dataset.pvInit === 'true') return;
+    root.dataset.pvInit = 'true';
     const stage = root.querySelector<HTMLElement>('[data-stage]');
     const canvas = root.querySelector<HTMLCanvasElement>('[data-canvas]');
     const fallback = root.querySelector<HTMLElement>('[data-fallback]');
     const fallbackNote = root.querySelector<HTMLElement>('[data-fallback-note]');
-    const hint = root.querySelector<HTMLElement>('[data-hint]');
-    const live = root.querySelector<HTMLElement>('[data-live]');
-    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-state-btn]'));
     if (!stage || !canvas || !fallback || !fallbackNote) return;
-
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let stateTarget = 1;
-    let api: ProductSceneApi | null = null;
-    let failed = false;
-
-    function setState(on: boolean, announce: boolean): void {
-      stateTarget = on ? 1 : 0;
-      buttons.forEach((btn) => {
-        btn.setAttribute('aria-pressed', String((btn.dataset.stateBtn === 'on') === on));
-      });
-      canvas!.setAttribute('aria-label', (on ? root.dataset.ariaOn : root.dataset.ariaOff) ?? '');
-      if (announce && live) {
-        const label = buttons.find((b) => (b.dataset.stateBtn === 'on') === on)?.textContent?.trim() ?? '';
-        live.textContent = `Keadaan ilustrasi: ${label}.`;
-      }
-      api?.setState(stateTarget, reduced);
-    }
-    buttons.forEach((btn) => {
-      btn.addEventListener('click', () => setState(btn.dataset.stateBtn === 'on', true));
+    const entry: ViewerEntry = {
+      root,
+      stage,
+      canvas,
+      fallback,
+      fallbackNote,
+      hint: root.querySelector<HTMLElement>('[data-hint]'),
+      live: root.querySelector<HTMLElement>('[data-live]'),
+      buttons: Array.from(root.querySelectorAll<HTMLButtonElement>('[data-state-btn]')),
+      reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      stateTarget: 1,
+      api: null,
+      near: false,
+      visible: false,
+      creating: false,
+      releaseAfterCreate: false,
+      failed: false,
+      hasSlot: false,
+    };
+    entry.buttons.forEach((btn) => {
+      btn.addEventListener('click', () => setEntryState(entry, btn.dataset.stateBtn === 'on', true));
     });
-    setState(true, false);
+    setEntryState(entry, true, false);
+    entries.push(entry);
+  });
 
-    function showFallback(): void {
-      failed = true;
-      fallback!.hidden = false;
-      canvas!.hidden = true;
-      fallbackNote!.textContent =
-        'Ilustrasi 3D tidak dapat dimuat di perangkat ini. Keterangan produk di bawah tetap lengkap, dan foto proyek asli ada di halaman Proyek.';
-      hint?.remove();
-    }
-
-    let started = false;
-    let intersecting = false;
-    async function start(): Promise<void> {
-      fallbackNote!.textContent = 'Memuat ilustrasi 3D...';
-      try {
-        api = await createProductScene({
-          stage: stage!,
-          canvas: canvas!,
-          fontUrl: root.dataset.fontUrl ?? '/fonts/helvetiker_regular.typeface.json',
-          slug: root.dataset.slug ?? '',
-          reduced,
-          initialState: stateTarget,
-          onFirstDrag: () => hint?.classList.add('is-hidden'),
-          onFail: showFallback,
+  if ('IntersectionObserver' in window) {
+    const entryByStage = new Map(entries.map((e) => [e.stage, e]));
+    const nearObserver = new IntersectionObserver(
+      (observed) => {
+        observed.forEach((item) => {
+          const entry = entryByStage.get(item.target as HTMLElement);
+          if (!entry) return;
+          entry.near = item.isIntersecting;
+          if (item.isIntersecting) requestSlot(entry);
         });
-        if (failed) return;
-        root.dataset.ready = 'true';
-        fallback!.hidden = true;
-        api.setState(stateTarget, reduced);
-        api.setVisible(intersecting);
-      } catch {
-        showFallback();
-      }
-    }
-
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            intersecting = entry.isIntersecting;
-            if (entry.isIntersecting) {
-              if (!started) {
-                started = true;
-                void start();
-              }
-              api?.setVisible(true);
-            } else {
-              api?.setVisible(false);
-            }
-          });
-        },
-        { threshold: 0.05 },
-      );
-      io.observe(stage);
-    } else {
-      started = true;
-      intersecting = true;
-      void start();
-    }
+      },
+      { rootMargin: '400px', threshold: 0 },
+    );
+    const farObserver = new IntersectionObserver(
+      (observed) => {
+        observed.forEach((item) => {
+          const entry = entryByStage.get(item.target as HTMLElement);
+          if (!entry) return;
+          if (!item.isIntersecting) {
+            entry.near = false;
+            if (!entry.failed) releaseEntry(entry);
+          }
+        });
+      },
+      { rootMargin: '1200px', threshold: 0 },
+    );
+    const visibleObserver = new IntersectionObserver(
+      (observed) => {
+        observed.forEach((item) => {
+          const entry = entryByStage.get(item.target as HTMLElement);
+          if (!entry) return;
+          entry.visible = item.isIntersecting;
+          entry.api?.setVisible(item.isIntersecting);
+        });
+      },
+      { threshold: 0.05 },
+    );
+    entries.forEach((entry) => {
+      nearObserver.observe(entry.stage);
+      farObserver.observe(entry.stage);
+      visibleObserver.observe(entry.stage);
+    });
+  } else {
+    entries.forEach((entry) => {
+      entry.near = true;
+      entry.visible = true;
+      requestSlot(entry);
+    });
   }
+
+  window.addEventListener('pagehide', () => {
+    entries.forEach((entry) => {
+      entry.api?.dispose();
+      entry.api = null;
+    });
+  });
 </script>

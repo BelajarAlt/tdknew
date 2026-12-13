@@ -1,18 +1,29 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { SERVICES } from '../../data/services';
+import { SERVICE_GROUPS, SERVICE_MAP } from '../../data/services';
 import { WA_DEFAULT } from '../../config';
+
+// Indeks dikelompokkan per grup layanan. Nomor urut berjalan global
+// dari grup pertama sampai terakhir, bukan mulai lagi di tiap grup.
+let counter = 0;
+const grouped = SERVICE_GROUPS.map((g) => ({
+  label: g.label,
+  rows: g.slugs
+    .map((slug) => SERVICE_MAP.get(slug))
+    .filter((s) => s !== undefined)
+    .map((s) => ({ s, num: ++counter })),
+}));
 ---
 <Layout
-  title="Layanan Signage: Neon Box, Huruf Timbul, Reklame | Talenta Neon Box"
-  description="Daftar layanan Talenta Neon Box Serang: neon box akrilik/flexi, huruf timbul stainless, akrilik, galvanis, kuningan, dan LED, reklame, papan nama, neon flex, desain, survei, pemasangan, dan servis."
+  title="Layanan Signage: Neon Box Kotak, Bulat, Custom, Huruf Timbul, Totem | Talenta"
+  description="Daftar layanan Talenta Neon Box Serang: neon box kotak, bulat, dan custom dengan muka akrilik atau flexi, huruf timbul stainless, akrilik, galvanis, dan LED, reklame, papan nama, neon flex, dan totem sign, plus desain, survei, pemasangan, dan servis."
   path="/layanan/"
   breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Layanan', path: '/layanan/' }]}
 >
   <section class="wrap page-head">
-    <h1>Layanan neon box, huruf timbul dan reklame</h1>
+    <h1>Layanan neon box, huruf timbul, reklame dan totem</h1>
     <div class="ruler" aria-hidden="true"></div>
-    <p class="lead prose">Talenta Neon Box mengerjakan sendiri seluruh layanan inti signage: desain, survei, produksi, pemasangan, perbaikan dan servis, serta pengurusan pajak reklame. Pilih layanan untuk melihat pilihan bahan, proses, dan pertanyaan yang sering diajukan.</p>
+    <p class="lead prose">Talenta Neon Box mengerjakan sendiri seluruh layanan inti signage: desain, survei, produksi, pemasangan, perbaikan dan servis, serta pengurusan pajak reklame. Neon box kami terbagi dalam tiga bentuk, Kotak, Bulat, dan Custom, dengan muka akrilik atau flexi. Pilih layanan untuk melihat pilihan bahan, proses, dan pertanyaan yang sering diajukan.</p>
   </section>
 
   <section class="section-tight wrap" aria-labelledby="indeks-judul">
@@ -20,18 +31,23 @@ import { WA_DEFAULT } from '../../config';
       <h2 id="indeks-judul">Indeks layanan</h2>
       <div class="ruler" aria-hidden="true"></div>
     </div>
-    <ol class="index-list">
-      {SERVICES.map((s, i) => (
-        <li class="index-row">
-          <span class="index-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-          <div class="index-main">
-            <h3>{s.name}</h3>
-            <p>{s.short}</p>
-          </div>
-          <a class="index-link" href={`/layanan/${s.slug}/`}>Spesifikasi {s.name}</a>
-        </li>
-      ))}
-    </ol>
+    {grouped.map((g) => (
+      <div class="service-group">
+        <h3 class="service-group-title">{g.label}</h3>
+        <ol class="index-list">
+          {g.rows.map(({ s, num }) => (
+            <li class="index-row">
+              <span class="index-num" aria-hidden="true">{String(num).padStart(2, '0')}</span>
+              <div class="index-main">
+                <h4>{s.name}</h4>
+                <p>{s.short}</p>
+              </div>
+              <a class="index-link" href={`/layanan/${s.slug}/`}>Spesifikasi {s.name}</a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
   </section>
 
   <section class="section wrap" aria-labelledby="pendukung-judul">
@@ -62,4 +78,26 @@ import { WA_DEFAULT } from '../../config';
       </div>
     </div>
   </section>
+
+  <style>
+    .service-group { margin-bottom: 30px; }
+    .service-group-title {
+      font-size: 1.15rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 0 0 10px;
+      padding-left: 10px;
+      border-left: 3px solid var(--copper);
+      line-height: 1.1;
+    }
+    .index-main h4 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--teal);
+      margin: 0 0 2px;
+      font-size: 1.5rem;
+      text-transform: uppercase;
+      line-height: 1.05;
+    }
+  </style>
 </Layout>

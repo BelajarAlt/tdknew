@@ -26,7 +26,7 @@ import { WA_NUMBER } from '../config';
         <tbody>
           <tr><th scope="row">Ukuran (panjang × tinggi)</th><td>Semakin besar bidang, semakin banyak bahan, rangka, dan lampu yang dibutuhkan.</td></tr>
           <tr><th scope="row">Bahan muka</th><td>Akrilik, flexi/backlit, stainless, kuningan, dan akrilik huruf timbul berbeda kelas harga dan ketahanannya.</td></tr>
-          <tr><th scope="row">Jumlah sisi dan bentuk</th><td>Dua sisi, bentuk bulat, atau mengikuti logo membutuhkan pengerjaan lebih dibanding kotak satu sisi.</td></tr>
+          <tr><th scope="row">Jumlah sisi dan bentuk</th><td>Kotak satu sisi paling sederhana. Bentuk bulat dua sisi, custom mengikuti logo, dan totem yang berdiri sendiri membutuhkan pengerjaan dan struktur lebih.</td></tr>
           <tr><th scope="row">Lampu dan kelistrikan</th><td>Jumlah modul LED, adaptor, dan kebutuhan cahaya merata memengaruhi biaya dan keawetan.</td></tr>
           <tr><th scope="row">Rangka dan struktur</th><td>Rangka dinding, tiang, atau struktur di ketinggian gedung berbeda kebutuhan materialnya.</td></tr>
           <tr><th scope="row">Lokasi dan akses pemasangan</th><td>Jarak dari Serang, ketinggian pasang, kebutuhan scaffolding/crane, dan jam kerja lokasi.</td></tr>
@@ -45,6 +45,9 @@ import { WA_NUMBER } from '../config';
     <form class="worksheet" id="estimator">
       <label for="jenis"><span class="field-num">01</span><span class="spec-label">Jenis signage</span></label>
       <select id="jenis" name="jenis">
+        <option>Neon box kotak</option>
+        <option>Neon box bulat</option>
+        <option>Neon box custom</option>
         <option>Neon box akrilik</option>
         <option>Neon box flexi/backlit</option>
         <option>Neon box 2 sisi</option>
@@ -54,6 +57,7 @@ import { WA_NUMBER } from '../config';
         <option>Huruf timbul galvanis</option>
         <option>Huruf timbul LED</option>
         <option>Papan nama</option>
+        <option>Totem sign</option>
         <option>Reklame / billboard / baliho</option>
         <option>Neon flex</option>
         <option>Servis / perbaikan signage</option>

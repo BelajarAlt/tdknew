@@ -39,6 +39,13 @@ The measurement ruler: a thin copper rule with tick marks (like the ruler on a c
 - No eyebrow pills, no badges, no icon grids. Icons only where functional (WhatsApp glyph, phone, map pin in contact rows), drawn simply.
 - Copy: plain Indonesian, specific numbers only from real sources (rating 4.8 dari 24 ulasan Google, sejak 2008, jam kerja). No em dashes. No buzzwords. Every claim traceable to Ma or the Canva portfolio review.
 
+## Product classification and standard frame (from Ma, 2026-12-14)
+
+- Neon box classification: Kotak (klasik), Bulat, Custom (bebas bentuk mengikuti logo). Face materials Akrilik and Flexi are variants across shapes. Totem (totem sign/pylon) is its own product. The /layanan/neon-box/ page is the category hub.
+- Standard rectangular neon-box frame: silver/grey ribbed aluminium profile with light-grey rounded corner elbows (siku), per Ma's workshop photo. Round shapes use a plain silver ring without elbows; custom shapes use a silver edge following the contour. Every 3D neon-box visual follows this.
+- Product 3D visuals show applications in context, not floating objects: neon boxes on a night shop facade, huruf timbul on a generic government office facade, stainless in a lobby, LED on a shop, acrylic letters in a cafe, galvanis on a warehouse gate, reklame roadside, papan nama in a lobby, neon flex in a cafe window, totem at a site entrance.
+- Homepage hero is one full screen (100dvh) of the lit night-shop scene after the intro, with headline and CTAs overlaid; content follows on scroll. A grid of small product 3D viewers follows the services index on the homepage, with a WebGL context budget (max 6 active) and dispose-on-far-exit so the page stays light.
+
 ## Dials
 
 ENERGY 2 (confident, not shouting), RHYTHM 3 (sections visibly differ), MOTION 2 (the intro switch-and-zoom moment, the hero light toggle, and product viewer state changes; every motion demonstrates the product, and all of it collapses to instant states under prefers-reduced-motion).

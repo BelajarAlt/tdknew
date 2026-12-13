@@ -268,7 +268,7 @@ const fontUrl = `${import.meta.env.BASE_URL}fonts/helvetiker_regular.typeface.js
   const LABEL_OFF =
     'Simulasi 3D fasad toko pada malam hari tanpa signage. Papan nama gelap kosong dan toko sulit dikenali dari jalan.';
   const LABEL_ON =
-    'Simulasi 3D fasad toko pada malam hari dengan neon box dan huruf timbul menyala. Nama toko terbaca jelas dari jalan.';
+    'Simulasi 3D fasad toko pada malam hari dengan huruf timbul, huruf OPEN di pintu, dan neon box berbentuk logo TDK menyala. Nama toko terbaca jelas dari jalan.';
   const SESSION_KEY = 'tdk-intro-seen';
 
   const root = document.querySelector<HTMLElement>('[data-intro]');
@@ -355,7 +355,7 @@ const fontUrl = `${import.meta.env.BASE_URL}fonts/helvetiker_regular.typeface.js
       switchBtn!.setAttribute('aria-checked', 'true');
       switchBtn!.disabled = true;
       canvas!.setAttribute('aria-label', LABEL_ON);
-      if (live) live.textContent = 'Signage menyala. Neon box dan huruf timbul kini terlihat dari jalan.';
+      if (live) live.textContent = 'Signage menyala. Huruf timbul, huruf OPEN, dan neon box logo TDK kini terlihat dari jalan.';
       if (!api) {
         // 3D belum siap atau gagal: jangan mengunci pengunjung.
         showEnter();

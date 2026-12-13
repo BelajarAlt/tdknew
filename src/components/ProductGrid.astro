@@ -1,0 +1,77 @@
+---
+// ProductGrid: grid kartu kecil produk dengan ilustrasi 3D compact.
+// Judul bagian dan teks pengantar ditangani halaman pemakai; komponen ini
+// hanya merender grid. Tanpa autoplay: viewer dibuat malas oleh
+// ProductViewer dengan anggaran konteks WebGL bersama.
+import ProductViewer from './ProductViewer.astro';
+
+interface Props {
+  items: { slug: string; name: string }[];
+}
+const { items } = Astro.props;
+---
+
+<div class="product-grid">
+  {
+    items.map((item) => (
+      <article class="product-card">
+        <ProductViewer slug={item.slug} name={item.name} compact />
+        <h3>{item.name}</h3>
+        <a class="product-detail-link" href={`/layanan/${item.slug}/`}>
+          Lihat detail
+        </a>
+      </article>
+    ))
+  }
+</div>
+
+<style>
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px 20px;
+  }
+  @media (min-width: 900px) {
+    .product-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (min-width: 1240px) {
+    .product-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .product-card {
+    border-top: 2px solid var(--teal, #1a4c59);
+    padding-top: 14px;
+    min-width: 0;
+  }
+  .product-card h3 {
+    margin: 10px 0 2px;
+    font-family: var(--font-display, "Barlow Condensed", "Arial Narrow", sans-serif);
+    font-weight: 700;
+    font-size: 1.3rem;
+    letter-spacing: 0.03em;
+    line-height: 1.1;
+    text-transform: uppercase;
+    color: var(--teal, #1a4c59);
+  }
+  .product-detail-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    color: var(--teal, #1a4c59);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--copper, #c18652);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .product-detail-link:hover {
+    color: var(--copper-deep, #8a5a30);
+  }
+  .product-detail-link:focus-visible {
+    outline: 2px solid var(--copper-deep, #8a5a30);
+    outline-offset: 2px;
+  }
+</style>

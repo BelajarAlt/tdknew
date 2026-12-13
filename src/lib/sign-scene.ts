@@ -1,8 +1,121 @@
 // Adegan 3D fasad toko malam hari, dipakai bersama oleh intro fullscreen
 // beranda dan panel hero. Dua keadaan: tanpa signage (papan nama gelap
-// kosong) dan dengan neon box Talenta (neon box plus huruf timbul menyala).
+// kosong) dan dengan signage Talenta menyala (huruf timbul fasad, huruf
+// OPEN di pintu, dan neon box custom berbentuk logo TDK).
 // Three.js diimpor dinamis di dalam fungsi ini, jadi pemanggil yang
 // mengimpor modul ini tidak membebani halaman sebelum adegan dibutuhkan.
+
+import { LOGO_TDK } from '../data/logo';
+
+type ThreeModule = typeof import('three');
+type StandardMaterial = InstanceType<ThreeModule['MeshStandardMaterial']>;
+type SceneGroup = InstanceType<ThreeModule['Group']>;
+
+// Material frame standar TDK: profil aluminium silver bergaris halus
+// (ribbed) seperti foto frame bengkel. Garis dibuat prosedural pada
+// canvas texture dan dipakai juga sebagai bump map agar alurnya terasa
+// saat terkena cahaya. Parameter vertical memutar arah garis untuk rel
+// tegak, karena alur profil selalu mengikuti arah panjang rel.
+export function makeRibbedFrameMaterial(THREE: ThreeModule, vertical = false): StandardMaterial {
+  if (typeof document === 'undefined') {
+    return new THREE.MeshStandardMaterial({ color: 0xb9bdc2, roughness: 0.5, metalness: 0.35 });
+  }
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#c6c9cd';
+    ctx.fillRect(0, 0, 256, 256);
+    // Garis halus berulang: gelap tipis plus sorotan terang di sisinya.
+    for (let y = 0; y < 256; y += 8) {
+      ctx.fillStyle = 'rgba(74,80,88,0.5)';
+      ctx.fillRect(0, y, 256, 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fillRect(0, y + 2, 256, 1);
+      ctx.fillStyle = 'rgba(150,156,164,0.35)';
+      ctx.fillRect(0, y + 4, 256, 3);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  tex.anisotropy = 4;
+  if (vertical) {
+    tex.center.set(0.5, 0.5);
+    tex.rotation = Math.PI / 2;
+  }
+  return new THREE.MeshStandardMaterial({
+    map: tex,
+    bumpMap: tex,
+    bumpScale: 0.2,
+    color: 0xffffff,
+    roughness: 0.48,
+    metalness: 0.35,
+  });
+}
+
+// Frame kotak standar TDK untuk neon box kotak: rel atas, bawah, kiri,
+// dan kanan dari profil silver bergaris, empat siku sudut kecil
+// membulat abu terang di sudut luar, dan panel belakang. Bentuk bulat
+// dan custom tidak memakai siku ini. Mengembalikan Group berpusat di
+// titik asal dengan muka depan pada z = d/2, siap dipasang pemanggil
+// dan diisi panel muka sendiri di depannya.
+export function buildRectFrame(THREE: ThreeModule, w: number, h: number, d: number): SceneGroup {
+  const group = new THREE.Group();
+  const profile = Math.min(0.1, Math.min(w, h) * 0.18);
+  const corner = profile * 1.9;
+  const ribbedH = makeRibbedFrameMaterial(THREE, false);
+  const ribbedV = makeRibbedFrameMaterial(THREE, true);
+  const elbowMat = new THREE.MeshStandardMaterial({ color: 0xd4d7da, roughness: 0.5, metalness: 0.25 });
+  const panelMat = new THREE.MeshStandardMaterial({ color: 0xcfd2d4, roughness: 0.85, metalness: 0.05 });
+
+  const railH = new THREE.BoxGeometry(w - 2 * corner + 0.02, profile, d);
+  const railV = new THREE.BoxGeometry(profile, h - 2 * corner + 0.02, d);
+  [h / 2 - profile / 2, -(h / 2 - profile / 2)].forEach((y) => {
+    const rail = new THREE.Mesh(railH, ribbedH);
+    rail.position.y = y;
+    group.add(rail);
+  });
+  [w / 2 - profile / 2, -(w / 2 - profile / 2)].forEach((x) => {
+    const rail = new THREE.Mesh(railV, ribbedV);
+    rail.position.x = x;
+    group.add(rail);
+  });
+
+  // Siku sudut: potongan persegi dengan sudut luar membulat, diekstrusi
+  // sedalam frame, lalu diputar ke empat sudut.
+  const c = corner;
+  const r = c * 0.5;
+  const elbowShape = new THREE.Shape();
+  elbowShape.moveTo(-c / 2, -c / 2);
+  elbowShape.lineTo(c / 2, -c / 2);
+  elbowShape.lineTo(c / 2, c / 2 - r);
+  elbowShape.quadraticCurveTo(c / 2, c / 2, c / 2 - r, c / 2);
+  elbowShape.lineTo(-c / 2, c / 2);
+  elbowShape.closePath();
+  const elbowGeo = new THREE.ExtrudeGeometry(elbowShape, { depth: d, bevelEnabled: false });
+  elbowGeo.translate(0, 0, -d / 2);
+  const corners: Array<[number, number, number]> = [
+    [w / 2 - c / 2, h / 2 - c / 2, 0],
+    [-(w / 2 - c / 2), h / 2 - c / 2, Math.PI / 2],
+    [-(w / 2 - c / 2), -(h / 2 - c / 2), Math.PI],
+    [w / 2 - c / 2, -(h / 2 - c / 2), -Math.PI / 2],
+  ];
+  corners.forEach(([x, y, rot]) => {
+    const elbow = new THREE.Mesh(elbowGeo, elbowMat);
+    elbow.position.set(x, y, 0);
+    elbow.rotation.z = rot;
+    group.add(elbow);
+  });
+
+  const backPanel = new THREE.Mesh(new THREE.BoxGeometry(w - profile * 1.2, h - profile * 1.2, 0.03), panelMat);
+  backPanel.position.z = -d / 2 + 0.03;
+  group.add(backPanel);
+  return group;
+}
 
 export interface SignSceneApi {
   setLit: (target: number, instant: boolean) => void;
@@ -25,10 +138,9 @@ export interface SignSceneOptions {
 export async function createSignScene(opts: SignSceneOptions): Promise<SignSceneApi> {
   const { stage, canvas, fontUrl, reduced } = opts;
   const THREE = await import('three');
-  const [{ TextGeometry }, { FontLoader }, { RoundedBoxGeometry }] = await Promise.all([
+  const [{ TextGeometry }, { FontLoader }] = await Promise.all([
     import('three/examples/jsm/geometries/TextGeometry.js'),
     import('three/examples/jsm/loaders/FontLoader.js'),
-    import('three/examples/jsm/geometries/RoundedBoxGeometry.js'),
   ]);
 
   // Tunggu font web sebentar agar teks pada canvas texture memakai
@@ -77,27 +189,6 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
     return tex;
-  }
-
-  function roundedRectPath(
-    ctx: CanvasRenderingContext2D,
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    r: number,
-  ): void {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.arcTo(x + w, y, x + w, y + r, r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
-    ctx.lineTo(x + r, y + h);
-    ctx.arcTo(x, y + h, x, y + h - r, r);
-    ctx.lineTo(x, y + r);
-    ctx.arcTo(x, y, x + r, y, r);
-    ctx.closePath();
   }
 
   const radialTex = canvasTexture(256, 256, (ctx, w, h) => {
@@ -159,24 +250,88 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     ctx.strokeRect(806, 36, 154, 264);
   });
 
-  const neonFaceTex = canvasTexture(512, 512, (ctx, w, h) => {
-    ctx.clearRect(0, 0, w, h);
-    roundedRectPath(ctx, 26, 26, w - 52, h - 52, 54);
-    ctx.fillStyle = '#FFEED9';
-    ctx.fill();
-    roundedRectPath(ctx, 48, 48, w - 96, h - 96, 40);
-    ctx.strokeStyle = '#C18652';
-    ctx.lineWidth = 5;
-    ctx.stroke();
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#1A4C59';
-    ctx.font = '700 122px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
-    ctx.fillText('NEON', w / 2, 228);
-    ctx.fillText('BOX', w / 2, 348);
-    ctx.fillStyle = '#8a5a30';
-    ctx.font = '600 42px "Barlow", Arial, sans-serif';
-    ctx.fillText('T A L E N T A', w / 2, 428);
-  });
+  // Muka neon box custom: logo TDK emas resmi di atas teal gelap agar
+  // terbaca saat menyala. Logo dimuat dari data URI; sebelum gambar
+  // siap, teks TDK emas menjadi cadangan pada texture yang sama.
+  const logoFaceTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 448;
+    const ctx = c.getContext('2d');
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    const drawBase = (): void => {
+      if (!ctx) return;
+      const g = ctx.createLinearGradient(0, 0, 0, c.height);
+      g.addColorStop(0, '#1d5566');
+      g.addColorStop(1, '#12363f');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, c.width, c.height);
+    };
+    drawBase();
+    if (ctx) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#d9a441';
+      ctx.font = '700 280px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+      ctx.fillText('TDK', c.width / 2, 320);
+    }
+    const img = new Image();
+    img.onload = () => {
+      if (!ctx) return;
+      drawBase();
+      const pad = 26;
+      const drawH = c.height - pad * 2;
+      const drawW = drawH * (img.naturalWidth / img.naturalHeight);
+      ctx.drawImage(img, (c.width - drawW) / 2, pad, drawW, drawH);
+      tex.needsUpdate = true;
+    };
+    img.src = LOGO_TDK;
+    return tex;
+  })();
+
+  // Siluet monogram TDK sebagai Shape: palang dan batang huruf T,
+  // lengkung huruf D dengan lekukan tengahnya, dan ujung runcing huruf
+  // K. Koordinat lokal lebar 2.0 dan tinggi 0.88 mengikuti proporsi
+  // logo resmi, digambar dengan garis dan kurva bezier.
+  function buildTdkShape(): InstanceType<typeof THREE.Shape> {
+    const s = new THREE.Shape();
+    s.moveTo(-1.0, 0.44);
+    s.lineTo(0.02, 0.44);
+    s.bezierCurveTo(0.32, 0.44, 0.5, 0.28, 0.5, 0.02);
+    s.lineTo(1.0, 0.44);
+    s.lineTo(0.58, 0.0);
+    s.lineTo(1.0, -0.44);
+    s.lineTo(-0.28, -0.44);
+    s.lineTo(-0.28, -0.05);
+    s.lineTo(-0.02, -0.05);
+    s.lineTo(-0.02, -0.27);
+    s.lineTo(0.24, -0.27);
+    s.bezierCurveTo(0.36, -0.27, 0.36, 0.08, 0.22, 0.14);
+    s.lineTo(-0.39, 0.14);
+    s.lineTo(-0.39, -0.44);
+    s.lineTo(-0.62, -0.44);
+    s.lineTo(-0.62, 0.14);
+    s.lineTo(-1.0, 0.14);
+    s.closePath();
+    return s;
+  }
+
+  // ShapeGeometry memakai koordinat bentuk sebagai UV, jadi UV dipetakan
+  // ulang mengikuti bounding box bentuk agar texture muka pas.
+  function remapShapeUv(geo: InstanceType<typeof THREE.ShapeGeometry>): void {
+    geo.computeBoundingBox();
+    const bb = geo.boundingBox;
+    if (!bb) return;
+    const uv = geo.attributes.uv;
+    const pos = geo.attributes.position;
+    const bw = bb.max.x - bb.min.x || 1;
+    const bh = bb.max.y - bb.min.y || 1;
+    for (let i = 0; i < uv.count; i += 1) {
+      uv.setXY(i, (pos.getX(i) - bb.min.x) / bw, (pos.getY(i) - bb.min.y) / bh);
+    }
+    uv.needsUpdate = true;
+  }
 
   const sidewalkTex = canvasTexture(256, 256, (ctx, w, h) => {
     ctx.fillStyle = '#2b3d44';
@@ -222,6 +377,13 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // signage papan ini kosong dan tidak memancarkan cahaya.
   box(9.2, 1.55, 0.16, boardMat, 0, 4.18, 0.08);
   box(9.2, 0.045, 0.02, copperMat, 0, 3.43, 0.17);
+  // Frame kotak standar TDK mengelilingi papan nama: rel silver
+  // bergaris dengan siku sudut abu terang, sama seperti frame neon
+  // box kotak dari bengkel. Panel belakang frame berada di dalam
+  // badan papan sehingga tidak menutup bidang gelapnya.
+  const boardFrame = buildRectFrame(THREE, 9.2, 1.55, 0.2);
+  boardFrame.position.set(0, 4.18, 0.1);
+  scene.add(boardFrame);
 
   // Etalase: interior redup hangat, kaca tipis, dan rangka mullion.
   const interiorMat = new THREE.MeshStandardMaterial({
@@ -310,6 +472,27 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   lettersGroup.position.set(-0.45, 4.18, 0.17);
   scene.add(lettersGroup);
 
+  // Huruf timbul OPEN kecil di pintu kanan etalase, di depan kaca.
+  // Menyala hangat mengikuti keadaan signage dan hilang saat mati,
+  // sama seperti huruf timbul fasad.
+  const openFaceMat = new THREE.MeshStandardMaterial({
+    color: 0xffe9c4,
+    emissive: new THREE.Color(0xffc98a),
+    emissiveIntensity: 0,
+    roughness: 0.35,
+    metalness: 0.05,
+  });
+  const openSideMat = new THREE.MeshStandardMaterial({
+    color: 0x8a5a30,
+    emissive: new THREE.Color(0xffb36b),
+    emissiveIntensity: 0,
+    roughness: 0.45,
+    metalness: 0.5,
+  });
+  const openGroup = new THREE.Group();
+  openGroup.position.set(3.35, 1.78, 0.08);
+  scene.add(openGroup);
+
   try {
     const font = await new FontLoader().loadAsync(fontUrl);
     const geo = new TextGeometry('TOKO ANDA', {
@@ -331,6 +514,22 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     const letters = new THREE.Mesh(geo, [letterFaceMat, letterSideMat]);
     letters.scale.setScalar(THREE.MathUtils.clamp(5.5 / gw, 0.7, 1.2));
     lettersGroup.add(letters);
+
+    const openGeo = new TextGeometry('OPEN', {
+      font,
+      size: 0.17,
+      depth: 0.045,
+      curveSegments: 6,
+      bevelEnabled: true,
+      bevelThickness: 0.006,
+      bevelSize: 0.005,
+      bevelSegments: 2,
+    });
+    openGeo.computeBoundingBox();
+    const obb = openGeo.boundingBox;
+    if (!obb) throw new Error('Bounding box huruf OPEN kosong');
+    openGeo.translate(-(obb.min.x + (obb.max.x - obb.min.x) / 2), -(obb.min.y + (obb.max.y - obb.min.y) / 2), 0);
+    openGroup.add(new THREE.Mesh(openGeo, [openFaceMat, openSideMat]));
   } catch {
     // Cadangan bila font 3D gagal dimuat: huruf dari canvas texture
     // tetap menyala dan meredup mengikuti toggle.
@@ -361,6 +560,29 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     // Samakan perilaku nyala cadangan dengan material huruf utama.
     fallbackMat.emissiveIntensity = 0;
     lettersGroup.userData.fallbackMat = fallbackMat;
+
+    const openTex = canvasTexture(512, 160, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.textAlign = 'center';
+      ctx.font = '700 104px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+      ctx.shadowColor = 'rgba(255,190,110,0.95)';
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = '#ffe9c4';
+      ctx.fillText('OPEN', w / 2, 112);
+    });
+    const openFallbackMat = new THREE.MeshStandardMaterial({
+      map: openTex,
+      emissiveMap: openTex,
+      emissive: new THREE.Color(0xffc98a),
+      emissiveIntensity: 0,
+      transparent: true,
+      alphaTest: 0.08,
+      roughness: 0.4,
+    });
+    const openPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.21), openFallbackMat);
+    openPlane.position.z = 0.03;
+    openGroup.add(openPlane);
+    openGroup.userData.fallbackMat = openFallbackMat;
   }
 
   // Halo cahaya di papan nama, di belakang huruf.
@@ -376,37 +598,74 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   glow.position.set(-0.45, 4.18, 0.175);
   scene.add(glow);
 
-  // --- Neon box dua sisi di kanan fasad ---
+  // Halo kecil di belakang huruf OPEN pada kaca pintu.
+  const openGlowMat = new THREE.MeshBasicMaterial({
+    map: radialTex,
+    color: 0xffc98a,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const openGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.55), openGlowMat);
+  openGlow.position.set(3.35, 1.78, 0.07);
+  scene.add(openGlow);
+
+  // --- Neon box custom dua sisi di kanan fasad ---
+  // Bentuknya mengikuti siluet logo TDK, jadi tepinya silver polos
+  // mengikuti kontur tanpa siku sudut. Muka dua sisi memakai texture
+  // logo emas dan menyala lewat emissiveMap mengikuti applyLit.
   const neonGroup = new THREE.Group();
   scene.add(neonGroup);
   const blade = new THREE.Group();
   blade.position.set(5.35, 3.5, 1.05);
   blade.rotation.y = Math.PI / 2;
   neonGroup.add(blade);
-  const bladeFrame = new THREE.Mesh(new RoundedBoxGeometry(1.55, 1.55, 0.3, 4, 0.09), frameMat);
-  blade.add(bladeFrame);
-  const neonFaceMat = new THREE.MeshStandardMaterial({
-    map: neonFaceTex,
-    emissiveMap: neonFaceTex,
+  const tdkShape = buildTdkShape();
+  const silverEdgeMat = new THREE.MeshStandardMaterial({
+    color: 0xb9bdc2,
+    roughness: 0.42,
+    metalness: 0.5,
+  });
+  const bladeBodyGeo = new THREE.ExtrudeGeometry(tdkShape, {
+    depth: 0.26,
+    bevelEnabled: true,
+    bevelThickness: 0.015,
+    bevelSize: 0.015,
+    bevelSegments: 2,
+    curveSegments: 24,
+  });
+  bladeBodyGeo.translate(0, 0, -0.13);
+  blade.add(new THREE.Mesh(bladeBodyGeo, silverEdgeMat));
+  const logoFaceMat = new THREE.MeshStandardMaterial({
+    map: logoFaceTex,
+    emissiveMap: logoFaceTex,
     emissive: new THREE.Color(0xfff2dd),
     emissiveIntensity: 0,
-    transparent: true,
-    alphaTest: 0.35,
-    roughness: 0.4,
+    roughness: 0.35,
     metalness: 0.02,
   });
-  const faceA = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), neonFaceMat);
-  faceA.position.z = 0.156;
+  const faceGeoA = new THREE.ShapeGeometry(tdkShape, 24);
+  remapShapeUv(faceGeoA);
+  const faceA = new THREE.Mesh(faceGeoA, logoFaceMat);
+  faceA.position.z = 0.147;
   blade.add(faceA);
-  const faceB = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), neonFaceMat);
-  faceB.position.z = -0.156;
+  const faceGeoB = new THREE.ShapeGeometry(tdkShape, 24);
+  remapShapeUv(faceGeoB);
+  const faceB = new THREE.Mesh(faceGeoB, logoFaceMat);
+  faceB.position.z = -0.147;
   faceB.rotation.y = Math.PI;
   blade.add(faceB);
+  // Bracket: plat dinding, lengan keluar, dan gantungan ke tepi atas
+  // bentuk logo (tepi atas pada y 3.5 + 0.44).
+  const mountPlate = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.34, 0.06), frameMat);
+  mountPlate.position.set(5.35, 4.06, 0.04);
+  neonGroup.add(mountPlate);
   const arm = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 1.15), frameMat);
-  arm.position.set(5.35, 4.44, 0.52);
+  arm.position.set(5.35, 4.06, 0.52);
   neonGroup.add(arm);
-  const hanger = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.2, 0.05), frameMat);
-  hanger.position.set(5.35, 4.36, 1.05);
+  const hanger = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.05), frameMat);
+  hanger.position.set(5.35, 3.99, 1.05);
   neonGroup.add(hanger);
 
   // --- Trotoar, jalan, dan lingkungan ---
@@ -541,12 +800,19 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   const fallbackLettersMat = lettersGroup.userData.fallbackMat as
     | InstanceType<typeof THREE.MeshStandardMaterial>
     | undefined;
+  const fallbackOpenMat = openGroup.userData.fallbackMat as
+    | InstanceType<typeof THREE.MeshStandardMaterial>
+    | undefined;
 
   function applyLit(v: number): void {
     letterFaceMat.emissiveIntensity = 1.9 * v;
     letterSideMat.emissiveIntensity = 0.5 * v;
     if (fallbackLettersMat) fallbackLettersMat.emissiveIntensity = 1.9 * v;
-    neonFaceMat.emissiveIntensity = 1.6 * v;
+    openFaceMat.emissiveIntensity = 2.4 * v;
+    openSideMat.emissiveIntensity = 0.6 * v;
+    if (fallbackOpenMat) fallbackOpenMat.emissiveIntensity = 2.4 * v;
+    openGlowMat.opacity = 0.32 * v;
+    logoFaceMat.emissiveIntensity = 1.7 * v;
     signLight.intensity = 16 * v;
     neonLight.intensity = 7 * v;
     spillMat.opacity = 0.5 * v;
@@ -558,6 +824,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     switchPlateMat.emissiveIntensity = 0.12 + 0.5 * v;
     const signageVisible = v > 0.02;
     lettersGroup.visible = signageVisible;
+    openGroup.visible = signageVisible;
+    openGlow.visible = signageVisible;
     neonGroup.visible = signageVisible;
     glow.visible = signageVisible;
     spill.visible = signageVisible;
@@ -575,14 +843,38 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   }
 
   // --- Kamera dan interaksi ---
+  // Bingkai zoom memuat huruf timbul fasad dan neon box sekaligus.
+  // Hitungan lebar terlihat (FOV tegak 38 derajat, tan 19 derajat =
+  // 0.3443): huruf TOKO ANDA lebar 5.5 berpusat x -0.45, jadi tepinya
+  // x -3.2 sampai 2.3. Neon box di x 5.35 dengan lebar bentuk 2.0
+  // yang terproyeksi menjadi sekitar 5.35 + 1.0*sin(az) + 0.15*cos(az),
+  // yaitu 5.66 pada az awal 0.16 dan 5.83 pada az maksimum 0.35.
+  // Gabungan kedua signage membentang x -3.2 sampai 5.83, titik
+  // tengah bentangannya x 1.32. Titik tengah kedua pusat elemen
+  // (2.45) menuntut setengah lebar terlihat 5.8 ke kiri, yang pada
+  // aspek 16/10 hanya tercapai dengan faktor radius sekitar 0.09,
+  // jadi target zoom memakai titik tengah bentangan gabungan yang
+  // digeser sedikit ke neon box: x 1.45. Setengah lebar yang wajib
+  // terlihat dengan margin: max(1.45 + 3.35, 5.9 - 1.45) = 4.8.
+  // Pada aspek 16/10 fitRadius = 6.7 / (0.3443 * 1.6) = 12.16 dan
+  // radius zoom nominal 12.16 * 0.76 = 9.24 memberi lebar terlihat
+  // pada bidang fasad sekitar 2 * 9.09 * 0.3443 * 1.6 = 10.0, di atas
+  // kebutuhan 2 * 4.8 = 9.6. Pada portrait 390x844 (aspek 0.462)
+  // fitRadius terpotong di 16, jadi radius zoom dinaikkan oleh batas
+  // bawah sadar aspek menjadi 4.8 / (0.3443 * 0.462) * 1.05 = 31.7
+  // dengan lebar terlihat sekitar 10.1, tetap memuat kedua signage.
+  // Tinggi terlihat pada 16/10 sekitar 6.3 di sekitar y 3.84, memuat
+  // tepi atas huruf 4.52 dan tepi bawah neon box 3.06 dengan longgar.
   let radius = 12;
   let fitRadius = 12;
+  let zoomRadius = 9.24;
+  const zoomFactor = 0.24;
   let zoomT = 0;
   let zoomStart = 0;
   let zoomDuration = 1400;
   let zoomResolve: (() => void) | null = null;
   const baseTarget = new THREE.Vector3(0.25, 2.15, 0.3);
-  const zoomTarget = new THREE.Vector3(-0.2, 3.55, 0.3);
+  const zoomTarget = new THREE.Vector3(1.45, 3.84, 0.3);
   let baseAz = 0.16;
   let basePol = 1.32;
   let parAz = 0;
@@ -596,7 +888,14 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
 
   function positionCamera(): void {
     const e = easeInOutCubic(zoomT);
-    const effRadius = fitRadius * (1 - 0.44 * e);
+    const effRadius = fitRadius + (zoomRadius - fitRadius) * e;
+    // Kabut mengikuti jarak kamera agar fasad tidak tenggelam kabut
+    // saat radius zoom portrait menjauh; pada radius awal nilainya
+    // kembali seperti semula (sekitar 18 sampai 38).
+    if (scene.fog instanceof THREE.Fog) {
+      scene.fog.near = effRadius + 6;
+      scene.fog.far = effRadius + 26;
+    }
     const effPol = pol - 0.1 * e;
     target.lerpVectors(baseTarget, zoomTarget, e);
     const sinPol = Math.sin(effPol);
@@ -619,8 +918,16 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const fitDistance = 6.7 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
+    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const fitDistance = 6.7 / (tanHalfFov * camera.aspect);
     fitRadius = THREE.MathUtils.clamp(fitDistance, 11.6, 16);
+    // Radius zoom nominal mengecilkan fitRadius sebesar zoomFactor,
+    // tetapi tidak boleh lebih kecil dari radius yang dibutuhkan agar
+    // bentangan kedua signage (setengah lebar 4.8 dari zoomTarget,
+    // faktor 1.05 untuk bidang fasad yang sedikit lebih dekat)
+    // tetap masuk bingkai pada aspek saat ini, termasuk portrait.
+    const requiredZoomRadius = (4.8 / (tanHalfFov * camera.aspect)) * 1.05;
+    zoomRadius = Math.max(fitRadius * (1 - zoomFactor), requiredZoomRadius);
     radius = fitRadius;
     camera.updateProjectionMatrix();
     positionCamera();

@@ -57,6 +57,25 @@ const serviceSchema = {
     </div>
   </section>
 
+  {service.hub && (
+    <section class="section-tight wrap" aria-labelledby="hub-judul">
+      <div class="section-head">
+        <h2 id="hub-judul">Pilih bentuk dan bahan neon box</h2>
+        <div class="ruler" aria-hidden="true"></div>
+      </div>
+      <p class="prose">Neon box Talenta terbagi dalam tiga bentuk, Kotak, Bulat, dan Custom, dengan dua pilihan bahan muka, akrilik dan flexi. Buka spesifikasi tiap pilihan untuk membandingkan bentuk dan bahannya.</p>
+      <ol class="index-list">
+        {service.hub.map((h, i) => (
+          <li class="index-row">
+            <span class="index-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <div class="index-main"><h3>{h.label}</h3><p>{h.desc}</p></div>
+            <a class="index-link" href={`/layanan/${h.slug}/`}>Spesifikasi {h.label}</a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
   <section class="section wrap prose" aria-labelledby="tentang-judul">
     <div class="section-head">
       <h2 id="tentang-judul">Apa itu {service.name}?</h2>
