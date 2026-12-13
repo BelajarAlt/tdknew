@@ -4,53 +4,60 @@ import { ADDRESS, HOURS_TEXT, SUNDAY_TEXT, MAPS_URL, MAPS_EMBED, WA_NUMBER, WA_D
 const wa = waLink('Halo Talenta Neon Box, saya mau bertanya tentang signage untuk usaha saya.');
 ---
 <Layout
-  title="Kontak Talenta Neon Box Serang — WhatsApp, Alamat & Jam Kerja"
-  description="Hubungi CV. Talenta Daya Kreasi (Talenta Neon Box): WhatsApp 0818-767-999, Jalan Trip Jamaksari Gang Merpati Nomor 25 Cinanggung, Serang. Senin–Sabtu 09.00–17.00 WIB."
+  title="Kontak Talenta Neon Box Serang: WhatsApp, Alamat dan Jam Kerja"
+  description="Hubungi CV. Talenta Daya Kreasi (Talenta Neon Box): WhatsApp 0818-767-999, Jalan Trip Jamaksari Gang Merpati Nomor 25 Cinanggung, Serang. Senin-Sabtu 09.00-17.00 WIB."
   path="/kontak/"
   breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Kontak', path: '/kontak/' }]}
 >
-  <section class="section wrap">
-    <p class="eyebrow">Kontak</p>
+  <section class="wrap page-head">
     <h1>Hubungi Talenta Neon Box</h1>
-    <p class="lead">Cara tercepat: chat WhatsApp ke <strong>{WA_DISPLAY}</strong> — pesan Anda dibalas langsung oleh owner. Sampaikan jenis signage, ukuran perkiraan, foto lokasi, dan target tanggal agar penawaran bisa segera dihitung.</p>
-    <p><a class="btn btn-wa" href={wa} target="_blank" rel="noopener">Chat WhatsApp {WA_DISPLAY}</a></p>
+    <div class="ruler" aria-hidden="true"></div>
+    <p class="lead prose">Cara tercepat: chat WhatsApp ke <strong>{WA_DISPLAY}</strong>. Pesan Anda dibalas langsung oleh owner. Sampaikan jenis signage, ukuran perkiraan, foto lokasi, dan target tanggal agar penawaran bisa segera dihitung.</p>
+    <p><a class="btn" href={wa} target="_blank" rel="noopener">Chat WhatsApp {WA_DISPLAY}</a></p>
+  </section>
 
-    <div class="grid" style="margin-top:24px">
-      <article class="card">
-        <h2 style="font-size:1.2rem;margin-top:0">Alamat workshop</h2>
-        <p>{ADDRESS}</p>
-        <p><a href={MAPS_URL} target="_blank" rel="noopener">Buka rute di Google Maps →</a></p>
-      </article>
-      <article class="card">
-        <h2 style="font-size:1.2rem;margin-top:0">Jam kerja</h2>
-        <p>{HOURS_TEXT}<br />{SUNDAY_TEXT}</p>
-        <p class="muted">Pesan WhatsApp di luar jam kerja tetap boleh dikirim; dibalas pada jam kerja berikutnya.</p>
-      </article>
-      <article class="card">
-        <h2 style="font-size:1.2rem;margin-top:0">Area layanan</h2>
-        <p>Seluruh Banten termasuk daerah terpencil (dengan biaya pemasangan), DKI Jakarta, dan Jawa Barat.</p>
-        <p><a href="/wilayah/">Lihat wilayah layanan →</a></p>
-      </article>
+  <section class="section-tight wrap" aria-labelledby="data-judul">
+    <div class="section-head">
+      <h2 id="data-judul">Data kontak workshop</h2>
+      <div class="ruler" aria-hidden="true"></div>
     </div>
-
-    <h2>Peta lokasi</h2>
-    <div style="border:1px solid var(--line);border-radius:14px;overflow:hidden">
-      <iframe title="Peta lokasi Talenta Neon Box Serang" src={MAPS_EMBED} width="100%" height="360" style="border:0;display:block" loading="lazy" allowfullscreen></iframe>
+    <div class="spec-strip" style="margin-top:0">
+      <dl>
+        <div class="spec-row"><dt class="spec-label">Alamat workshop</dt><dd>{ADDRESS}. <a href={MAPS_URL} target="_blank" rel="noopener">Buka rute di Google Maps</a></dd></div>
+        <div class="spec-row"><dt class="spec-label">Jam kerja</dt><dd>{HOURS_TEXT}. {SUNDAY_TEXT}. Pesan WhatsApp di luar jam kerja tetap boleh dikirim; dibalas pada jam kerja berikutnya.</dd></div>
+        <div class="spec-row"><dt class="spec-label">Area layanan</dt><dd>Seluruh Banten termasuk daerah terpencil (dengan biaya pemasangan), DKI Jakarta, dan Jawa Barat. <a href="/wilayah/">Buka halaman wilayah layanan</a></dd></div>
+        <div class="spec-row"><dt class="spec-label">WhatsApp owner</dt><dd><strong>{WA_DISPLAY}</strong>, penawaran disampaikan langsung oleh owner.</dd></div>
+      </dl>
     </div>
+  </section>
 
-    <h2>Formulir singkat</h2>
-    <p>Isi singkat di bawah ini — tombolnya akan membuka WhatsApp dengan pesan terisi untuk owner.</p>
-    <form class="estimator" id="kontak-form">
-      <label for="nama">Nama Anda</label>
-      <input id="nama" type="text" placeholder="Nama" />
-      <label for="kebutuhan">Kebutuhan</label>
-      <input id="kebutuhan" type="text" placeholder="mis. neon box untuk toko, ukuran ±300×80 cm" />
-      <label for="lokasi">Lokasi pemasangan</label>
+  <section class="section wrap" aria-labelledby="peta-judul">
+    <div class="section-head">
+      <h2 id="peta-judul">Peta lokasi</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
+    <div class="map-frame">
+      <iframe title="Peta lokasi Talenta Neon Box Serang" src={MAPS_EMBED} width="1120" height="490" loading="lazy" allowfullscreen></iframe>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="form-judul">
+    <div class="section-head">
+      <h2 id="form-judul">Formulir singkat</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
+    <p>Isi singkat di bawah ini. Tombolnya akan membuka WhatsApp dengan pesan terisi untuk owner.</p>
+    <form class="worksheet" id="kontak-form">
+      <label for="nama"><span class="field-num">01</span><span class="spec-label">Nama Anda</span></label>
+      <input id="nama" type="text" placeholder="Nama" autocomplete="name" />
+      <label for="kebutuhan"><span class="field-num">02</span><span class="spec-label">Kebutuhan</span></label>
+      <input id="kebutuhan" type="text" placeholder="mis. neon box untuk toko, ukuran 300 x 80 cm" />
+      <label for="lokasi"><span class="field-num">03</span><span class="spec-label">Lokasi pemasangan</span></label>
       <input id="lokasi" type="text" placeholder="Kota/kecamatan" />
-      <label for="pesan">Pesan</label>
+      <label for="pesan"><span class="field-num">04</span><span class="spec-label">Pesan</span></label>
       <textarea id="pesan" rows="3" placeholder="Target tanggal, pertanyaan, atau keterangan lain"></textarea>
       <p class="form-note">Foto lokasi bisa dilampirkan di chat WhatsApp setelah pesan terkirim.</p>
-      <button class="btn btn-wa" type="submit">Kirim via WhatsApp</button>
+      <button class="btn" type="submit">Kirim pesan ke WhatsApp owner</button>
     </form>
   </section>
   <script define:vars={{ WA_NUMBER }}>

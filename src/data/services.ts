@@ -16,7 +16,7 @@ export interface Service {
 
 const processStd = [
   'Kirim kebutuhan lewat WhatsApp: jenis signage, ukuran perkiraan, foto lokasi, dan target tanggal.',
-  'Survei lokasi bila diperlukan — untuk lokasi jauh, penilaian awal bisa dari foto dan video lokasi.',
+  'Survei lokasi bila diperlukan. Untuk lokasi jauh, penilaian awal bisa dari foto dan video lokasi.',
   'Desain dan penawaran disampaikan owner, termasuk bahan, ukuran final, dan jadwal.',
   'Produksi di workshop Serang setelah desain dan penawaran disepakati.',
   'Pemasangan oleh tim Talenta, termasuk pengurusan pajak reklame bila termasuk dalam lingkup pekerjaan.',
@@ -28,7 +28,7 @@ export const SERVICES: Service[] = [
     slug: 'neon-box',
     name: 'Neon Box',
     short: 'Neon box akrilik & flexi, 1–2 sisi, kotak/bulat/gantung',
-    title: 'Jasa Neon Box Serang — Pembuatan & Pemasangan | Talenta Neon Box',
+    title: 'Jasa Neon Box Serang: Pembuatan & Pemasangan | Talenta Neon Box',
     description:
       'Jasa pembuatan dan pemasangan neon box di Serang, Banten, Jakarta, dan Jawa Barat sejak 2008. Neon box akrilik, flexi/backlit, 2 sisi, kotak, bulat, dan gantung. Minta penawaran via WhatsApp.',
     h1: 'Jasa Neon Box di Serang & Banten',
@@ -37,7 +37,7 @@ export const SERVICES: Service[] = [
     what: [
       'Neon box terdiri dari rangka, muka (akrilik atau flexi/backlit), lampu LED di dalam, dan tulisan atau logo usaha Anda.',
       'Bentuknya bisa kotak, bulat, mengikuti logo, satu sisi menempel dinding, dua sisi tegak lurus fasad, atau gantung di bawah kanopi/platfon.',
-      'Karena bercahaya dari dalam, neon box terbaca jelas di malam hari dan saat hujan — alasan utama signage ini dipilih usaha yang buka sampai malam.',
+      'Karena bercahaya dari dalam, neon box terbaca jelas di malam hari dan saat hujan. Inilah alasan utama signage ini dipilih usaha yang buka sampai malam.',
     ],
     suitable: [
       'Toko, minimarket, dan outlet franchise yang butuh papan nama menyala',
@@ -53,7 +53,7 @@ export const SERVICES: Service[] = [
     ],
     process: processStd,
     faqs: [
-      { q: 'Berapa harga neon box?', a: 'Harga ditentukan ukuran, bahan muka (akrilik/flexi), jumlah sisi, jenis lampu, rangka, dan lokasi pemasangan. Kirim ukuran perkiraan dan foto lokasi lewat WhatsApp — owner akan menyampaikan penawarannya langsung. Rincian faktor harga ada di halaman Harga kami.' },
+      { q: 'Berapa harga neon box?', a: 'Harga ditentukan ukuran, bahan muka (akrilik/flexi), jumlah sisi, jenis lampu, rangka, dan lokasi pemasangan. Kirim ukuran perkiraan dan foto lokasi lewat WhatsApp, owner akan menyampaikan penawarannya langsung. Rincian faktor harga ada di halaman Harga kami.' },
       { q: 'Neon box akrilik atau flexi, mana yang cocok?', a: 'Akrilik unggul di kerapian dan ketahanan warna untuk ukuran kecil–menengah. Flexi lebih ekonomis untuk bidang besar dan gambar full-color. Perbandingan lengkapnya ada di panduan kami.' },
       { q: 'Apakah bisa pasang di luar Serang?', a: 'Bisa. Kami melayani seluruh Banten termasuk daerah terpencil dengan biaya pemasangan, DKI Jakarta, dan Jawa Barat. Penilaian awal untuk lokasi jauh bisa dari foto/video lokasi.' },
       { q: 'Apakah pengurusan pajak reklame dibantu?', a: 'Ya, pengurusan pajak reklame dikerjakan sendiri oleh Talenta dan bisa termasuk dalam lingkup pekerjaan sesuai kesepakatan penawaran.' },
@@ -64,7 +64,7 @@ export const SERVICES: Service[] = [
     slug: 'neon-box-akrilik',
     name: 'Neon Box Akrilik',
     short: 'Muka akrilik rapi & premium untuk logo detail',
-    title: 'Neon Box Akrilik Serang — Rapi, Premium, Tahan Lama | Talenta',
+    title: 'Neon Box Akrilik Serang: Rapi, Premium, Tahan Lama | Talenta',
     description:
       'Pembuatan neon box akrilik di Serang dan Banten: muka akrilik dengan cutting sticker atau print, lampu LED hemat, pemasangan rapi. Konsultasi dan penawaran via WhatsApp owner.',
     h1: 'Neon Box Akrilik',
@@ -99,7 +99,7 @@ export const SERVICES: Service[] = [
     slug: 'neon-box-flexi',
     name: 'Neon Box Flexi / Backlit',
     short: 'Ekonomis untuk bidang besar & desain full-color',
-    title: 'Neon Box Flexi Backlit Serang — Ukuran Besar, Full-Color | Talenta',
+    title: 'Neon Box Flexi Backlit Serang: Ukuran Besar, Full-Color | Talenta',
     description:
       'Neon box flexi/backlit untuk papan nama besar di Serang, Banten, dan Jakarta. Cetak full-color, cahaya merata, pemasangan oleh tim Talenta sejak 2008. Minta penawaran via WhatsApp.',
     h1: 'Neon Box Flexi / Backlit',
@@ -126,7 +126,7 @@ export const SERVICES: Service[] = [
     faqs: [
       { q: 'Flexi awet untuk outdoor?', a: 'Bahan flexi backlit outdoor dirancang untuk cuaca luar. Umurnya dipengaruhi paparan matahari langsung dan kualitas cetak; detail pilihan bahan dibahas di penawaran.' },
       { q: 'Bisa cetak foto produk?', a: 'Bisa, flexi memang unggul untuk gambar full-color berukuran besar. Kirim file desain resolusi tinggi atau minta dibantu desain.' },
-      { q: 'Box lama saya bisa dipakai lagi?', a: 'Sering bisa, bila rangka dan kelistrikan masih layak. Kirim foto box lama — tim kami nilai apakah cukup ganti muka dan lampu.' },
+      { q: 'Box lama saya bisa dipakai lagi?', a: 'Sering bisa, bila rangka dan kelistrikan masih layak. Kirim foto box lama, tim kami nilai apakah cukup ganti muka dan lampu.' },
     ],
     related: ['neon-box', 'neon-box-akrilik', 'reklame', 'papan-nama'],
   },
@@ -134,7 +134,7 @@ export const SERVICES: Service[] = [
     slug: 'huruf-timbul',
     name: 'Huruf Timbul',
     short: 'Stainless, kuningan, akrilik & LED backlit/frontlit',
-    title: 'Jasa Huruf Timbul Serang — Stainless, Kuningan, Akrilik, LED | Talenta',
+    title: 'Jasa Huruf Timbul Serang: Stainless, Kuningan, Akrilik, LED | Talenta',
     description:
       'Pembuatan huruf timbul (3D letters) di Serang dan Banten: stainless, kuningan, akrilik, dan LED backlit/frontlit untuk toko, kantor, dan gedung. Penawaran via WhatsApp owner Talenta.',
     h1: 'Jasa Huruf Timbul (3D Letters)',
@@ -169,7 +169,7 @@ export const SERVICES: Service[] = [
     slug: 'huruf-timbul-stainless',
     name: 'Huruf Timbul Stainless',
     short: 'Anti karat, modern, untuk fasad premium',
-    title: 'Huruf Timbul Stainless Serang — Anti Karat & Premium | Talenta',
+    title: 'Huruf Timbul Stainless Serang: Anti Karat & Premium | Talenta',
     description:
       'Huruf timbul stainless hairline dan mirror di Serang, Banten, dan Jakarta. Tahan karat untuk fasad kantor, klinik, dan gedung. Dibuat dan dipasang Talenta Neon Box sejak 2008.',
     h1: 'Huruf Timbul Stainless',
@@ -209,11 +209,11 @@ export const SERVICES: Service[] = [
       'Huruf timbul LED backlit dan frontlit di Serang dan Banten: huruf menyala malam hari dengan efek halo premium. Pembuatan dan pemasangan oleh Talenta Neon Box. Minta penawaran via WhatsApp.',
     h1: 'Huruf Timbul LED (Backlit & Frontlit)',
     intro:
-      'Huruf timbul LED adalah huruf 3D bercahaya yang terbaca jelas di malam hari — backlit menyala dari belakang huruf membentuk halo di dinding, frontlit menyala dari muka huruf. Talenta Neon Box membuat huruf timbul LED dari akrilik dan stainless untuk usaha di Banten, Jakarta, dan Jawa Barat yang ingin fasadnya hidup setelah gelap.',
+      'Huruf timbul LED adalah huruf 3D bercahaya yang terbaca jelas di malam hari, backlit menyala dari belakang huruf membentuk halo di dinding, frontlit menyala dari muka huruf. Talenta Neon Box membuat huruf timbul LED dari akrilik dan stainless untuk usaha di Banten, Jakarta, dan Jawa Barat yang ingin fasadnya hidup setelah gelap.',
     what: [
       'Modul LED dipasang di dalam/behind huruf dengan adaptor dan kabel yang dirapikan tersembunyi.',
-      'Backlit: muka huruf solid (stainless/akrilik warna), cahaya keluar ke dinding — kesan premium dan tenang.',
-      'Frontlit: muka akrilik menyala merata — huruf terbaca paling jelas dari jauh.',
+      'Backlit: muka huruf solid (stainless/akrilik warna), cahaya keluar ke dinding, kesan premium dan tenang.',
+      'Frontlit: muka akrilik menyala merata, huruf terbaca paling jelas dari jauh.',
     ],
     suitable: [
       'Kafe, restoran, dan usaha yang ramai malam hari',
@@ -239,12 +239,12 @@ export const SERVICES: Service[] = [
     slug: 'reklame',
     name: 'Reklame & Signage',
     short: 'Papan nama, billboard, baliho, plang & signage gedung',
-    title: 'Jasa Reklame Serang Banten — Papan Nama, Billboard, Signage | Talenta',
+    title: 'Jasa Reklame Serang Banten: Papan Nama, Billboard, Signage | Talenta',
     description:
       'Jasa reklame dan signage di Serang, Banten, Jakarta: papan nama, billboard/baliho, plang toko, signage gedung, termasuk pengurusan pajak reklame. Talenta Neon Box sejak 2008.',
     h1: 'Jasa Reklame & Signage',
     intro:
-      'Reklame adalah media promosi luar ruang — papan nama, billboard, baliho, plang, dan signage gedung — yang membuat usaha Anda terlihat oleh lalu lintas jalan. CV. Talenta Daya Kreasi mengerjakan reklame dari desain, produksi, pemasangan, sampai pengurusan pajak reklame, melayani Banten, DKI Jakarta, dan Jawa Barat sejak 2008.',
+      'Reklame adalah media promosi luar ruang, papan nama, billboard, baliho, plang, dan signage gedung, yang membuat usaha Anda terlihat oleh lalu lintas jalan. CV. Talenta Daya Kreasi mengerjakan reklame dari desain, produksi, pemasangan, sampai pengurusan pajak reklame, melayani Banten, DKI Jakarta, dan Jawa Barat sejak 2008.',
     what: [
       'Papan nama dan plang toko untuk identitas usaha di lokasi.',
       'Billboard dan baliho untuk promosi berskala besar di titik strategis.',
@@ -266,7 +266,7 @@ export const SERVICES: Service[] = [
     process: processStd,
     faqs: [
       { q: 'Apakah Talenta mengurus pajak reklame?', a: 'Ya, pengurusan pajak reklame dikerjakan sendiri oleh Talenta. Ruang lingkupnya dibahas di penawaran mengikuti ketentuan daerah lokasi pemasangan.' },
-      { q: 'Videotron dan branding kendaraan bisa?', a: 'Saat ini branding kendaraan dan videotron kami kerjakan melalui mitra terpilih yang dikoordinasikan Talenta, agar Anda tetap satu pintu. Layanan inti kami — neon box, huruf timbul, reklame — dikerjakan sendiri.' },
+      { q: 'Videotron dan branding kendaraan bisa?', a: 'Saat ini branding kendaraan dan videotron kami kerjakan melalui mitra terpilih yang dikoordinasikan Talenta, agar Anda tetap satu pintu. Layanan inti kami, neon box, huruf timbul, reklame, dikerjakan sendiri.' },
       { q: 'Bisa pasang reklame di luar Banten?', a: 'Bisa, kami melayani DKI Jakarta dan Jawa Barat selain seluruh Banten. Biaya mobilisasi dan pemasangan dihitung transparan di penawaran.' },
     ],
     related: ['papan-nama', 'neon-box', 'huruf-timbul', 'neon-flex'],
@@ -275,12 +275,12 @@ export const SERVICES: Service[] = [
     slug: 'papan-nama',
     name: 'Papan Nama',
     short: 'Papan nama toko, kantor & instansi, bercahaya/tidak',
-    title: 'Papan Nama Toko Serang — Pembuatan & Pemasangan | Talenta',
+    title: 'Papan Nama Toko Serang: Pembuatan & Pemasangan | Talenta',
     description:
       'Pembuatan papan nama toko, kantor, dan instansi di Serang dan Banten: model neon box bercahaya, huruf timbul, atau papan datar. Pemasangan dan pajak reklame dibantu Talenta.',
     h1: 'Papan Nama Toko & Kantor',
     intro:
-      'Papan nama adalah identitas utama usaha Anda di mata pelanggan yang lewat — dan sering jadi kesan pertama yang menentukan mereka berhenti atau jalan terus. Talenta Neon Box membuat papan nama toko, kantor, klinik, dan instansi dalam model neon box bercahaya, huruf timbul, maupun papan datar, lengkap dengan pemasangan dan bantuan pengurusan pajak reklame.',
+      'Papan nama adalah identitas utama usaha Anda di mata pelanggan yang lewat, dan sering jadi kesan pertama yang menentukan mereka berhenti atau jalan terus. Talenta Neon Box membuat papan nama toko, kantor, klinik, dan instansi dalam model neon box bercahaya, huruf timbul, maupun papan datar, lengkap dengan pemasangan dan bantuan pengurusan pajak reklame.',
     what: [
       'Model bercahaya (neon box) untuk usaha yang buka sampai malam.',
       'Model huruf timbul untuk kesan premium dan permanen.',
@@ -311,12 +311,12 @@ export const SERVICES: Service[] = [
     slug: 'neon-flex',
     name: 'Neon Flex',
     short: 'Tulisan & logo menyala gaya neon, fleksibel bentuk',
-    title: 'Neon Flex Serang — Tulisan Menyala Custom untuk Usaha | Talenta',
+    title: 'Neon Flex Serang: Tulisan Menyala Custom untuk Usaha | Talenta',
     description:
       'Pembuatan neon flex custom di Serang dan Banten: tulisan, logo, dan dekorasi menyala gaya neon untuk kafe, toko, dan acara. Dibuat dan dipasang Talenta Neon Box.',
     h1: 'Neon Flex Custom',
     intro:
-      'Neon flex adalah tulisan dan logo menyala dari selang LED fleksibel yang dibentuk mengikuti desain — tampilan neon klasik dengan teknologi LED yang hemat dan aman. Talenta Neon Box membuat neon flex custom untuk kafe, toko, studio, dan dekorasi usaha di Banten, Jakarta, dan Jawa Barat.',
+      'Neon flex adalah tulisan dan logo menyala dari selang LED fleksibel yang dibentuk mengikuti desain, tampilan neon klasik dengan teknologi LED yang hemat dan aman. Talenta Neon Box membuat neon flex custom untuk kafe, toko, studio, dan dekorasi usaha di Banten, Jakarta, dan Jawa Barat.',
     what: [
       'Selang LED fleksibel dibentuk mengikuti huruf, logo, atau gambar di atas papan akrilik bening/berwarna.',
       'Warna cahaya bisa satu warna atau kombinasi sesuai identitas brand.',
@@ -337,7 +337,7 @@ export const SERVICES: Service[] = [
     process: processStd,
     faqs: [
       { q: 'Neon flex aman untuk indoor?', a: 'Ya, neon flex memakai LED tegangan rendah, tidak sepanas neon kaca lama dan tidak rapuh.' },
-      { q: 'Bisa untuk outdoor?', a: 'Bisa untuk area semi-outdoor terlindung. Untuk fasad outdoor penuh, neon box atau huruf timbul LED biasanya lebih tepat — kami sarankan setelah melihat lokasi.' },
+      { q: 'Bisa untuk outdoor?', a: 'Bisa untuk area semi-outdoor terlindung. Untuk fasad outdoor penuh, neon box atau huruf timbul LED biasanya lebih tepat, kami sarankan setelah melihat lokasi.' },
       { q: 'Desainnya saya belum punya?', a: 'Kirim nama/logo dan referensi gaya yang disukai. Kami bantu buat rancangan bentuknya untuk persetujuan sebelum produksi.' },
     ],
     related: ['neon-box', 'huruf-timbul-led', 'papan-nama', 'reklame'],

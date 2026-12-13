@@ -3,36 +3,47 @@ import Layout from '../layouts/Layout.astro';
 import { WA_NUMBER } from '../config';
 ---
 <Layout
-  title="Harga Neon Box & Huruf Timbul — Faktor Penentu & Estimator | Talenta"
+  title="Harga Neon Box dan Huruf Timbul: Faktor Penentu dan Estimator | Talenta"
   description="Cara harga neon box, huruf timbul, dan reklame dihitung: ukuran, bahan, lampu, rangka, dan pemasangan. Isi estimator spesifikasi dan kirim ke WhatsApp owner Talenta untuk penawaran."
   path="/harga/"
   breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Harga', path: '/harga/' }]}
 >
-  <section class="section wrap">
-    <p class="eyebrow">Harga</p>
-    <h1>Bagaimana Harga Signage Dihitung</h1>
-    <p class="lead">Harga neon box, huruf timbul, dan reklame ditentukan oleh ukuran, bahan, lampu, rangka, dan lokasi pemasangan — bukan satu angka per meter untuk semua. Karena itu penawaran kami sampaikan langsung oleh owner setelah spesifikasi Anda jelas, agar angka yang Anda terima akurat dan tidak berubah di tengah jalan.</p>
+  <section class="wrap page-head">
+    <h1>Bagaimana harga signage dihitung</h1>
+    <div class="ruler" aria-hidden="true"></div>
+    <p class="lead prose">Harga neon box, huruf timbul, dan reklame ditentukan oleh ukuran, bahan, lampu, rangka, dan lokasi pemasangan, bukan satu angka per meter untuk semua. Karena itu penawaran kami sampaikan langsung oleh owner setelah spesifikasi Anda jelas, agar angka yang Anda terima akurat dan tidak berubah di tengah jalan.</p>
+  </section>
 
-    <h2>Faktor penentu harga</h2>
+  <section class="section-tight wrap" aria-labelledby="faktor-judul">
+    <div class="section-head">
+      <h2 id="faktor-judul">Faktor penentu harga</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Faktor</th><th>Pengaruhnya</th></tr></thead>
+        <caption class="spec-label">Tujuh faktor yang dihitung owner</caption>
+        <thead><tr><th scope="col">Faktor</th><th scope="col">Pengaruhnya</th></tr></thead>
         <tbody>
-          <tr><td><strong>Ukuran (panjang × tinggi)</strong></td><td>Semakin besar bidang, semakin banyak bahan, rangka, dan lampu yang dibutuhkan.</td></tr>
-          <tr><td><strong>Bahan muka</strong></td><td>Akrilik, flexi/backlit, stainless, kuningan, dan akrilik huruf timbul berbeda kelas harga dan ketahanannya.</td></tr>
-          <tr><td><strong>Jumlah sisi &amp; bentuk</strong></td><td>Dua sisi, bentuk bulat, atau mengikuti logo membutuhkan pengerjaan lebih dibanding kotak satu sisi.</td></tr>
-          <tr><td><strong>Lampu &amp; kelistrikan</strong></td><td>Jumlah modul LED, adaptor, dan kebutuhan cahaya merata memengaruhi biaya dan keawetan.</td></tr>
-          <tr><td><strong>Rangka &amp; struktur</strong></td><td>Rangka dinding, tiang, atau struktur di ketinggian gedung berbeda kebutuhan materialnya.</td></tr>
-          <tr><td><strong>Lokasi &amp; akses pemasangan</strong></td><td>Jarak dari Serang, ketinggian pasang, kebutuhan scaffolding/crane, dan jam kerja lokasi.</td></tr>
-          <tr><td><strong>Desain &amp; pajak reklame</strong></td><td>Kompleksitas desain/logo dan pengurusan pajak reklame daerah setempat.</td></tr>
+          <tr><th scope="row">Ukuran (panjang × tinggi)</th><td>Semakin besar bidang, semakin banyak bahan, rangka, dan lampu yang dibutuhkan.</td></tr>
+          <tr><th scope="row">Bahan muka</th><td>Akrilik, flexi/backlit, stainless, kuningan, dan akrilik huruf timbul berbeda kelas harga dan ketahanannya.</td></tr>
+          <tr><th scope="row">Jumlah sisi dan bentuk</th><td>Dua sisi, bentuk bulat, atau mengikuti logo membutuhkan pengerjaan lebih dibanding kotak satu sisi.</td></tr>
+          <tr><th scope="row">Lampu dan kelistrikan</th><td>Jumlah modul LED, adaptor, dan kebutuhan cahaya merata memengaruhi biaya dan keawetan.</td></tr>
+          <tr><th scope="row">Rangka dan struktur</th><td>Rangka dinding, tiang, atau struktur di ketinggian gedung berbeda kebutuhan materialnya.</td></tr>
+          <tr><th scope="row">Lokasi dan akses pemasangan</th><td>Jarak dari Serang, ketinggian pasang, kebutuhan scaffolding/crane, dan jam kerja lokasi.</td></tr>
+          <tr><th scope="row">Desain dan pajak reklame</th><td>Kompleksitas desain/logo dan pengurusan pajak reklame daerah setempat.</td></tr>
         </tbody>
       </table>
     </div>
+  </section>
 
-    <h2>Estimator spesifikasi → penawaran WhatsApp</h2>
-    <p>Isi spesifikasi di bawah ini, lalu kirim — pesan WhatsApp akan tersusun otomatis untuk owner. Foto lokasi bisa menyusul di chat yang sama.</p>
-    <form class="estimator" id="estimator">
-      <label for="jenis">Jenis signage</label>
+  <section class="section wrap" aria-labelledby="lembar-judul">
+    <div class="section-head">
+      <h2 id="lembar-judul">Lembar ukur spesifikasi</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
+    <p class="prose">Isi spesifikasi di bawah ini, lalu kirim. Pesan WhatsApp akan tersusun otomatis untuk owner. Foto lokasi bisa menyusul di chat yang sama.</p>
+    <form class="worksheet" id="estimator">
+      <label for="jenis"><span class="field-num">01</span><span class="spec-label">Jenis signage</span></label>
       <select id="jenis" name="jenis">
         <option>Neon box akrilik</option>
         <option>Neon box flexi/backlit</option>
@@ -47,17 +58,17 @@ import { WA_NUMBER } from '../config';
         <option>Servis / perbaikan signage</option>
         <option>Lainnya / belum yakin</option>
       </select>
-      <label for="ukuran">Ukuran perkiraan (panjang × tinggi)</label>
+      <label for="ukuran"><span class="field-num">02</span><span class="spec-label">Ukuran perkiraan (panjang × tinggi)</span></label>
       <input id="ukuran" name="ukuran" type="text" placeholder="mis. 300 × 80 cm" />
-      <label for="bahan">Bahan / tampilan yang diinginkan</label>
+      <label for="bahan"><span class="field-num">03</span><span class="spec-label">Bahan / tampilan yang diinginkan</span></label>
       <input id="bahan" name="bahan" type="text" placeholder="mis. akrilik susu, tulisan merah menyala" />
-      <label for="posisi">Indoor atau outdoor?</label>
+      <label for="posisi"><span class="field-num">04</span><span class="spec-label">Indoor atau outdoor?</span></label>
       <select id="posisi" name="posisi">
         <option>Outdoor (fasad luar)</option>
         <option>Indoor (dalam ruangan)</option>
         <option>Semi-outdoor (terlindung)</option>
       </select>
-      <label for="wilayah">Wilayah pemasangan</label>
+      <label for="wilayah"><span class="field-num">05</span><span class="spec-label">Wilayah pemasangan</span></label>
       <select id="wilayah" name="wilayah">
         <option>Kota Serang</option>
         <option>Kabupaten Serang</option>
@@ -72,20 +83,27 @@ import { WA_NUMBER } from '../config';
         <option>Jawa Barat</option>
         <option>Lainnya</option>
       </select>
-      <label for="lokasi">Lokasi detail (kecamatan / nama jalan)</label>
+      <label for="lokasi"><span class="field-num">06</span><span class="spec-label">Lokasi detail (kecamatan / nama jalan)</span></label>
       <input id="lokasi" name="lokasi" type="text" placeholder="mis. Jl. Trip Jamaksari, Serang" />
-      <label for="target">Target terpasang (tanggal)</label>
+      <label for="target"><span class="field-num">07</span><span class="spec-label">Target terpasang (tanggal)</span></label>
       <input id="target" name="target" type="date" />
-      <label for="catatan">Catatan tambahan</label>
-      <textarea id="catatan" name="catatan" rows="3" placeholder="Tulisan/logo yang mau ditampilkan, tinggi pemasangan, kebutuhan khusus…"></textarea>
+      <label for="catatan"><span class="field-num">08</span><span class="spec-label">Catatan tambahan</span></label>
+      <textarea id="catatan" name="catatan" rows="3" placeholder="Tulisan/logo yang mau ditampilkan, tinggi pemasangan, kebutuhan khusus"></textarea>
       <p class="form-note">Setelah menekan tombol, WhatsApp akan terbuka dengan pesan terisi. Lampirkan foto lokasi di chat tersebut agar penawaran lebih akurat. Data Anda hanya dipakai untuk penawaran.</p>
-      <button class="btn btn-wa" type="submit">Kirim Spesifikasi ke WhatsApp Owner</button>
+      <button class="btn" type="submit">Kirim spesifikasi ke WhatsApp owner</button>
     </form>
+  </section>
 
-    <h2>Pertanyaan soal harga</h2>
-    <div class="faq-item"><h3>Kenapa tidak ada daftar harga per meter?</h3><p>Karena dua signage dengan ukuran sama bisa berbeda jauh biayanya tergantung bahan, lampu, rangka, dan akses pasang. Daftar harga generik sering menyesatkan; penawaran dari owner setelah spesifikasi jelas jauh lebih akurat.</p></div>
-    <div class="faq-item"><h3>Apakah konsultasi dan survei awal berbayar?</h3><p>Konsultasi lewat WhatsApp dan penilaian awal dari foto lokasi tidak dipungut biaya. Survei tatap muka dijadwalkan mengikuti kebutuhan dan lokasi.</p></div>
-    <div class="faq-item"><h3>Apakah harga sudah termasuk pemasangan dan pajak reklame?</h3><p>Penawaran kami jelaskan rinciannya: produksi, pemasangan, mobilisasi, dan apakah pengurusan pajak reklame termasuk. Tidak ada biaya tersembunyi.</p></div>
+  <section class="section wrap" aria-labelledby="faq-harga-judul">
+    <div class="section-head">
+      <h2 id="faq-harga-judul">Pertanyaan soal harga</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item"><h3>Kenapa tidak ada daftar harga per meter?</h3><p>Karena dua signage dengan ukuran sama bisa berbeda jauh biayanya tergantung bahan, lampu, rangka, dan akses pasang. Daftar harga generik sering menyesatkan; penawaran dari owner setelah spesifikasi jelas jauh lebih akurat.</p></div>
+      <div class="faq-item"><h3>Apakah konsultasi dan survei awal berbayar?</h3><p>Konsultasi lewat WhatsApp dan penilaian awal dari foto lokasi tidak dipungut biaya. Survei tatap muka dijadwalkan mengikuti kebutuhan dan lokasi.</p></div>
+      <div class="faq-item"><h3>Apakah harga sudah termasuk pemasangan dan pajak reklame?</h3><p>Penawaran kami jelaskan rinciannya: produksi, pemasangan, mobilisasi, dan apakah pengurusan pajak reklame termasuk. Tidak ada biaya tersembunyi.</p></div>
+    </div>
   </section>
   <script define:vars={{ WA_NUMBER }}>
     const form = document.getElementById('estimator');
@@ -98,7 +116,7 @@ import { WA_NUMBER } from '../config';
         `Ukuran perkiraan: ${v('ukuran') || '-'}`,
         `Bahan/tampilan: ${v('bahan') || '-'}`,
         `Posisi: ${v('posisi')}`,
-        `Wilayah: ${v('wilayah')}${v('lokasi') ? ' — ' + v('lokasi') : ''}`,
+        `Wilayah: ${v('wilayah')}${v('lokasi') ? ', ' + v('lokasi') : ''}`,
         `Target terpasang: ${v('target') || 'fleksibel'}`,
         `Catatan: ${v('catatan') || '-'}`,
         'Foto lokasi saya kirim menyusul. Terima kasih.',

@@ -4,37 +4,63 @@ import { SERVICES } from '../../data/services';
 import { WA_DEFAULT } from '../../config';
 ---
 <Layout
-  title="Layanan Signage — Neon Box, Huruf Timbul, Reklame | Talenta Neon Box"
+  title="Layanan Signage: Neon Box, Huruf Timbul, Reklame | Talenta Neon Box"
   description="Daftar layanan Talenta Neon Box Serang: neon box akrilik/flexi, huruf timbul stainless/kuningan/akrilik/LED, reklame, papan nama, neon flex, desain, survei, pemasangan, servis, dan pajak reklame."
   path="/layanan/"
   breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Layanan', path: '/layanan/' }]}
 >
-  <section class="section wrap">
-    <p class="eyebrow">Layanan</p>
-    <h1>Layanan Neon Box, Huruf Timbul &amp; Reklame</h1>
-    <p class="lead">Talenta Neon Box mengerjakan sendiri seluruh layanan inti signage: desain, survei, produksi, pemasangan, perbaikan/servis, dan pengurusan pajak reklame. Pilih layanan untuk melihat pilihan bahan, proses, dan pertanyaan yang sering diajukan.</p>
-    <div class="grid">
-      {SERVICES.map((s) => (
-        <article class="card">
-          <h2 style="font-size:1.2rem;margin-top:0">{s.name}</h2>
-          <p>{s.short}</p>
-          <a class="card-link" href={`/layanan/${s.slug}/`}>Detail {s.name} →</a>
-        </article>
-      ))}
+  <section class="wrap page-head">
+    <h1>Layanan neon box, huruf timbul dan reklame</h1>
+    <div class="ruler" aria-hidden="true"></div>
+    <p class="lead prose">Talenta Neon Box mengerjakan sendiri seluruh layanan inti signage: desain, survei, produksi, pemasangan, perbaikan dan servis, serta pengurusan pajak reklame. Pilih layanan untuk melihat pilihan bahan, proses, dan pertanyaan yang sering diajukan.</p>
+  </section>
+
+  <section class="section-tight wrap" aria-labelledby="indeks-judul">
+    <div class="section-head">
+      <h2 id="indeks-judul">Indeks layanan</h2>
+      <div class="ruler" aria-hidden="true"></div>
     </div>
-    <h2>Layanan pendukung</h2>
-    <ul class="checklist">
-      <li>Desain signage dan penyesuaian logo untuk produksi</li>
-      <li>Survei lokasi, termasuk penilaian awal jarak jauh dari foto/video</li>
-      <li>Pemasangan di dinding, fasad, tiang, dan ketinggian gedung</li>
-      <li>Perbaikan dan servis neon box, huruf timbul LED, dan signage lama</li>
-      <li>Pengurusan pajak reklame sesuai ketentuan daerah lokasi</li>
-      <li>Branding kendaraan dan videotron melalui mitra terpilih yang dikoordinasikan Talenta</li>
-    </ul>
-    <div class="cta-band">
+    <ol class="index-list">
+      {SERVICES.map((s, i) => (
+        <li class="index-row">
+          <span class="index-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div class="index-main">
+            <h3>{s.name}</h3>
+            <p>{s.short}</p>
+          </div>
+          <a class="index-link" href={`/layanan/${s.slug}/`}>Spesifikasi {s.name}</a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section wrap" aria-labelledby="pendukung-judul">
+    <div class="section-head">
+      <h2 id="pendukung-judul">Layanan pendukung</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption class="spec-label">Pekerjaan pendukung yang dikerjakan Talenta</caption>
+        <thead><tr><th scope="col">Pekerjaan</th><th scope="col">Keterangan</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Desain</th><td>Desain signage dan penyesuaian logo untuk produksi.</td></tr>
+          <tr><th scope="row">Survei</th><td>Survei lokasi, termasuk penilaian awal jarak jauh dari foto dan video.</td></tr>
+          <tr><th scope="row">Pemasangan</th><td>Pemasangan di dinding, fasad, tiang, dan ketinggian gedung.</td></tr>
+          <tr><th scope="row">Servis</th><td>Perbaikan neon box, huruf timbul LED, dan signage lama.</td></tr>
+          <tr><th scope="row">Pajak reklame</th><td>Pengurusan pajak reklame sesuai ketentuan daerah lokasi.</td></tr>
+          <tr><th scope="row">Mitra terpilih</th><td>Branding kendaraan dan videotron dikerjakan mitra terpilih yang dikoordinasikan Talenta.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="contact-block">
+      <div class="ruler" aria-hidden="true"></div>
       <h2>Belum yakin butuh layanan yang mana?</h2>
-      <p>Kirim foto lokasi Anda — kami bantu sarankan jenis signage yang paling tepat dan sampaikan penawarannya.</p>
-      <a class="btn btn-wa" href={WA_DEFAULT} target="_blank" rel="noopener">Konsultasi via WhatsApp</a>
+      <p>Kirim foto lokasi Anda lewat WhatsApp. Kami sarankan jenis signage yang paling tepat untuk titik pasang itu, lalu sampaikan penawarannya.</p>
+      <div class="contact-actions">
+        <a class="btn btn-light" href={WA_DEFAULT} target="_blank" rel="noopener">Konsultasi signage via WhatsApp</a>
+      </div>
     </div>
   </section>
 </Layout>

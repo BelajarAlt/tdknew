@@ -3,22 +3,29 @@ import Layout from '../../layouts/Layout.astro';
 import { GUIDES } from '../../data/guides';
 ---
 <Layout
-  title="Panduan Signage — Neon Box, Izin Reklame & Perawatan | Talenta"
+  title="Panduan Signage: Neon Box, Izin Reklame dan Perawatan | Talenta"
   description="Panduan praktis dari Talenta Neon Box: memilih neon box akrilik vs flexi, izin dan pajak reklame, serta merawat neon box dan umur lampu LED."
   path="/panduan/"
   breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Panduan', path: '/panduan/' }]}
 >
-  <section class="section wrap">
-    <p class="eyebrow">Panduan</p>
-    <h1>Panduan Signage untuk Pemilik Usaha</h1>
-    <p class="lead">Penjelasan jujur dari workshop yang mengerjakannya sejak 2008 — agar Anda memilih signage yang tepat dan tidak salah budget.</p>
-    <div class="grid">
-      {GUIDES.map((g) => (
-        <article class="card">
-          <h2 style="font-size:1.2rem;margin-top:0">{g.h1}</h2>
-          <p>{g.intro}</p>
-          <p class="muted">Diperbarui {g.updated}</p>
-          <a class="card-link" href={`/panduan/${g.slug}/`}>Baca panduan →</a>
+  <section class="wrap page-head">
+    <h1>Panduan signage untuk pemilik usaha</h1>
+    <div class="ruler" aria-hidden="true"></div>
+    <p class="lead prose">Penjelasan jujur dari workshop yang mengerjakannya sejak 2008, agar Anda memilih signage yang tepat dan tidak salah budget.</p>
+  </section>
+
+  <section class="section-tight wrap">
+    <div class="ledger">
+      {GUIDES.map((g, i) => (
+        <article class="ledger-entry">
+          <p class="ledger-num">Panduan {String(i + 1).padStart(2, '0')}</p>
+          <h2 style="font-size:clamp(1.7rem,4vw,2.3rem);text-transform:uppercase">{g.h1}</h2>
+          <div class="ledger-meta">
+            <p><span class="spec-label">Diperbarui</span> {g.updated}</p>
+            <p><span class="spec-label">Penulis</span> CV. Talenta Daya Kreasi</p>
+          </div>
+          <p class="prose">{g.intro}</p>
+          <p><a class="text-link" href={`/panduan/${g.slug}/`}>Baca panduan: {g.h1}</a></p>
         </article>
       ))}
     </div>

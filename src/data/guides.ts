@@ -23,7 +23,7 @@ export const GUIDES: Guide[] = [
       {
         heading: 'Perbedaan utama akrilik dan flexi',
         paragraphs: [
-          'Neon box akrilik memakai muka dari lembaran akrilik. Cahaya LED di dalamnya menyebar merata lewat akrilik susu, dan tulisan dibuat dengan cutting sticker atau print. Hasilnya rapi, tajam, dan terasa premium — terutama dilihat dari dekat.',
+          'Neon box akrilik memakai muka dari lembaran akrilik. Cahaya LED di dalamnya menyebar merata lewat akrilik susu, dan tulisan dibuat dengan cutting sticker atau print. Hasilnya rapi, tajam, dan terasa premium, terutama dilihat dari dekat.',
           'Neon box flexi memakai muka dari bahan flexi backlit yang dicetak digital lalu dibentangkan pada rangka. Karena dicetak, desain full-color seperti foto produk dan gradasi bisa tampil utuh pada bidang yang lebar.',
         ],
         bullets: [
@@ -74,7 +74,7 @@ export const GUIDES: Guide[] = [
       {
         heading: 'Mengapa reklame dikenai pajak',
         paragraphs: [
-          'Reklame adalah salah satu objek pajak daerah. Pemerintah kabupaten/kota memungut pajak reklame dari penyelenggaraan media promosi di wilayahnya, dan ketentuannya diatur peraturan daerah masing-masing — jadi detailnya bisa berbeda antara Serang, Cilegon, Tangerang, dan Jakarta.',
+          'Reklame adalah salah satu objek pajak daerah. Pemerintah kabupaten/kota memungut pajak reklame dari penyelenggaraan media promosi di wilayahnya, dan ketentuannya diatur peraturan daerah masing-masing, jadi detailnya bisa berbeda antara Serang, Cilegon, Tangerang, dan Jakarta.',
           'Selain pajak, titik dan ukuran reklame juga mengikuti aturan penataan ruang dan keselamatan setempat. Karena itu lokasi dan ukuran signage sebaiknya dipastikan sebelum produksi, bukan sesudah terpasang.',
         ],
       },
@@ -117,13 +117,13 @@ export const GUIDES: Guide[] = [
       'Cara merawat neon box agar awet dan menyala merata, umur lampu LED signage, tanda-tanda perlu servis, dan layanan perbaikan neon box dari Talenta di Serang dan Banten.',
     h1: 'Merawat Neon Box & Umur Lampu LED',
     intro:
-      'Neon box yang dirawat sederhana bisa menyala merata bertahun-tahun: bersihkan muka dari debu, pastikan tidak ada air masuk, dan ganti modul LED yang mulai redup sebelum merembet. Lampu LED signage modern berumur puluhan ribu jam — yang lebih dulu menua biasanya adaptor dan sambungan kabel, bukan LED-nya sendiri.',
+      'Neon box yang dirawat sederhana bisa menyala merata bertahun-tahun: bersihkan muka dari debu, pastikan tidak ada air masuk, dan ganti modul LED yang mulai redup sebelum merembet. Lampu LED signage modern berumur puluhan ribu jam, yang lebih dulu menua biasanya adaptor dan sambungan kabel, bukan LED-nya sendiri.',
     updated: '13 Desember 2026',
     sections: [
       {
         heading: 'Berapa lama umur LED neon box?',
         paragraphs: [
-          'Modul LED untuk signage umumnya dirancang berumur puluhan ribu jam pemakaian. Dengan pemakaian malam hari sekitar 10–12 jam, itu berarti bertahun-tahun sebelum cahaya menurun berarti — selama adaptor, kabel, dan perlindungan airnya baik.',
+          'Modul LED untuk signage umumnya dirancang berumur puluhan ribu jam pemakaian. Dengan pemakaian malam hari sekitar 10–12 jam, itu berarti bertahun-tahun sebelum cahaya menurun berarti, selama adaptor, kabel, dan perlindungan airnya baik.',
           'Yang sering membuat neon box tampak "mati sebagian" adalah adaptor yang melemah, sambungan kabel yang korosi, atau air yang masuk ke dalam box. Karena itu kualitas perakitan dan sealant sama pentingnya dengan merek LED.',
         ],
       },
@@ -142,13 +142,13 @@ export const GUIDES: Guide[] = [
         heading: 'Tanda neon box perlu servis',
         paragraphs: [
           'Segera jadwalkan servis bila cahaya tidak merata, sebagian huruf/bidang mati, lampu berkedip, ada air di dalam box, atau muka flexi/akrilik retak dan berubah warna. Menunda biasanya membuat kerusakan merembet ke modul lain.',
-          'Talenta melayani perbaikan dan servis signage — termasuk ganti modul LED, adaptor, muka flexi, dan perapian kabel — untuk wilayah layanan kami di Banten, Jakarta, dan Jawa Barat.',
+          'Talenta melayani perbaikan dan servis signage, termasuk ganti modul LED, adaptor, muka flexi, dan perapian kabel, untuk wilayah layanan kami di Banten, Jakarta, dan Jawa Barat.',
         ],
       },
       {
         heading: 'Tips agar neon box awet sejak awal',
         paragraphs: [
-          'Keawetan dimulai dari produksi: LED dan adaptor yang sesuai beban, kabel yang dirapikan dan terlindung air, sealant sambungan yang benar, serta rangka yang tidak memerangkap air. Saat memilih vendor, tanyakan hal-hal ini — bukan hanya harga per meter.',
+          'Keawetan dimulai dari produksi: LED dan adaptor yang sesuai beban, kabel yang dirapikan dan terlindung air, sealant sambungan yang benar, serta rangka yang tidak memerangkap air. Saat memilih vendor, tanyakan hal-hal ini, bukan hanya harga per meter.',
         ],
       },
     ],

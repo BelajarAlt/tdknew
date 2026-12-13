@@ -24,27 +24,40 @@ const articleSchema = {
   breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Panduan', path: '/panduan/' }, { name: guide.h1, path: `/panduan/${guide.slug}/` }]}
   schema={[articleSchema]}
 >
-  <article class="section wrap">
-    <p class="eyebrow">Panduan</p>
+  <article class="wrap page-head">
     <h1>{guide.h1}</h1>
-    <p class="muted">Oleh CV. Talenta Daya Kreasi (Talenta Neon Box) · Diperbarui {guide.updated}</p>
-    <p class="lead">{guide.intro}</p>
-    {guide.sections.map((s) => (
-      <>
-        <h2>{s.heading}</h2>
-        {s.paragraphs.map((t) => <p>{t}</p>)}
-        {s.bullets && <ul>{s.bullets.map((b) => <li>{b}</li>)}</ul>}
-      </>
-    ))}
-    <h2>Pertanyaan terkait</h2>
-    {guide.faqs.map((f) => (
-      <div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>
-    ))}
-    <div class="cta-band">
-      <h2>Masih ragu memilih?</h2>
-      <p>Kirim foto lokasi dan kebutuhan Anda — owner akan menyarankan pilihan yang paling masuk akal beserta penawarannya.</p>
-      <a class="btn btn-wa" href={WA_DEFAULT} target="_blank" rel="noopener">Konsultasi via WhatsApp</a>
+    <div class="ruler" aria-hidden="true"></div>
+    <p class="muted">Oleh CV. Talenta Daya Kreasi (Talenta Neon Box), diperbarui {guide.updated}</p>
+    <p class="lead prose">{guide.intro}</p>
+    <div class="prose">
+      {guide.sections.map((s) => (
+        <>
+          <h2>{s.heading}</h2>
+          {s.paragraphs.map((t) => <p>{t}</p>)}
+          {s.bullets && <ul class="ruled-list">{s.bullets.map((b) => <li>{b}</li>)}</ul>}
+        </>
+      ))}
     </div>
-    <p><a href="/panduan/">← Semua panduan</a> · <a href="/layanan/">Lihat layanan</a> · <a href="/harga/">Faktor harga</a></p>
   </article>
+
+  <section class="section wrap" aria-labelledby="faq-panduan-judul">
+    <div class="section-head">
+      <h2 id="faq-panduan-judul">Pertanyaan terkait</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
+    <div class="faq-list">
+      {guide.faqs.map((f) => (
+        <div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>
+      ))}
+    </div>
+    <div class="contact-block">
+      <div class="ruler" aria-hidden="true"></div>
+      <h2>Masih ragu memilih?</h2>
+      <p>Kirim foto lokasi dan kebutuhan Anda. Owner akan menyarankan pilihan yang paling masuk akal beserta penawarannya.</p>
+      <div class="contact-actions">
+        <a class="btn btn-light" href={WA_DEFAULT} target="_blank" rel="noopener">Minta saran via WhatsApp</a>
+      </div>
+    </div>
+    <p style="margin-top:18px"><a href="/panduan/">Semua panduan</a> · <a href="/layanan/">Indeks layanan</a> · <a href="/harga/">Faktor penentu harga</a></p>
+  </section>
 </Layout>

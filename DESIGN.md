@@ -1,0 +1,44 @@
+# DESIGN.md: CV. Talenta Daya Kreasi (Talenta Neon Box)
+
+Direction supplied by Ma (palette, business facts) and transcribed by Joey. Antislop is the filter; this file is the soul.
+
+## Identity
+
+A signage workshop in Serang that has built and installed signs since 2008. The website should feel like a well-kept workshop and a spec sheet: measured, cut, welded, wired, installed. Not a tech startup, not a template agency.
+
+Reading this as: local services website for shop owners, F&B franchises, and institution procurement staff in Banten, in a workshop-editorial visual language, dial ENERGY 2 / RHYTHM 3 / MOTION 1.
+
+## Palette (from Ma)
+
+- #1A4C59 deep teal: painted steel. Primary surfaces, headers, text on cream. Reason: the color of a painted sign frame at dusk.
+- #C18652 copper: cut metal edge. One deliberate accent: rules, numerals, the lit-letter glow edge, hover states. Never body text on cream (contrast).
+- #E9C5A2 light tan: secondary surface, spec-table zebra, photo-slot ground.
+- #FFEED9 cream: main light background, like the inside face of an acrylic panel.
+- Neutrals: ink #12262c (teal-black) for text; white only inside form fields.
+
+## Typography
+
+- Display: Barlow Condensed (600/700), tight leading, uppercase only for short sign-like headlines. Reason: condensed grotesques are the lettering of Indonesian shop signage; the type itself demonstrates the product (huruf timbul letterforms).
+- Body: Barlow (400/500/600). Reason: same family as display, readable at small sizes, not a default AI pick.
+- Spec labels: Barlow 600 uppercase 11px, tracking 0.08em, used only as spec-sheet labels (UKURAN, BAHAN, WILAYAH). Reason: spec sheets label fields; the label style marks data, not decoration.
+
+## Identity motif
+
+The measurement ruler: a thin copper rule with tick marks (like the ruler on a cutting mat) separates sections and underlines the hero. Reason: signage is sold by the centimeter; measurement is the workshop's daily gesture. Used as section divider and table header rule, never as background wallpaper.
+
+## Composition rules
+
+- Editorial, asymmetric: oversized condensed headlines left-aligned, spec tables, numbered index lists instead of identical cards.
+- Services presented as a workshop index (numbered rows with ruled lines), not a card grid.
+- Projects presented as an editorial ledger: big client name, ruled meta row (wilayah, pekerjaan), short factual paragraph.
+- One focal point per screen. Whitespace separates; sections vary in composition (RHYTHM 3): hero sign demo, index list, ledger, table, worksheet.
+- Radius: 2px on panels and buttons (cut sheet metal has near-square corners). No pills except the floating WhatsApp button, which keeps a round shape because it is a chat affordance (reason stated).
+- Shadows: none by default; hierarchy from rules, color blocks, and type size. One shadow allowed: the hero sign panel, because a mounted sign casts a shadow on a wall.
+- Glow: exactly one place, the hero lit letters (the product itself glows). Flicker once on load, disabled under prefers-reduced-motion.
+- Buttons: rectangular, teal fill, cream text, specific labels ("Minta penawaran via WhatsApp", "Kirim spesifikasi ke owner"). No arrows as decoration.
+- No eyebrow pills, no badges, no icon grids. Icons only where functional (WhatsApp glyph, phone, map pin in contact rows), drawn simply.
+- Copy: plain Indonesian, specific numbers only from real sources (rating 4.8 dari 24 ulasan Google, sejak 2008, jam kerja). No em dashes. No buzzwords. Every claim traceable to Ma or the Canva portfolio review.
+
+## Dials
+
+ENERGY 2 (confident, not shouting), RHYTHM 3 (sections visibly differ), MOTION 1 (hover states and the one hero light moment only).

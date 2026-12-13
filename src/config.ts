@@ -1,5 +1,5 @@
 // ============================================================
-// KONFIGURASI BISNIS — satu-satunya tempat mengubah fakta inti.
+// KONFIGURASI BISNIS: satu-satunya tempat mengubah fakta inti.
 // Nomor WhatsApp owner terkonfirmasi oleh Ma pada 13 Desember 2026.
 // ============================================================
 export const WA_NUMBER = '62818767999';
@@ -12,7 +12,7 @@ export const TAGLINE = 'Neon box, huruf timbul & reklame dari Serang sejak 2008'
 export const ADDRESS = 'Jalan Trip Jamaksari Gang Merpati Nomor 25 Cinanggung, Serang, Banten';
 export const ADDRESS_SHORT = 'Cinanggung, Serang, Banten';
 export const HOURS_TEXT = 'Senin–Sabtu 09.00–17.00 WIB';
-export const SUNDAY_TEXT = 'Minggu tutup — kunjungan dengan janji temu owner';
+export const SUNDAY_TEXT = 'Minggu tutup, kunjungan dengan janji temu owner';
 export const MAPS_URL = 'https://maps.app.goo.gl/j1Gf9uj3VyZ6h7wPA';
 export const MAPS_EMBED =
   'https://www.google.com/maps?q=' +

@@ -25,41 +25,83 @@ const serviceSchema = {
   breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Layanan', path: '/layanan/' }, { name: service.name, path: `/layanan/${service.slug}/` }]}
   schema={[serviceSchema]}
 >
-  <section class="section wrap">
-    <p class="eyebrow">Layanan · {service.name}</p>
+  <section class="wrap page-head">
     <h1>{service.h1}</h1>
-    <p class="lead">{service.intro}</p>
-    <p><a class="btn btn-wa" href={waService(service.name)} target="_blank" rel="noopener">Minta Penawaran {service.name}</a></p>
+    <div class="ruler" aria-hidden="true"></div>
+    <p class="lead prose">{service.intro}</p>
+    <p><a class="btn" href={waService(service.name)} target="_blank" rel="noopener">Minta penawaran {service.name}</a></p>
+  </section>
 
-    <h2>Apa itu {service.name}?</h2>
-    {service.what.map((t) => <p>{t}</p>)}
-
-    <h2>Cocok untuk siapa?</h2>
-    <ul class="checklist">{service.suitable.map((t) => <li>{t}</li>)}</ul>
-
-    <h2>Pilihan yang tersedia</h2>
+  <section class="section-tight wrap" aria-labelledby="spec-judul">
+    <div class="section-head">
+      <h2 id="spec-judul">Lembar spesifikasi</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Pilihan</th><th>Keterangan</th></tr></thead>
-        <tbody>{service.options.map((o) => <tr><td><strong>{o.label}</strong></td><td>{o.detail}</td></tr>)}</tbody>
+        <caption class="spec-label">Pilihan bahan dan model {service.name}</caption>
+        <thead><tr><th scope="col">Pilihan</th><th scope="col">Keterangan</th></tr></thead>
+        <tbody>{service.options.map((o) => <tr><th scope="row">{o.label}</th><td>{o.detail}</td></tr>)}</tbody>
       </table>
     </div>
+    <div class="table-wrap">
+      <table>
+        <caption class="spec-label">Cocok untuk</caption>
+        <tbody>{service.suitable.map((t) => <tr><td>{t}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
 
-    <h2>Proses pengerjaan</h2>
-    <ol>{service.process.map((t) => <li>{t}</li>)}</ol>
-    <p>Durasi dan jadwal disampaikan owner di penawaran setelah ukuran, bahan, dan lokasi jelas. Garansi pekerjaan disampaikan tertulis pada penawaran sesuai jenis pekerjaan.</p>
+  <section class="section wrap prose" aria-labelledby="tentang-judul">
+    <div class="section-head">
+      <h2 id="tentang-judul">Apa itu {service.name}?</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
+    {service.what.map((t) => <p>{t}</p>)}
+  </section>
 
-    <h2>Pertanyaan seputar {service.name}</h2>
-    {service.faqs.map((f) => (
-      <div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>
-    ))}
+  <section class="section wrap" aria-labelledby="proses-judul">
+    <div class="section-head">
+      <h2 id="proses-judul">Proses pengerjaan</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
+    <ol class="steps">
+      {service.process.map((t, i) => (
+        <li>
+          <span class="step-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <p>{t}</p>
+        </li>
+      ))}
+    </ol>
+    <p style="margin-top:14px" class="prose">Durasi dan jadwal disampaikan owner di penawaran setelah ukuran, bahan, dan lokasi jelas. Garansi pekerjaan disampaikan tertulis pada penawaran sesuai jenis pekerjaan.</p>
+  </section>
 
-    <h2>Layanan terkait</h2>
-    <div class="grid">
-      {related.map((r) => r && (
-        <article class="card"><h3>{r.name}</h3><p>{r.short}</p><a class="card-link" href={`/layanan/${r.slug}/`}>Lihat {r.name} →</a></article>
+  <section class="section wrap" aria-labelledby="faq-judul">
+    <div class="section-head">
+      <h2 id="faq-judul">Pertanyaan seputar {service.name}</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
+    <div class="faq-list">
+      {service.faqs.map((f) => (
+        <div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>
       ))}
     </div>
-    <p style="margin-top:20px">Lihat juga <a href="/harga/">panduan faktor harga</a>, <a href="/wilayah/">wilayah layanan</a>, dan <a href="/proyek/">portofolio kami</a>.</p>
+  </section>
+
+  <section class="section wrap" aria-labelledby="terkait-judul">
+    <div class="section-head">
+      <h2 id="terkait-judul">Layanan terkait</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
+    <ol class="index-list">
+      {related.map((r, i) => r && (
+        <li class="index-row">
+          <span class="index-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div class="index-main"><h3>{r.name}</h3><p>{r.short}</p></div>
+          <a class="index-link" href={`/layanan/${r.slug}/`}>Spesifikasi {r.name}</a>
+        </li>
+      ))}
+    </ol>
+    <p style="margin-top:16px">Bandingkan juga <a href="/harga/">faktor penentu harga</a>, <a href="/wilayah/">wilayah pemasangan</a>, dan <a href="/proyek/">pekerjaan yang sudah terpasang</a>.</p>
   </section>
 </Layout>

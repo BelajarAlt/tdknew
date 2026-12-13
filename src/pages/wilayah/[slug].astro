@@ -16,44 +16,80 @@ const topServices = SERVICES.slice(0, 6);
   path={`/wilayah/${region.slug}/`}
   breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Wilayah', path: '/wilayah/' }, { name: region.name, path: `/wilayah/${region.slug}/` }]}
 >
-  <section class="section wrap">
-    <p class="eyebrow">Wilayah · {region.name}</p>
+  <section class="wrap page-head">
     <h1>{region.h1}</h1>
-    <p class="lead">{region.intro}</p>
-    <p><a class="btn btn-wa" href={waRegion(region.name)} target="_blank" rel="noopener">Minta Penawaran untuk {region.name}</a></p>
+    <div class="ruler" aria-hidden="true"></div>
+    <p class="lead prose">{region.intro}</p>
+    <p><a class="btn" href={waRegion(region.name)} target="_blank" rel="noopener">Minta penawaran untuk {region.name}</a></p>
+  </section>
 
-    <h2>Jarak &amp; mobilisasi dari Serang</h2>
-    <p>{region.distance}</p>
-    <p>{region.mobilization}</p>
+  <section class="section-tight wrap" aria-labelledby="mobilisasi-judul">
+    <div class="section-head">
+      <h2 id="mobilisasi-judul">Jarak dan mobilisasi dari Serang</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption class="spec-label">Data mobilisasi wilayah {region.name}</caption>
+        <tbody>
+          <tr><th scope="row">Jarak</th><td>{region.distance}</td></tr>
+          <tr><th scope="row">Mobilisasi</th><td>{region.mobilization}</td></tr>
+          <tr><th scope="row">Daerah tercakup</th><td>{region.coverage.join(', ')}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-    <h2>Bukti pekerjaan di {region.name}</h2>
+  <section class="section wrap" aria-labelledby="bukti-judul">
+    <div class="section-head">
+      <h2 id="bukti-judul">Bukti pekerjaan di {region.name}</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
     {region.proof.length > 0 ? (
       <>
         <p>Dari portofolio foto kami, pekerjaan yang sudah terpasang di wilayah {region.name} antara lain:</p>
-        <ul class="checklist">{region.proof.map((t) => <li>{t}</li>)}</ul>
-        <p>Lihat studi kasusnya di halaman <a href="/proyek/">portofolio proyek</a>.</p>
+        <ul class="ruled-list">{region.proof.map((t) => <li>{t}</li>)}</ul>
+        <p style="margin-top:14px">Lihat studi kasusnya di halaman <a href="/proyek/">portofolio proyek</a>.</p>
       </>
     ) : (
-      <p>Portofolio foto kami belum menampilkan proyek di {region.name}, dan kami tidak mengarangnya. Layanan untuk {region.name} tetap kami kerjakan dengan mobilisasi terjadwal dari workshop Serang — produksi di Serang, pemasangan oleh tim kami di lokasi Anda. Bukti pekerjaan kami di Banten bisa dilihat di halaman <a href="/proyek/">portofolio proyek</a>.</p>
+      <p class="prose">Portofolio foto kami belum menampilkan proyek di {region.name}, dan kami tidak mengarangnya. Layanan untuk {region.name} tetap kami kerjakan dengan mobilisasi terjadwal dari workshop Serang: produksi di Serang, pemasangan oleh tim kami di lokasi Anda. Bukti pekerjaan kami di Banten bisa dilihat di halaman <a href="/proyek/">portofolio proyek</a>.</p>
     )}
+  </section>
 
-    <h2>Catatan untuk wilayah {region.name}</h2>
-    <ul class="checklist">{region.localNotes.map((t) => <li>{t}</li>)}</ul>
+  <section class="section wrap" aria-labelledby="catatan-judul">
+    <div class="section-head">
+      <h2 id="catatan-judul">Catatan untuk wilayah {region.name}</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
+    <ul class="ruled-list">{region.localNotes.map((t) => <li>{t}</li>)}</ul>
+  </section>
 
-    <h2>Daerah yang tercakup</h2>
-    <p>{region.coverage.map((c) => <span class="tag">{c}</span>)}</p>
+  <section class="section wrap" aria-labelledby="layanan-judul">
+    <div class="section-head">
+      <h2 id="layanan-judul">Layanan yang bisa dipesan di {region.name}</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
+    <ol class="index-list">
+      {topServices.map((s, i) => (
+        <li class="index-row">
+          <span class="index-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div class="index-main"><h3>{s.name}</h3><p>{s.short}</p></div>
+          <a class="index-link" href={`/layanan/${s.slug}/`}>Spesifikasi {s.name}</a>
+        </li>
+      ))}
+    </ol>
+    <p style="margin-top:16px"><a class="text-link" href="/layanan/">Buka indeks semua layanan</a></p>
+  </section>
 
-    <h2>Layanan yang bisa dipesan di {region.name}</h2>
-    <div class="grid">
-      {topServices.map((s) => (
-        <article class="card"><h3>{s.name}</h3><p>{s.short}</p><a class="card-link" href={`/layanan/${s.slug}/`}>Lihat {s.name} →</a></article>
+  <section class="section wrap" aria-labelledby="faq-judul">
+    <div class="section-head">
+      <h2 id="faq-judul">Pertanyaan dari pelanggan {region.name}</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
+    <div class="faq-list">
+      {region.faqs.map((f) => (
+        <div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>
       ))}
     </div>
-    <p style="margin-top:16px"><a href="/layanan/">Lihat semua layanan →</a></p>
-
-    <h2>Pertanyaan dari pelanggan {region.name}</h2>
-    {region.faqs.map((f) => (
-      <div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>
-    ))}
   </section>
 </Layout>

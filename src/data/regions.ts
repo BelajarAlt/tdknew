@@ -19,12 +19,12 @@ export const REGIONS: Region[] = [
   {
     slug: 'serang',
     name: 'Serang',
-    title: 'Neon Box & Reklame Serang — Workshop Lokal Sejak 2008 | Talenta',
+    title: 'Neon Box & Reklame Serang: Workshop Lokal Sejak 2008 | Talenta',
     description:
       'Jasa neon box, huruf timbul, dan reklame di Kota & Kabupaten Serang dari workshop lokal di Cinanggung sejak 2008. Survei cepat, pemasangan rapi, pajak reklame dibantu. Chat WhatsApp.',
     h1: 'Neon Box & Reklame di Serang',
     intro:
-      'Talenta Neon Box berbasis di Cinanggung, Serang — jadi untuk Kota dan Kabupaten Serang, Anda berurusan langsung dengan workshop lokal yang bisa survei cepat dan menangani pemasangan tanpa perantara. Sejak 2008 kami membuat neon box, huruf timbul, dan reklame untuk toko, restoran, klinik, kantor, dan instansi di Serang dan sekitarnya.',
+      'Talenta Neon Box berbasis di Cinanggung, Serang, jadi untuk Kota dan Kabupaten Serang, Anda berurusan langsung dengan workshop lokal yang bisa survei cepat dan menangani pemasangan tanpa perantara. Sejak 2008 kami membuat neon box, huruf timbul, dan reklame untuk toko, restoran, klinik, kantor, dan instansi di Serang dan sekitarnya.',
     distance: 'Workshop kami di Jalan Trip Jamaksari Gang Merpati Nomor 25, Cinanggung, Serang. Untuk lokasi di Kota Serang, survei tatap muka umumnya bisa dijadwalkan paling cepat dibanding wilayah lain.',
     mobilization:
       'Mobilisasi di dalam Serang adalah yang paling ringan di area layanan kami. Untuk Kabupaten Serang yang lebih jauh (misalnya arah Cikande, Kragilan, Anyer, atau Bojonegara), biaya pemasangan dihitung di penawaran mengikuti jarak dan kebutuhan akses lokasi.',
@@ -34,14 +34,14 @@ export const REGIONS: Region[] = [
       'Kunjungan ke workshop Senin–Sabtu 09.00–17.00 WIB; Minggu tutup, kunjungan dengan janji temu owner.',
     ],
     proof: [
-      'Eiger Adventure Store Serang Barat — neon box projecting dan banner tiang',
-      'PLN Icon Plus Serang — neon box',
-      'Polda Banten — huruf menyala SPKT, papan informasi, emblem 3D',
-      'Artha Jaya Kramatwatu — billboard supermarket bahan bangunan',
-      'Pertamina Gas Negara Stasiun Gas Bojonegara — papan keselamatan dan logo 3D',
-      'Kodim 0602 Serang dan SMKN 3 Kota Serang — signage instansi dan sekolah',
-      'Kemenkumham Kanwil Banten — signage kantor wilayah',
-      'Ayam Geprek Juara Cabang Serang dan Bening’s Serang — signage outlet dan klinik',
+      'Eiger Adventure Store Serang Barat: neon box projecting dan banner tiang',
+      'PLN Icon Plus Serang: neon box',
+      'Polda Banten: huruf menyala SPKT, papan informasi, emblem 3D',
+      'Artha Jaya Kramatwatu: billboard supermarket bahan bangunan',
+      'Pertamina Gas Negara Stasiun Gas Bojonegara: papan keselamatan dan logo 3D',
+      'Kodim 0602 Serang dan SMKN 3 Kota Serang: signage instansi dan sekolah',
+      'Kemenkumham Kanwil Banten: signage kantor wilayah',
+      'Ayam Geprek Juara Cabang Serang dan Bening’s Serang: signage outlet dan klinik',
     ],
     coverage: ['Kota Serang', 'Kabupaten Serang', 'Cikande', 'Kragilan', 'Ciruas', 'Anyer', 'Bojonegara', 'Pamarayan', 'Jawilan'],
     faqs: [
@@ -53,25 +53,25 @@ export const REGIONS: Region[] = [
   {
     slug: 'cilegon',
     name: 'Cilegon',
-    title: 'Neon Box & Huruf Timbul Cilegon — Pasang dari Serang | Talenta',
+    title: 'Neon Box & Huruf Timbul Cilegon: Pasang dari Serang | Talenta',
     description:
       'Pembuatan dan pemasangan neon box, huruf timbul stainless, dan reklame di Cilegon. Workshop Serang sejak 2008, material tahan korosi untuk area pesisir-industri. Minta penawaran via WhatsApp.',
     h1: 'Neon Box & Huruf Timbul di Cilegon',
     intro:
-      'Untuk Cilegon, Talenta Neon Box mengerjakan neon box, huruf timbul, dan reklame dari workshop Serang dengan perhatian khusus pada material tahan korosi — penting untuk kota pesisir dan kawasan industri. Pemasangan dilakukan tim kami sendiri, dan pengurusan pajak reklame bisa termasuk dalam lingkup pekerjaan.',
+      'Untuk Cilegon, Talenta Neon Box mengerjakan neon box, huruf timbul, dan reklame dari workshop Serang dengan perhatian khusus pada material tahan korosi, penting untuk kota pesisir dan kawasan industri. Pemasangan dilakukan tim kami sendiri, dan pengurusan pajak reklame bisa termasuk dalam lingkup pekerjaan.',
     distance:
       'Cilegon berjarak kurang lebih 25–30 km dari workshop kami di Serang, umumnya sekitar 45–60 menit perjalanan darat tergantung lalu lintas. Survei tatap muka mudah dijadwalkan; penilaian awal juga bisa dari foto/video lokasi.',
     mobilization:
-      'Mobilisasi Serang–Cilegon termasuk ringan. Biaya pemasangan dihitung mengikuti ukuran signage, ketinggian pasang, dan kebutuhan akses di lokasi — disampaikan terbuka di penawaran sebelum pekerjaan dimulai.',
+      'Mobilisasi Serang–Cilegon termasuk ringan. Biaya pemasangan dihitung mengikuti ukuran signage, ketinggian pasang, dan kebutuhan akses di lokasi, disampaikan terbuka di penawaran sebelum pekerjaan dimulai.',
     localNotes: [
       'Udara pesisir dan lingkungan industri membuat pilihan material penting: stainless dan finishing anti-karat lebih disarankan untuk signage outdoor jangka panjang di Cilegon.',
       'Untuk kebutuhan perusahaan dan kawasan industri, kami terbiasa bekerja mengikuti jadwal dan ketentuan akses lokasi proyek.',
       'Servis dan perbaikan signage lama di Cilegon bisa dijadwalkan bersamaan dengan survei pemasangan baru.',
     ],
     proof: [
-      'PLN UPT Cilegon — huruf timbul stainless dan monumen',
-      'Polres Cilegon — signage instansi kepolisian',
-      'Biydan Cilegon dan TBK Bromo Cilegon — signage usaha lokal',
+      'PLN UPT Cilegon: huruf timbul stainless dan monumen',
+      'Polres Cilegon: signage instansi kepolisian',
+      'Biydan Cilegon dan TBK Bromo Cilegon: signage usaha lokal',
     ],
     coverage: ['Kota Cilegon', 'Ciwandan', 'Citangkil', 'Gerogol', 'Purwakarta (Cilegon)', 'Jombang (Cilegon)', 'Cibeber', 'Grogol'],
     faqs: [
@@ -83,23 +83,23 @@ export const REGIONS: Region[] = [
   {
     slug: 'tangerang',
     name: 'Tangerang',
-    title: 'Neon Box Tangerang & Tangsel — Pembuatan & Pemasangan | Talenta',
+    title: 'Neon Box Tangerang & Tangsel: Pembuatan & Pemasangan | Talenta',
     description:
       'Jasa neon box, huruf timbul, dan reklame untuk Kota/Kabupaten Tangerang dan Tangerang Selatan. Produksi di Serang, pemasangan oleh tim Talenta. Penawaran via WhatsApp owner.',
     h1: 'Neon Box & Reklame di Tangerang',
     intro:
-      'Talenta Neon Box melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame untuk Kota Tangerang, Kabupaten Tangerang, dan Tangerang Selatan. Produksi dikerjakan di workshop Serang, pemasangan dilakukan tim kami di lokasi Anda — cocok untuk ruko, outlet franchise, klinik, dan kantor yang butuh signage rapi tanpa mengurus banyak vendor.',
+      'Talenta Neon Box melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame untuk Kota Tangerang, Kabupaten Tangerang, dan Tangerang Selatan. Produksi dikerjakan di workshop Serang, pemasangan dilakukan tim kami di lokasi Anda. Layanan ini cocok untuk ruko, outlet franchise, klinik, dan kantor yang butuh signage rapi tanpa mengurus banyak vendor.',
     distance:
       'Tangerang berjarak kurang lebih 70–90 km dari Serang, umumnya 1,5–2 jam perjalanan tergantung titik lokasi dan lalu lintas tol. Penilaian awal kami lakukan dari foto/video lokasi agar survei tatap muka cukup sekali dan tepat sasaran.',
     mobilization:
       'Biaya mobilisasi dan pemasangan ke Tangerang dihitung di penawaran mengikuti jarak, ukuran signage, dan kebutuhan akses (ketinggian, scaffolding, jam pasang). Untuk beberapa titik dalam satu kawasan, pemasangan bisa digabung dalam satu perjalanan.',
     localNotes: [
-      'Kawasan ruko dan perumahan baru di Tangerang banyak membutuhkan papan nama seragam untuk outlet — kami bisa membuat beberapa unit dengan standar tampilan yang sama.',
+      'Kawasan ruko dan perumahan baru di Tangerang banyak membutuhkan papan nama seragam untuk outlet. Kami bisa membuat beberapa unit dengan standar tampilan yang sama.',
       'Untuk lokasi di dalam mal atau kawasan berizin khusus, jadwal pasang mengikuti ketentuan pengelola; sampaikan ketentuannya saat konsultasi.',
       'Pengurusan pajak reklame untuk lokasi Tangerang bisa termasuk dalam lingkup pekerjaan sesuai kesepakatan.',
     ],
     proof: [
-      'PLN ULTG Citra Raya, Tangerang — huruf timbul stainless',
+      'PLN ULTG Citra Raya, Tangerang: huruf timbul stainless',
     ],
     coverage: ['Kota Tangerang', 'Kabupaten Tangerang', 'Tangerang Selatan', 'Cikupa', 'Balaraja', 'Tigaraksa', 'Serpong', 'BSD', 'Ciputat', 'Pamulang'],
     faqs: [
@@ -111,12 +111,12 @@ export const REGIONS: Region[] = [
   {
     slug: 'jakarta',
     name: 'Jakarta',
-    title: 'Vendor Signage Jakarta — Neon Box & Huruf Timbul | Talenta',
+    title: 'Vendor Signage Jakarta: Neon Box & Huruf Timbul | Talenta',
     description:
       'Pembuatan dan pemasangan neon box, huruf timbul, dan signage gedung di DKI Jakarta oleh Talenta Neon Box (Serang, sejak 2008). Untuk outlet, kantor, dan proyek berskala. Chat WhatsApp.',
     h1: 'Neon Box & Signage di Jakarta',
     intro:
-      'Untuk DKI Jakarta, Talenta Neon Box berperan sebagai vendor signage yang mengerjakan produksi di workshop Serang dan pemasangan di lokasi Anda — neon box, huruf timbul, papan nama, dan signage gedung untuk outlet, kantor, dan proyek berskala. Satu pintu dari desain sampai terpasang, termasuk bantuan pengurusan pajak reklame.',
+      'Untuk DKI Jakarta, Talenta Neon Box berperan sebagai vendor signage yang mengerjakan produksi di workshop Serang dan pemasangan di lokasi Anda: neon box, huruf timbul, papan nama, dan signage gedung untuk outlet, kantor, dan proyek berskala. Satu pintu dari desain sampai terpasang, termasuk bantuan pengurusan pajak reklame.',
     distance:
       'Jakarta berjarak kurang lebih 90–110 km dari Serang, umumnya 2–3 jam perjalanan tergantung titik dan lalu lintas. Karena itu proses kami dimulai dari penilaian foto/video lokasi dan pengukuran awal jarak jauh, lalu survei tatap muka untuk finalisasi.',
     mobilization:
@@ -137,12 +137,12 @@ export const REGIONS: Region[] = [
   {
     slug: 'banten-selatan',
     name: 'Banten Selatan',
-    title: 'Neon Box Banten Selatan — Pandeglang, Rangkasbitung, Malingping | Talenta',
+    title: 'Neon Box Banten Selatan: Pandeglang, Rangkasbitung, Malingping | Talenta',
     description:
       'Jasa neon box dan reklame untuk Pandeglang, Rangkasbitung, Malingping, Tanjung Lesung, Panimbang, dan Banten Selatan. Melayani daerah terpencil dengan biaya pemasangan. Talenta sejak 2008.',
     h1: 'Neon Box & Reklame di Banten Selatan',
     intro:
-      'Talenta Neon Box melayani Banten Selatan — Pandeglang, Rangkasbitung, Malingping, Tanjung Lesung, Panimbang, dan sekitarnya — termasuk daerah yang jauh dari kota besar. Sejak awal kami memang melayani seluruh Banten bahkan daerah terpencil, dengan biaya pemasangan yang dihitung terbuka. Produksi di Serang, pemasangan oleh tim kami sampai lokasi Anda.',
+      'Talenta Neon Box melayani Banten Selatan (Pandeglang, Rangkasbitung, Malingping, Tanjung Lesung, Panimbang, dan sekitarnya), termasuk daerah yang jauh dari kota besar. Sejak awal kami memang melayani seluruh Banten bahkan daerah terpencil, dengan biaya pemasangan yang dihitung terbuka. Produksi di Serang, pemasangan oleh tim kami sampai lokasi Anda.',
     distance:
       'Jarak dari Serang ke Banten Selatan bervariasi: Pandeglang dan Rangkasbitung umumnya 40–60 km, sedangkan Malingping, Tanjung Lesung, dan Panimbang bisa 90–120 km lebih dengan waktu tempuh beberapa jam mengikuti kondisi jalan. Karena itu penilaian awal dari foto/video lokasi sangat membantu.',
     mobilization:
@@ -153,12 +153,12 @@ export const REGIONS: Region[] = [
       'Jadwal pemasangan jarak jauh direncanakan mengikuti cuaca dan kesiapan akses lokasi agar tim tidak bolak-balik.',
     ],
     proof: [
-      'Bank BJB KC Pandeglang — huruf timbul stainless',
-      'TIKI Cabang Maja, Lebak — neon box',
-      'Artha Jaya Rangkasbitung — billboard supermarket bahan bangunan',
-      'TIKI Saketi — neon box',
-      'SMKN 1 Gunungkencana — signage sekolah',
-      'Kantor desa di Kabupaten Pandeglang — papan nama instansi desa',
+      'Bank BJB KC Pandeglang: huruf timbul stainless',
+      'TIKI Cabang Maja, Lebak: neon box',
+      'Artha Jaya Rangkasbitung: billboard supermarket bahan bangunan',
+      'TIKI Saketi: neon box',
+      'SMKN 1 Gunungkencana: signage sekolah',
+      'Kantor desa di Kabupaten Pandeglang: papan nama instansi desa',
     ],
     coverage: ['Pandeglang', 'Rangkasbitung', 'Malingping', 'Tanjung Lesung', 'Panimbang', 'Labuan', 'Cibaliung', 'Saketi', 'Menes', 'Bayah'],
     faqs: [

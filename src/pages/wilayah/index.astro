@@ -4,31 +4,56 @@ import { REGIONS } from '../../data/regions';
 import { WA_DEFAULT, AREAS } from '../../config';
 ---
 <Layout
-  title="Wilayah Layanan — Banten, Jakarta & Jawa Barat | Talenta Neon Box"
+  title="Wilayah Layanan: Banten, Jakarta dan Jawa Barat | Talenta Neon Box"
   description="Area layanan Talenta Neon Box: Kota & Kabupaten Serang, Cilegon, Tangerang, Tangerang Selatan, Rangkasbitung, Pandeglang, Banten Selatan, DKI Jakarta, dan Jawa Barat, termasuk daerah terpencil dengan biaya pemasangan."
   path="/wilayah/"
   breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Wilayah', path: '/wilayah/' }]}
 >
-  <section class="section wrap">
-    <p class="eyebrow">Wilayah</p>
-    <h1>Area Layanan Talenta Neon Box</h1>
-    <p class="lead">Workshop kami di Serang, dan tim pemasangan kami menjangkau seluruh Banten — termasuk daerah terpencil dengan biaya pemasangan — serta DKI Jakarta dan Jawa Barat. Berikut wilayah prioritas beserta jarak dan cara mobilisasinya.</p>
-    <div class="grid">
-      {REGIONS.map((r) => (
-        <article class="card">
-          <h2 style="font-size:1.2rem;margin-top:0">{r.name}</h2>
-          <p>{r.distance}</p>
-          <a class="card-link" href={`/wilayah/${r.slug}/`}>Signage di {r.name} →</a>
-        </article>
-      ))}
+  <section class="wrap page-head">
+    <h1>Area layanan Talenta Neon Box</h1>
+    <div class="ruler" aria-hidden="true"></div>
+    <p class="lead prose">Workshop kami di Serang, dan tim pemasangan kami menjangkau seluruh Banten, termasuk daerah terpencil dengan biaya pemasangan, serta DKI Jakarta dan Jawa Barat. Berikut wilayah prioritas beserta jarak dan cara mobilisasinya.</p>
+  </section>
+
+  <section class="section-tight wrap" aria-labelledby="prioritas-judul">
+    <div class="section-head">
+      <h2 id="prioritas-judul">Wilayah prioritas</h2>
+      <div class="ruler" aria-hidden="true"></div>
     </div>
-    <h2>Semua daerah yang dilayani</h2>
-    <p>{AREAS.map((a) => <span class="tag">{a}</span>)}</p>
-    <p>Daerah Anda belum tercantum? Selama masih di Banten, DKI Jakarta, atau Jawa Barat, sampaikan lokasi Anda — kami nilai jarak dan jadwal pemasangannya.</p>
-    <div class="cta-band">
+    <div class="table-wrap">
+      <table>
+        <caption class="spec-label">Jarak dan mobilisasi dari workshop Serang</caption>
+        <thead><tr><th scope="col">Wilayah</th><th scope="col">Jarak dan mobilisasi</th><th scope="col">Halaman wilayah</th></tr></thead>
+        <tbody>
+          {REGIONS.map((r) => (
+            <tr>
+              <th scope="row">{r.name}</th>
+              <td>{r.distance}</td>
+              <td><a href={`/wilayah/${r.slug}/`}>Signage di {r.name}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="semua-judul">
+    <div class="section-head">
+      <h2 id="semua-judul">Semua daerah yang dilayani</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
+    <ul class="ruled-list two-col">
+      {AREAS.map((a) => <li>{a}</li>)}
+    </ul>
+    <p style="margin-top:14px">Daerah Anda belum tercantum? Selama masih di Banten, DKI Jakarta, atau Jawa Barat, sampaikan lokasi Anda. Kami nilai jarak dan jadwal pemasangannya.</p>
+
+    <div class="contact-block">
+      <div class="ruler" aria-hidden="true"></div>
       <h2>Tanyakan pemasangan ke daerah Anda</h2>
-      <p>Kirim lokasi dan foto titik pasang; kami hitungkan mobilisasi dan penawarannya.</p>
-      <a class="btn btn-wa" href={WA_DEFAULT} target="_blank" rel="noopener">Chat WhatsApp</a>
+      <p>Kirim lokasi dan foto titik pasang lewat WhatsApp. Kami hitungkan mobilisasi dan penawarannya.</p>
+      <div class="contact-actions">
+        <a class="btn btn-light" href={WA_DEFAULT} target="_blank" rel="noopener">Tanya pemasangan via WhatsApp</a>
+      </div>
     </div>
   </section>
 </Layout>
