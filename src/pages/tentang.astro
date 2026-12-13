@@ -1,10 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { ADDRESS, HOURS_TEXT, SUNDAY_TEXT, MAPS_URL, GOOGLE_RATING, GOOGLE_REVIEWS, CLIENTS, WA_DEFAULT, FOUNDED } from '../config';
+import { ADDRESS, HOURS_TEXT, SUNDAY_TEXT, MAPS_URL, GOOGLE_RATING, CLIENTS, WA_DEFAULT, FOUNDED } from '../config';
 ---
 <Layout
   title="Tentang CV. Talenta Daya Kreasi: Talenta Neon Box Serang Sejak 2008"
-  description="Profil CV. Talenta Daya Kreasi (Talenta Neon Box): workshop neon box, huruf timbul, dan reklame di Cinanggung, Serang, berdiri 2008, ribuan klien, rating Google 4.8."
+  description="Profil CV. Talenta Daya Kreasi (Talenta Neon Box): workshop neon box, huruf timbul, dan reklame di Cinanggung, Serang, berdiri 2008, 1.000+ klien, rating Google 4.8."
   path="/tentang/"
   breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Tentang', path: '/tentang/' }]}
 >
@@ -29,9 +29,9 @@ import { ADDRESS, HOURS_TEXT, SUNDAY_TEXT, MAPS_URL, GOOGLE_RATING, GOOGLE_REVIE
           <tr><th scope="row">Alamat workshop</th><td>{ADDRESS}</td></tr>
           <tr><th scope="row">Jam kerja</th><td>{HOURS_TEXT}; {SUNDAY_TEXT}</td></tr>
           <tr><th scope="row">Layanan</th><td>Neon box, huruf timbul, reklame, papan nama, neon flex, desain, survei, pemasangan, perbaikan/servis, pengurusan pajak reklame</td></tr>
-          <tr><th scope="row">Area layanan</th><td>Seluruh Banten (termasuk daerah terpencil dengan biaya pemasangan), DKI Jakarta, dan Jawa Barat</td></tr>
-          <tr><th scope="row">Pengalaman</th><td>Ribuan klien; vendor brand berskala besar</td></tr>
-          <tr><th scope="row">Rating Google</th><td>{GOOGLE_RATING} dari {GOOGLE_REVIEWS} ulasan, <a href={MAPS_URL} target="_blank" rel="noopener">baca di Google Maps</a></td></tr>
+          <tr><th scope="row">Area layanan</th><td>Seluruh Banten, DKI Jakarta, dan Jawa Barat</td></tr>
+          <tr><th scope="row">Pengalaman</th><td>1.000+ klien, dari UMKM sampai brand besar dan instansi</td></tr>
+          <tr><th scope="row">Rating Google</th><td>{GOOGLE_RATING}, <a href={MAPS_URL} target="_blank" rel="noopener">baca ulasannya di Google Maps</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -42,7 +42,7 @@ import { ADDRESS, HOURS_TEXT, SUNDAY_TEXT, MAPS_URL, GOOGLE_RATING, GOOGLE_REVIE
       <h2 id="kerja-judul">Cara kami bekerja</h2>
       <div class="ruler" aria-hidden="true"></div>
     </div>
-    <p>Semua pekerjaan inti kami kerjakan sendiri: desain, produksi di workshop, pemasangan oleh tim kami, perbaikan, sampai pengurusan pajak reklame. Branding kendaraan dan videotron saat ini kami kerjakan melalui mitra terpilih yang dikoordinasikan Talenta, agar pelanggan tetap berurusan satu pintu.</p>
+    <p>Semua pekerjaan inti kami kerjakan sendiri: desain, produksi di workshop, pemasangan oleh tim kami, perbaikan, sampai pengurusan pajak reklame. Anda berurusan langsung dengan owner, dari konsultasi pertama sampai serah terima.</p>
     <p>Penawaran dan harga disampaikan langsung oleh owner melalui WhatsApp setelah kebutuhan jelas, bukan oleh perantara. Dengan begitu, bahan, jadwal, dan biaya yang Anda sepakati adalah yang benar-benar kami kerjakan.</p>
   </section>
 
@@ -51,7 +51,7 @@ import { ADDRESS, HOURS_TEXT, SUNDAY_TEXT, MAPS_URL, GOOGLE_RATING, GOOGLE_REVIE
       <h2 id="klien-judul">Klien yang pernah dilayani</h2>
       <div class="ruler" aria-hidden="true"></div>
     </div>
-    <p>Talenta telah menjadi vendor untuk brand berskala besar dan melayani ribuan klien dari berbagai skala usaha. Nama yang boleh kami sebut di antaranya:</p>
+    <p>Talenta telah menjadi vendor untuk brand berskala besar dan melayani 1.000+ klien, dari UMKM sampai perusahaan dan instansi. Nama yang boleh kami sebut di antaranya:</p>
     <p class="name-list">{CLIENTS.join(' · ')}</p>
     <p>Lihat studi kasus pekerjaan kami di halaman <a href="/proyek/">portofolio proyek</a>.</p>
 
@@ -60,7 +60,7 @@ import { ADDRESS, HOURS_TEXT, SUNDAY_TEXT, MAPS_URL, GOOGLE_RATING, GOOGLE_REVIE
       <h2>Kenalan lebih lanjut lewat WhatsApp</h2>
       <p>Sampaikan kebutuhan signage Anda. Owner yang akan membalas dan menyampaikan penawarannya.</p>
       <div class="contact-actions">
-        <a class="btn btn-light" href={WA_DEFAULT} target="_blank" rel="noopener">Chat WhatsApp owner</a>
+        <a class="btn btn-wa" href={WA_DEFAULT} target="_blank" rel="noopener"><svg class="wa-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1 2.9 1.2 3.1c.1.2 2 3.2 5 4.4.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.4M12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.8 9.8 0 1 1 8.3 4.6m0-21.6C5.5.2.2 5.5.2 12c0 2.1.6 4.1 1.6 5.9L.1 24l6.3-1.7A11.8 11.8 0 1 0 12 .2"/></svg>Chat WhatsApp owner</a>
       </div>
     </div>
   </section>

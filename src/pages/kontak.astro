@@ -5,7 +5,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau bertanya tentang signage untu
 ---
 <Layout
   title="Kontak Talenta Neon Box Serang: WhatsApp, Alamat dan Jam Kerja"
-  description="Hubungi CV. Talenta Daya Kreasi (Talenta Neon Box): WhatsApp 0818-767-999, Jalan Trip Jamaksari Gang Merpati Nomor 25 Cinanggung, Serang. Senin-Sabtu 09.00-17.00 WIB."
+  description="Hubungi CV. Talenta Daya Kreasi (Talenta Neon Box): WhatsApp 0818-767-999, Jalan Trip Jamaksari Gang Merpati Nomor 25 Cinanggung, Serang. Senin-Sabtu 08.00-17.00 WIB."
   path="/kontak/"
   breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Kontak', path: '/kontak/' }]}
 >
@@ -13,7 +13,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau bertanya tentang signage untu
     <h1>Hubungi Talenta Neon Box</h1>
     <div class="ruler" aria-hidden="true"></div>
     <p class="lead prose">Cara tercepat: chat WhatsApp ke <strong>{WA_DISPLAY}</strong>. Pesan Anda dibalas langsung oleh owner. Sampaikan jenis signage, ukuran perkiraan, foto lokasi, dan target tanggal agar penawaran bisa segera dihitung.</p>
-    <p><a class="btn" href={wa} target="_blank" rel="noopener">Chat WhatsApp {WA_DISPLAY}</a></p>
+    <p><a class="btn btn-wa" href={wa} target="_blank" rel="noopener"><svg class="wa-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1 2.9 1.2 3.1c.1.2 2 3.2 5 4.4.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.4M12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.8 9.8 0 1 1 8.3 4.6m0-21.6C5.5.2.2 5.5.2 12c0 2.1.6 4.1 1.6 5.9L.1 24l6.3-1.7A11.8 11.8 0 1 0 12 .2"/></svg>Chat WhatsApp {WA_DISPLAY}</a></p>
   </section>
 
   <section class="section-tight wrap" aria-labelledby="data-judul">
@@ -25,7 +25,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau bertanya tentang signage untu
       <dl>
         <div class="spec-row"><dt class="spec-label">Alamat workshop</dt><dd>{ADDRESS}. <a href={MAPS_URL} target="_blank" rel="noopener">Buka rute di Google Maps</a></dd></div>
         <div class="spec-row"><dt class="spec-label">Jam kerja</dt><dd>{HOURS_TEXT}. {SUNDAY_TEXT}. Pesan WhatsApp di luar jam kerja tetap boleh dikirim; dibalas pada jam kerja berikutnya.</dd></div>
-        <div class="spec-row"><dt class="spec-label">Area layanan</dt><dd>Seluruh Banten termasuk daerah terpencil (dengan biaya pemasangan), DKI Jakarta, dan Jawa Barat. <a href="/wilayah/">Buka halaman wilayah layanan</a></dd></div>
+        <div class="spec-row"><dt class="spec-label">Area layanan</dt><dd>Seluruh Banten, DKI Jakarta, dan Jawa Barat. <a href="/wilayah/">Buka halaman wilayah layanan</a></dd></div>
         <div class="spec-row"><dt class="spec-label">WhatsApp owner</dt><dd><strong>{WA_DISPLAY}</strong>, penawaran disampaikan langsung oleh owner.</dd></div>
       </dl>
     </div>
@@ -57,7 +57,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau bertanya tentang signage untu
       <label for="pesan"><span class="field-num">04</span><span class="spec-label">Pesan</span></label>
       <textarea id="pesan" rows="3" placeholder="Target tanggal, pertanyaan, atau keterangan lain"></textarea>
       <p class="form-note">Foto lokasi bisa dilampirkan di chat WhatsApp setelah pesan terkirim.</p>
-      <button class="btn" type="submit">Kirim pesan ke WhatsApp owner</button>
+      <button class="btn btn-wa" type="submit"><svg class="wa-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1 2.9 1.2 3.1c.1.2 2 3.2 5 4.4.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.4M12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.8 9.8 0 1 1 8.3 4.6m0-21.6C5.5.2.2 5.5.2 12c0 2.1.6 4.1 1.6 5.9L.1 24l6.3-1.7A11.8 11.8 0 1 0 12 .2"/></svg>Kirim pesan ke WhatsApp owner</button>
     </form>
   </section>
   <script define:vars={{ WA_NUMBER }}>

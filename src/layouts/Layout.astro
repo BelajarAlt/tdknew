@@ -34,7 +34,7 @@ const localBusiness = {
     {
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-      opens: '09:00',
+      opens: '08:00',
       closes: '17:00',
     },
   ],
@@ -66,11 +66,13 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/icon-512.png', SITE_URL).toString()} />
     <meta property="og:site_name" content={`${BRAND_NAME}, ${BUSINESS_NAME}`} />
     <meta property="og:locale" content="id_ID" />
     <meta name="twitter:card" content="summary" />
@@ -83,8 +85,11 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" href="/" aria-label="Talenta Neon Box, beranda">
-          <span class="brand-word">TALENTA</span>
-          <span class="brand-sub">NEON BOX · SERANG</span>
+          <img class="brand-logo" src="/logo-tdk.png" alt="" width="73" height="34" />
+          <span class="brand-text">
+            <span class="brand-word">TALENTA NEON BOX</span>
+            <span class="brand-sub">SERANG · BANTEN</span>
+          </span>
         </a>
         <nav class="main-nav" aria-label="Navigasi utama">
           <a href="/layanan/">Layanan</a>
@@ -95,7 +100,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
           <a href="/tentang/">Tentang</a>
           <a href="/kontak/">Kontak</a>
         </nav>
-        <a class="btn btn-light header-cta" href={WA_DEFAULT} target="_blank" rel="noopener">Minta penawaran</a>
+        <a class="btn btn-wa header-cta" href={WA_DEFAULT} target="_blank" rel="noopener"><svg class="wa-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1 2.9 1.2 3.1c.1.2 2 3.2 5 4.4.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.4M12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.8 9.8 0 1 1 8.3 4.6m0-21.6C5.5.2.2 5.5.2 12c0 2.1.6 4.1 1.6 5.9L.1 24l6.3-1.7A11.8 11.8 0 1 0 12 .2"/></svg>Minta penawaran</a>
       </div>
       <div class="ruler" aria-hidden="true"></div>
     </header>
@@ -116,13 +121,13 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
 
     <footer class="site-footer">
       <div class="wrap">
-        <p class="footer-sign">TALENTA NEON BOX</p>
+        <p class="footer-brand"><img class="footer-logo" src="/logo-tdk.png" alt="" width="95" height="44" /><span class="footer-sign">TALENTA NEON BOX</span></p>
         <p class="footer-legal">{BUSINESS_NAME}. Jasa pembuatan dan pemasangan neon box, huruf timbul, dan reklame sejak {FOUNDED}.</p>
         <div class="footer-facts">
           <p><span class="spec-label on-dark">Workshop</span><br />{ADDRESS}</p>
           <p><span class="spec-label on-dark">Jam kerja</span><br />{HOURS_TEXT}<br />{SUNDAY_TEXT}</p>
           <p><span class="spec-label on-dark">WhatsApp owner</span><br /><a class="footer-wa" href={WA_DEFAULT} target="_blank" rel="noopener">{WA_DISPLAY}</a><br /><a href={MAPS_URL} target="_blank" rel="noopener">Rute dan ulasan di Google Maps</a></p>
-          <p><span class="spec-label on-dark">Area layanan</span><br />Seluruh Banten termasuk daerah terpencil dengan biaya pemasangan, DKI Jakarta, dan Jawa Barat.</p>
+          <p><span class="spec-label on-dark">Area layanan</span><br />Seluruh Banten, DKI Jakarta, dan Jawa Barat.</p>
         </div>
         <div class="ruler" aria-hidden="true"></div>
         <nav class="footer-links" aria-label="Tautan bawah">
@@ -137,7 +142,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
           <a href="/faq/">FAQ</a>
           <a href="/kontak/">Kontak</a>
         </nav>
-        <p class="footer-bottom">© {new Date().getFullYear()} {BUSINESS_NAME} (Talenta Neon Box). Harga penawaran disampaikan langsung oleh owner melalui WhatsApp.</p>
+        <p class="footer-bottom">© 2026 {BUSINESS_NAME}.</p>
       </div>
     </footer>
 
@@ -168,6 +173,9 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     --cream: #FFEED9;
     --rule: #d8bd97;
     --radius: 2px;
+    --wa: #25D366;
+    --wa-hover: #1EBE5D;
+    --wa-ink: #0B3D2E;
     --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
     --font-body: "Barlow", "Segoe UI", Arial, sans-serif;
   }
@@ -215,9 +223,11 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   /* Header: papan nama bengkel, wordmark teks condensed. */
   .site-header { position: sticky; top: 0; z-index: 40; background: var(--teal); color: var(--cream); }
   .header-inner { max-width: 1120px; margin: 0 auto; padding: 12px 20px 10px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-  .brand { display: flex; flex-direction: column; line-height: 1; color: var(--cream); text-decoration: none; padding: 4px 2px; }
+  .brand { display: flex; align-items: center; gap: 12px; line-height: 1; color: var(--cream); text-decoration: none; padding: 4px 2px; }
   .brand:hover { color: #fff; }
-  .brand-word { font-family: var(--font-display); font-weight: 700; font-size: 1.9rem; letter-spacing: .04em; }
+  .brand-logo { height: 34px; width: auto; display: block; }
+  .brand-text { display: flex; flex-direction: column; }
+  .brand-word { font-family: var(--font-display); font-weight: 700; font-size: 1.55rem; letter-spacing: .04em; white-space: nowrap; }
   .brand-sub { font-size: 11px; font-weight: 600; letter-spacing: .14em; color: var(--tan); margin-top: 2px; }
   .main-nav { display: flex; gap: 2px; flex-wrap: wrap; margin-left: auto; }
   .main-nav a { color: var(--cream); text-decoration: none; font-weight: 500; padding: 11px 9px; border-bottom: 2px solid transparent; }
@@ -235,7 +245,12 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   .btn-light:hover { background: var(--tan); border-color: var(--tan); color: var(--teal-deep); }
   .btn-line { background: transparent; color: var(--teal); }
   .btn-line:hover { background: var(--tan-soft); color: var(--teal-deep); border-color: var(--teal-deep); }
+  /* Tombol WhatsApp: hijau khas WhatsApp dengan ikon resmi, teks gelap agar kontras AA lolos. */
+  .btn-wa { background: var(--wa); border-color: var(--wa); color: var(--wa-ink); }
+  .btn-wa:hover { background: var(--wa-hover); border-color: var(--wa-hover); color: var(--wa-ink); }
+  .wa-icon { flex: none; }
   .text-link { font-weight: 600; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
   /* Hero beranda */
   .hero { padding-top: 44px; }
@@ -350,7 +365,9 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
 
   /* Footer seperti papan nama bengkel. */
   .site-footer { background: var(--teal); color: var(--cream); margin-top: 60px; padding: 42px 0 26px; }
-  .footer-sign { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: .03em; line-height: 1; margin: 0 0 6px; }
+  .footer-brand { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 0 0 6px; }
+  .footer-logo { height: 44px; width: auto; display: block; }
+  .footer-sign { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: .03em; line-height: 1; }
   .footer-legal { color: var(--tan); max-width: 62ch; }
   .footer-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px 30px; margin: 20px 0 6px; }
   .footer-facts p { margin: 0 0 14px; }
@@ -366,12 +383,42 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   .wa-float {
     position: fixed; right: 16px; bottom: 16px; z-index: 50;
     display: inline-flex; align-items: center; gap: 8px; min-height: 48px;
-    background: var(--teal); color: var(--cream); text-decoration: none; font-weight: 600;
-    padding: 12px 18px; border-radius: 999px; border: 2px solid var(--copper);
+    background: var(--wa); color: var(--wa-ink); text-decoration: none; font-weight: 600;
+    padding: 12px 18px; border-radius: 999px; border: 2px solid var(--wa-ink);
     box-shadow: 0 8px 24px rgba(18, 54, 63, .35);
   }
-  .wa-float:hover { background: var(--teal-deep); color: #fff; }
+  .wa-float:hover { background: var(--wa-hover); color: var(--wa-ink); }
   .wa-float:active { transform: translateY(1px); }
+
+  /* Carousel studi kasus: satu slide terlihat, kontrol tombol dan indikator, tanpa autoplay. */
+  .carousel { border-top: 2px solid var(--teal); }
+  .carousel-viewport { overflow: hidden; }
+  .carousel-track { display: flex; transition: transform .45s ease; }
+  .carousel-slide { flex: 0 0 100%; min-width: 0; padding: 24px 2px 8px; }
+  .carousel-slide h3 { font-size: clamp(1.8rem, 4.2vw, 2.6rem); text-transform: uppercase; margin: 4px 0 8px; }
+  .carousel-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 0 4px; }
+  .carousel-btn { min-height: 44px; padding: 9px 16px; border: 2px solid var(--teal); border-radius: var(--radius); background: transparent; color: var(--teal); font: inherit; font-weight: 600; }
+  .carousel-btn:hover { background: var(--tan-soft); color: var(--teal-deep); }
+  .carousel-dots { display: flex; gap: 6px; margin-left: auto; }
+  .carousel-dot { width: 30px; height: 30px; border: 0; background: transparent; padding: 0; display: grid; place-items: center; }
+  .carousel-dot span { display: block; width: 22px; height: 3px; background: var(--rule); }
+  .carousel-dot[aria-current="true"] span { background: var(--copper-deep); }
+  .carousel-count { font-family: var(--font-display); font-weight: 700; color: var(--teal); font-size: 1.1rem; }
+
+  /* Kelompok klien: dua ledger nama teks condensed, bukan logo karangan. */
+  .client-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+  .client-group { border-top: 2px solid var(--teal); padding-top: 14px; margin-bottom: 22px; }
+  .client-group h3 { text-transform: uppercase; margin-bottom: 8px; }
+
+  /* Ulasan Google: kutipan bergaris dengan bintang. */
+  .rating-big { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+  .rating-num { font-family: var(--font-display); font-weight: 700; font-size: clamp(3rem, 8vw, 4.6rem); color: var(--teal); line-height: 1; }
+  .stars { color: var(--copper-deep); letter-spacing: .12em; font-size: 1.15rem; }
+  .reviews-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+  .review-item { border-top: 1px solid var(--rule); padding: 16px 2px; margin: 0; }
+  .review-item blockquote { margin: 6px 0 8px; }
+  .review-item figcaption { font-size: .94rem; color: var(--muted); }
+  .review-item figcaption strong { color: var(--ink); }
 
   @media (min-width: 900px) { .wa-float { display: none; } }
   @media (max-width: 899px) {
@@ -384,13 +431,14 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     .spec-row { grid-template-columns: 1fr; gap: 2px; }
     .index-row { grid-template-columns: 52px 1fr; }
     .index-link { grid-column: 2; }
-    .two-col { grid-template-columns: 1fr; }
+    .two-col, .client-groups, .reviews-grid { grid-template-columns: 1fr; }
     tbody th { width: auto; }
     .map-frame { aspect-ratio: 4 / 3; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .lit-letters { animation: none; }
+    .carousel-track { transition: none; }
     .btn:active, .wa-float:active { transform: none; }
   }
 </style>

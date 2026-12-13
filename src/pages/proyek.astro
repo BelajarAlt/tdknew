@@ -1,81 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { WA_DEFAULT, CLIENTS, OTHER_CLIENTS, MAPS_URL, GOOGLE_RATING, GOOGLE_REVIEWS } from '../config';
+import { WA_DEFAULT, CLIENTS, OTHER_CLIENTS, MAPS_URL, GOOGLE_RATING } from '../config';
 
-// Studi kasus nyata dari portofolio foto Talenta (carousel "TALENTA PORTO", 98 halaman).
-// Foto asli sedang diekspor dari portofolio, slot foto diberi label jelas, tanpa foto stok.
-const caseStudies = [
-  {
-    title: 'Es Teh Indonesia, vendor signage di Banten',
-    client: 'Es Teh Indonesia',
-    region: 'Banten',
-    type: 'Huruf timbul 3D, neon box bulat dua sisi, panel backlit',
-    desc: 'Talenta menjadi vendor signage Es Teh Indonesia di Banten, mengerjakan fascia huruf 3D untuk tampak depan outlet, neon box bulat dua sisi yang terbaca dari dua arah jalan, dan panel backlit untuk interior. Kombinasi ini menjaga identitas brand tetap konsisten di setiap outlet.',
-  },
-  {
-    title: 'Mixue, neon box tiang dan panel interior',
-    client: 'Mixue',
-    region: 'Banten',
-    type: 'Neon box tiang dua sisi, panel dinding backlit',
-    desc: 'Untuk Mixue, Talenta membuat neon box tiang dua sisi yang menonjol di tepi jalan serta panel dinding backlit untuk interior outlet. Neon box tiang membantu outlet terlihat dari kejauhan, sementara panel interior memperkuat tampilan brand di dalam ruangan.',
-  },
-  {
-    title: 'PLN, huruf timbul stainless dan monumen',
-    client: 'PLN',
-    region: 'Citra Raya (Tangerang), Cilegon, Serang',
-    type: 'Huruf timbul stainless, monumen, neon box',
-    desc: 'Pekerjaan untuk PLN meliputi huruf timbul stainless di ULTG Citra Raya dan UPT Cilegon, monumen UPT Cilegon, serta neon box Icon Plus Serang. Huruf stainless dipilih untuk tampilan formal dan ketahanan jangka panjang di lingkungan perusahaan listrik.',
-  },
-  {
-    title: 'Bank BJB, huruf timbul stainless',
-    client: 'Bank BJB',
-    region: 'Pandeglang dan Banten',
-    type: 'Huruf timbul stainless',
-    desc: 'Talenta mengerjakan huruf timbul stainless untuk Bank BJB KC Pandeglang dan KCK Banten. Material stainless memberi kesan kokoh dan profesional yang sesuai untuk identitas gedung perbankan, sekaligus tahan cuaca untuk pemakaian outdoor.',
-  },
-  {
-    title: 'Eiger Adventure Store Serang Barat',
-    client: 'Eiger',
-    region: 'Serang',
-    type: 'Neon box projecting, banner tiang',
-    desc: 'Di Eiger Adventure Store Serang Barat, Talenta memasang neon box projecting yang menonjol tegak lurus fasad toko serta banner tiang. Keduanya membuat toko mudah dikenali pengendara yang melintas dari dua arah.',
-  },
-  {
-    title: 'TIKI, neon box beberapa cabang',
-    client: 'TIKI',
-    region: 'Kedaton, Saketi dan Maja (Lebak)',
-    type: 'Neon box',
-    desc: 'Talenta membuat neon box untuk TIKI di Azalea Kedaton, Saketi, dan Cabang Maja, Lebak. Pekerjaan multi-cabang seperti ini menuntut tampilan yang seragam mengikuti standar brand, termasuk untuk cabang di wilayah Lebak.',
-  },
-  {
-    title: 'Artha Jaya, billboard supermarket bahan bangunan',
-    client: 'Artha Jaya',
-    region: 'Kramatwatu (Serang) dan Rangkasbitung',
-    type: 'Billboard',
-    desc: 'Untuk Artha Jaya, Talenta mengerjakan billboard supermarket bahan bangunan di Kramatwatu dan Rangkasbitung. Billboard berukuran besar membantu toko bahan bangunan terlihat jelas dari jalan utama oleh pelanggan dan pengendara yang melintas.',
-  },
-  {
-    title: 'DAP / PT Era National Totalindo, puluhan toko HP se-Banten',
-    client: 'DAP (PT Era National Totalindo)',
-    region: 'Seluruh Banten',
-    type: 'Fascia billboard, neon box tiang',
-    desc: 'Talenta menjadi vendor signage DAP/PT Era National Totalindo untuk puluhan toko HP di Banten, berupa fascia billboard tampak depan dan neon box tiang. Skala pekerjaan ini menunjukkan kemampuan produksi dan pemasangan berulang dengan standar tampilan yang sama di banyak titik.',
-  },
-  {
-    title: 'Polda Banten dan Polres Cilegon, signage instansi',
-    client: 'Polda Banten, Polres Cilegon',
-    region: 'Serang dan Cilegon',
-    type: 'Huruf menyala, papan informasi, emblem 3D',
-    desc: 'Untuk Polda Banten dan Polres Cilegon, Talenta mengerjakan huruf menyala SPKT, papan informasi, dan emblem 3D. Signage instansi kepolisian menuntut kerapian dan keterbacaan tinggi agar masyarakat mudah menemukan layanan yang dituju.',
-  },
-  {
-    title: 'Pertamina Gas Negara, Stasiun Gas Bojonegara',
-    client: 'Pertamina Gas Negara',
-    region: 'Bojonegara, Kabupaten Serang',
-    type: 'Papan keselamatan, logo 3D',
-    desc: 'Di Stasiun Gas Bojonegara, Talenta mengerjakan papan keselamatan dan logo 3D Pertamina Gas Negara. Papan keselamatan di fasilitas energi harus terbaca jelas dan tahan lingkungan operasional, sehingga material dan finishing dipilih mengikuti kebutuhan lokasi.',
-  },
-];
+import { CASE_STUDIES } from '../data/projects';
 ---
 <Layout
   title="Portofolio dan Proyek Signage | Talenta Neon Box Serang"
@@ -86,7 +13,7 @@ const caseStudies = [
   <section class="wrap page-head">
     <h1>Portofolio dan klien yang pernah kami layani</h1>
     <div class="ruler" aria-hidden="true"></div>
-    <p class="lead prose">Sejak 2008, CV. Talenta Daya Kreasi telah melayani ribuan klien dan menjadi vendor signage berulang untuk jaringan F&amp;B, perusahaan, dan instansi di Banten. Di Google Maps, pelanggan memberi kami rating {GOOGLE_RATING} dari {GOOGLE_REVIEWS} ulasan. <a href={MAPS_URL} target="_blank" rel="noopener">Baca ulasannya di Google Maps</a>.</p>
+    <p class="lead prose">Sejak 2008, CV. Talenta Daya Kreasi telah melayani 1.000+ klien, dari UMKM sampai brand besar dan instansi, dan menjadi vendor signage berulang untuk jaringan F&amp;B, perusahaan, dan instansi di Banten. Di Google Maps, pelanggan memberi kami rating {GOOGLE_RATING}. <a href={MAPS_URL} target="_blank" rel="noopener">Baca ulasannya di Google Maps</a>.</p>
     <p class="name-list">{CLIENTS.join(' · ')}</p>
   </section>
 
@@ -97,7 +24,7 @@ const caseStudies = [
     </div>
     <p class="prose">Berikut pekerjaan nyata dari portofolio foto kami. Foto asli tiap proyek sedang kami ekspor dan kurasi dari portofolio untuk ditampilkan di halaman ini. Kami tidak memakai foto stok yang seolah-olah proyek kami.</p>
     <div class="ledger">
-      {caseStudies.map((cs, i) => (
+      {CASE_STUDIES.map((cs, i) => (
         <article class="ledger-entry">
           <p class="ledger-num">P-{String(i + 1).padStart(2, '0')}</p>
           <h3>{cs.title}</h3>
@@ -133,7 +60,7 @@ const caseStudies = [
       <h2>Mau contoh yang mirip usaha Anda?</h2>
       <p>Ceritakan jenis usaha dan lokasi Anda lewat WhatsApp. Kami kirimkan contoh pekerjaan yang relevan beserta penawarannya.</p>
       <div class="contact-actions">
-        <a class="btn btn-light" href={WA_DEFAULT} target="_blank" rel="noopener">Minta contoh dan penawaran</a>
+        <a class="btn btn-wa" href={WA_DEFAULT} target="_blank" rel="noopener"><svg class="wa-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1 2.9 1.2 3.1c.1.2 2 3.2 5 4.4.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.4M12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.8 9.8 0 1 1 8.3 4.6m0-21.6C5.5.2.2 5.5.2 12c0 2.1.6 4.1 1.6 5.9L.1 24l6.3-1.7A11.8 11.8 0 1 0 12 .2"/></svg>Minta contoh dan penawaran</a>
       </div>
     </div>
   </section>

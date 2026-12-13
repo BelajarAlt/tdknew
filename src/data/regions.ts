@@ -31,7 +31,7 @@ export const REGIONS: Region[] = [
     localNotes: [
       'Sebagai workshop lokal, perbaikan dan servis signage di Serang bisa ditangani lebih cepat karena tim dan material berada di kota yang sama.',
       'Pengurusan pajak reklame untuk lokasi di Serang dikerjakan sendiri oleh Talenta sebagai bagian dari layanan.',
-      'Kunjungan ke workshop Senin–Sabtu 09.00–17.00 WIB; Minggu tutup, kunjungan dengan janji temu owner.',
+      'Kunjungan ke workshop Senin-Sabtu 08.00-17.00 WIB; Minggu tutup, kunjungan dengan janji temu owner.',
     ],
     proof: [
       'Eiger Adventure Store Serang Barat: neon box projecting dan banner tiang',
@@ -46,8 +46,8 @@ export const REGIONS: Region[] = [
     coverage: ['Kota Serang', 'Kabupaten Serang', 'Cikande', 'Kragilan', 'Ciruas', 'Anyer', 'Bojonegara', 'Pamarayan', 'Jawilan'],
     faqs: [
       { q: 'Bisa survei lokasi di Serang hari ini?', a: 'Jadwal survei diatur owner mengikuti antrean. Kirim alamat dan foto lokasi lewat WhatsApp agar kebutuhan Anda bisa dinilai dan dijadwalkan.' },
-      { q: 'Workshop boleh didatangi langsung?', a: 'Boleh pada jam kerja Senin–Sabtu 09.00–17.00 WIB. Hari Minggu tutup; kunjungan di luar jam tersebut dengan janji temu owner.' },
-      { q: 'Pemasangan di Kabupaten Serang yang jauh bisa?', a: 'Bisa. Kami melayani seluruh Banten termasuk daerah terpencil dengan biaya pemasangan yang dihitung transparan di penawaran.' },
+      { q: 'Workshop boleh didatangi langsung?', a: 'Boleh pada jam kerja Senin-Sabtu 08.00-17.00 WIB. Hari Minggu tutup; kunjungan di luar jam tersebut dengan janji temu owner.' },
+      { q: 'Pemasangan di Kabupaten Serang yang jauh bisa?', a: 'Bisa. Kami melayani seluruh Banten, dan biaya pemasangannya dihitung transparan di penawaran.' },
     ],
   },
   {
@@ -135,21 +135,21 @@ export const REGIONS: Region[] = [
     ],
   },
   {
-    slug: 'banten-selatan',
-    name: 'Banten Selatan',
-    title: 'Neon Box Banten Selatan: Pandeglang, Rangkasbitung, Malingping | Talenta',
+    slug: 'banten',
+    name: 'Banten',
+    title: 'Neon Box Banten: Serang, Cilegon, Tangerang, Pandeglang, Lebak | Talenta',
     description:
-      'Jasa neon box dan reklame untuk Pandeglang, Rangkasbitung, Malingping, Tanjung Lesung, Panimbang, dan Banten Selatan. Melayani daerah terpencil dengan biaya pemasangan. Talenta sejak 2008.',
-    h1: 'Neon Box & Reklame di Banten Selatan',
+      'Jasa neon box, huruf timbul, dan reklame untuk seluruh Banten: Serang, Cilegon, Tangerang, Tangerang Selatan, Rangkasbitung, Pandeglang, Malingping, Tanjung Lesung, dan Panimbang. Talenta sejak 2008.',
+    h1: 'Neon Box & Reklame di Banten',
     intro:
-      'Talenta Neon Box melayani Banten Selatan (Pandeglang, Rangkasbitung, Malingping, Tanjung Lesung, Panimbang, dan sekitarnya), termasuk daerah yang jauh dari kota besar. Sejak awal kami memang melayani seluruh Banten bahkan daerah terpencil, dengan biaya pemasangan yang dihitung terbuka. Produksi di Serang, pemasangan oleh tim kami sampai lokasi Anda.',
+      'Talenta Neon Box melayani seluruh Banten sebagai satu kesatuan wilayah: dari Serang, Cilegon, Tangerang, dan Tangerang Selatan di utara, sampai Rangkasbitung, Pandeglang, Malingping, Tanjung Lesung, dan Panimbang di selatan. Produksi dikerjakan di workshop Serang, pemasangan oleh tim kami sampai lokasi Anda, dengan biaya pemasangan yang dihitung terbuka di penawaran.',
     distance:
-      'Jarak dari Serang ke Banten Selatan bervariasi: Pandeglang dan Rangkasbitung umumnya 40–60 km, sedangkan Malingping, Tanjung Lesung, dan Panimbang bisa 90–120 km lebih dengan waktu tempuh beberapa jam mengikuti kondisi jalan. Karena itu penilaian awal dari foto/video lokasi sangat membantu.',
+      'Jarak dari workshop Serang bervariasi per titik: Cilegon umumnya di bawah satu jam, Tangerang 1,5-2 jam, Pandeglang dan Rangkasbitung 40-60 km, sedangkan Malingping, Tanjung Lesung, dan Panimbang bisa 90-120 km lebih dengan waktu tempuh beberapa jam mengikuti kondisi jalan. Penilaian awal dari foto/video lokasi membantu menentukan jadwal yang tepat.',
     mobilization:
-      'Biaya mobilisasi dan pemasangan ke Banten Selatan dihitung di penawaran mengikuti jarak, kondisi akses jalan, ukuran signage, dan apakah pemasangan bisa digabung dengan titik lain searah. Tidak ada biaya tersembunyi: semua masuk penawaran sebelum produksi.',
+      'Biaya mobilisasi dan pemasangan di Banten dihitung di penawaran mengikuti jarak, kondisi akses jalan, ukuran signage, dan apakah pemasangan bisa digabung dengan titik lain searah. Semua wilayah di Banten adalah prioritas bagi kami, dan tidak ada biaya tersembunyi: semua masuk penawaran sebelum produksi.',
     localNotes: [
       'Untuk kawasan wisata seperti Tanjung Lesung dan Panimbang, signage penginapan, restoran, dan usaha wisata terbantu neon box yang terbaca malam hari oleh pengunjung.',
-      'Material outdoor untuk area pesisir selatan disarankan tahan korosi; pilihan stainless dan finishing anti-karat dibahas di penawaran.',
+      'Material outdoor untuk area pesisir Banten disarankan tahan korosi; pilihan stainless dan finishing anti-karat dibahas di penawaran.',
       'Jadwal pemasangan jarak jauh direncanakan mengikuti cuaca dan kesiapan akses lokasi agar tim tidak bolak-balik.',
     ],
     proof: [
@@ -159,10 +159,12 @@ export const REGIONS: Region[] = [
       'TIKI Saketi: neon box',
       'SMKN 1 Gunungkencana: signage sekolah',
       'Kantor desa di Kabupaten Pandeglang: papan nama instansi desa',
+      'PLN UPT Cilegon dan Polres Cilegon: signage instansi',
+      'Eiger Adventure Store Serang Barat dan Polda Banten: signage retail dan instansi',
     ],
-    coverage: ['Pandeglang', 'Rangkasbitung', 'Malingping', 'Tanjung Lesung', 'Panimbang', 'Labuan', 'Cibaliung', 'Saketi', 'Menes', 'Bayah'],
+    coverage: ['Kota Serang', 'Kabupaten Serang', 'Cilegon', 'Kota Tangerang', 'Kabupaten Tangerang', 'Tangerang Selatan', 'Rangkasbitung', 'Pandeglang', 'Malingping', 'Tanjung Lesung', 'Panimbang', 'Labuan', 'Saketi', 'Menes', 'Bayah'],
     faqs: [
-      { q: 'Daerah saya jauh, apakah tetap dilayani?', a: 'Tetap dilayani. Kami melayani seluruh Banten termasuk daerah terpencil dengan biaya pemasangan. Kirim lokasi dan foto titik pasang agar biaya dan jadwal bisa dihitung akurat.' },
+      { q: 'Daerah saya jauh, apakah tetap dilayani?', a: 'Tetap dilayani. Kami melayani seluruh Banten, dan semua wilayah adalah prioritas bagi kami. Kirim lokasi dan foto titik pasang agar biaya dan jadwal bisa dihitung akurat.' },
       { q: 'Survei harus tatap muka?', a: 'Untuk lokasi jauh, penilaian awal cukup dari foto dan video lokasi. Survei tatap muka dilakukan bila pengukuran final membutuhkannya, sekalian dirangkai dengan jadwal pemasangan.' },
       { q: 'Signage untuk penginapan/restoran wisata bisa?', a: 'Bisa. Neon box dan huruf timbul LED membantu usaha wisata terlihat malam hari. Sampaikan konsep dan ukuran perkiraan Anda lewat WhatsApp.' },
     ],

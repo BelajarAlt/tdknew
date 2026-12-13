@@ -55,7 +55,7 @@ export const SERVICES: Service[] = [
     faqs: [
       { q: 'Berapa harga neon box?', a: 'Harga ditentukan ukuran, bahan muka (akrilik/flexi), jumlah sisi, jenis lampu, rangka, dan lokasi pemasangan. Kirim ukuran perkiraan dan foto lokasi lewat WhatsApp, owner akan menyampaikan penawarannya langsung. Rincian faktor harga ada di halaman Harga kami.' },
       { q: 'Neon box akrilik atau flexi, mana yang cocok?', a: 'Akrilik unggul di kerapian dan ketahanan warna untuk ukuran kecil–menengah. Flexi lebih ekonomis untuk bidang besar dan gambar full-color. Perbandingan lengkapnya ada di panduan kami.' },
-      { q: 'Apakah bisa pasang di luar Serang?', a: 'Bisa. Kami melayani seluruh Banten termasuk daerah terpencil dengan biaya pemasangan, DKI Jakarta, dan Jawa Barat. Penilaian awal untuk lokasi jauh bisa dari foto/video lokasi.' },
+      { q: 'Apakah bisa pasang di luar Serang?', a: 'Bisa. Kami melayani seluruh Banten, DKI Jakarta, dan Jawa Barat. Penilaian awal untuk lokasi jauh bisa dari foto/video lokasi.' },
       { q: 'Apakah pengurusan pajak reklame dibantu?', a: 'Ya, pengurusan pajak reklame dikerjakan sendiri oleh Talenta dan bisa termasuk dalam lingkup pekerjaan sesuai kesepakatan penawaran.' },
     ],
     related: ['neon-box-akrilik', 'neon-box-flexi', 'huruf-timbul', 'papan-nama'],
@@ -133,7 +133,7 @@ export const SERVICES: Service[] = [
   {
     slug: 'huruf-timbul',
     name: 'Huruf Timbul',
-    short: 'Stainless, kuningan, akrilik & LED backlit/frontlit',
+    short: 'Stainless, akrilik, galvanis, kuningan & LED backlit/frontlit',
     title: 'Jasa Huruf Timbul Serang: Stainless, Kuningan, Akrilik, LED | Talenta',
     description:
       'Pembuatan huruf timbul (3D letters) di Serang dan Banten: stainless, kuningan, akrilik, dan LED backlit/frontlit untuk toko, kantor, dan gedung. Penawaran via WhatsApp owner Talenta.',
@@ -153,8 +153,9 @@ export const SERVICES: Service[] = [
     ],
     options: [
       { label: 'Stainless', detail: 'Tahan karat, tampilan modern; finishing hairline atau mirror.' },
-      { label: 'Kuningan', detail: 'Warna emas klasik untuk kesan mewah dan heritage.' },
       { label: 'Akrilik', detail: 'Ringan, banyak warna, bisa dipadukan LED.' },
+      { label: 'Galvanis', detail: 'Plat galvanis dicat warna brand, kokoh untuk huruf besar.' },
+      { label: 'Kuningan', detail: 'Warna emas klasik untuk kesan mewah dan heritage.' },
       { label: 'LED backlit / frontlit', detail: 'Huruf menyala malam hari; backlit memberi efek cahaya di belakang huruf.' },
     ],
     process: processStd,
@@ -163,7 +164,7 @@ export const SERVICES: Service[] = [
       { q: 'Stainless atau akrilik, mana yang lebih awet?', a: 'Stainless unggul untuk outdoor jangka panjang. Akrilik lebih ringan dan fleksibel warna, cocok indoor atau outdoor dengan spesifikasi yang tepat. Rekomendasi diberikan setelah tahu lokasi pasang.' },
       { q: 'Pemasangan di dinding tinggi bisa?', a: 'Bisa, pemasangan di fasad dan ketinggian adalah pekerjaan rutin kami. Kebutuhan akses (tangga, scaffolding, crane) dinilai saat survei dan masuk perhitungan penawaran.' },
     ],
-    related: ['huruf-timbul-stainless', 'huruf-timbul-led', 'neon-box', 'reklame'],
+    related: ['huruf-timbul-stainless', 'huruf-timbul-akrilik', 'huruf-timbul-galvanis', 'huruf-timbul-led'],
   },
   {
     slug: 'huruf-timbul-stainless',
@@ -194,11 +195,11 @@ export const SERVICES: Service[] = [
     ],
     process: processStd,
     faqs: [
-      { q: 'Stainless benar-benar tidak berkarat?', a: 'Stainless berkualitas untuk signage dirancang tahan korosi outdoor. Grade dan ketebalan plat dibahas di penawaran sesuai lokasi (misalnya area dekat laut seperti Cilegon dan Banten Selatan).' },
+      { q: 'Stainless benar-benar tidak berkarat?', a: 'Stainless berkualitas untuk signage dirancang tahan korosi outdoor. Grade dan ketebalan plat dibahas di penawaran sesuai lokasi (misalnya area dekat laut seperti Cilegon dan pesisir Banten).' },
       { q: 'Huruf stainless bisa menyala?', a: 'Bisa dengan LED backlit: cahaya keluar dari belakang huruf membentuk halo di dinding. Muka huruf tetap stainless.' },
       { q: 'Perawatannya bagaimana?', a: 'Cukup dilap berkala dari debu. Untuk versi LED, kami jelaskan cara cek adaptor dan jalur kabel saat serah terima.' },
     ],
-    related: ['huruf-timbul', 'huruf-timbul-led', 'reklame', 'papan-nama'],
+    related: ['huruf-timbul', 'huruf-timbul-galvanis', 'huruf-timbul-led', 'reklame'],
   },
   {
     slug: 'huruf-timbul-led',
@@ -233,7 +234,79 @@ export const SERVICES: Service[] = [
       { q: 'Kalau satu huruf mati, harus bongkar semua?', a: 'Tidak. Modul LED per huruf bisa diganti satuan. Kami juga melayani perbaikan/servis signage.' },
       { q: 'Backlit atau frontlit yang lebih bagus?', a: 'Frontlit paling terbaca dari jauh. Backlit lebih premium dan tidak menyilaukan. Banyak klien memilih backlit untuk kantor/klinik dan frontlit untuk retail.' },
     ],
-    related: ['huruf-timbul', 'huruf-timbul-stainless', 'neon-box', 'neon-flex'],
+    related: ['huruf-timbul', 'huruf-timbul-akrilik', 'huruf-timbul-stainless', 'neon-box'],
+  },
+  {
+    slug: 'huruf-timbul-akrilik',
+    name: 'Huruf Timbul Akrilik',
+    short: 'Ringan, warna fleksibel, bisa menyala LED',
+    title: 'Huruf Timbul Akrilik Serang: Warna Brand dan LED | Talenta',
+    description:
+      'Pembuatan huruf timbul akrilik di Serang dan Banten: huruf 3D ringan dengan warna mengikuti brand, bisa dipadukan LED backlit/frontlit. Dibuat dan dipasang Talenta Neon Box sejak 2008.',
+    h1: 'Huruf Timbul Akrilik',
+    intro:
+      'Huruf timbul akrilik adalah huruf tiga dimensi dari bahan akrilik yang ringan dan fleksibel warna, cocok untuk logo yang ingin tampil persis warna brandnya. Talenta Neon Box membuat huruf timbul akrilik untuk toko, klinik, kafe, dan kantor di Serang, Banten, Jakarta, dan Jawa Barat, termasuk versi menyala dengan LED.',
+    what: [
+      'Akrilik dipotong mengikuti bentuk huruf dan logo, lalu dibentuk menjadi huruf timbul dengan kedalaman yang disesuaikan.',
+      'Warna mengikuti identitas brand: akrilik warna solid, akrilik susu yang menyala merata, atau permukaan dicetak sesuai desain.',
+      'Dapat dipadukan modul LED di dalam huruf (frontlit) atau di belakang huruf (backlit) agar terbaca malam hari.',
+      'Bobotnya ringan dibanding huruf plat logam, sehingga pemasangan di dinding interior dan fasad ringan lebih mudah.',
+    ],
+    suitable: [
+      'Toko dan outlet yang ingin huruf persis warna logo brand',
+      'Klinik, salon, dan kafe yang mengutamakan tampilan bersih dan modern',
+      'Signage indoor: lobi, resepsionis, dinding etalase',
+      'Huruf menyala LED dengan muka warna terang',
+    ],
+    options: [
+      { label: 'Akrilik warna solid', detail: 'Warna mengikuti brand, tampilan bersih tanpa cahaya dari dalam.' },
+      { label: 'Akrilik susu + LED frontlit', detail: 'Muka huruf menyala merata, terbaca jelas malam hari.' },
+      { label: 'Akrilik + LED backlit', detail: 'Cahaya keluar di belakang huruf membentuk halo di dinding.' },
+      { label: 'Akrilik mirror / metalik', detail: 'Permukaan mengkilap menyerupai logam untuk kesan premium dengan bobot ringan.' },
+    ],
+    process: processStd,
+    faqs: [
+      { q: 'Huruf akrilik cocok untuk outdoor?', a: 'Bisa, dengan pilihan akrilik dan konstruksi yang sesuai untuk pemakaian luar. Untuk fasad yang terpapar cuaca penuh bertahun-tahun, kami sampaikan perbandingan akrilik dan bahan plat logam di penawaran.' },
+      { q: 'Warna huruf bisa sama persis dengan logo saya?', a: 'Umumnya bisa mendekati warna brand dengan pilihan akrilik warna atau cetak permukaan. Kirim file logo agar pilihan warnanya bisa dicocokkan sebelum produksi.' },
+      { q: 'Perawatannya bagaimana?', a: 'Cukup dilap berkala dengan kain lembut. Untuk versi LED, kami jelaskan cara memeriksa adaptor dan modul lampu saat serah terima.' },
+    ],
+    related: ['huruf-timbul', 'huruf-timbul-led', 'huruf-timbul-galvanis', 'neon-box-akrilik'],
+  },
+  {
+    slug: 'huruf-timbul-galvanis',
+    name: 'Huruf Timbul Galvanis',
+    short: 'Plat galvanis dicat warna brand, kuat dan ekonomis',
+    title: 'Huruf Timbul Galvanis Serang: Kuat, Dicat Warna Brand | Talenta',
+    description:
+      'Pembuatan huruf timbul galvanis di Serang dan Banten: plat galvanis dibentuk per huruf lalu dicat warna brand, kuat untuk fasad outdoor. Dibuat dan dipasang Talenta Neon Box.',
+    h1: 'Huruf Timbul Galvanis',
+    intro:
+      'Huruf timbul galvanis adalah huruf tiga dimensi dari plat galvanis yang dibentuk mengikuti huruf dan logo, kemudian dicat sesuai warna brand. Talenta Neon Box membuat huruf timbul galvanis untuk fasad toko, ruko, dan gedung di Banten, Jakarta, dan Jawa Barat, termasuk huruf berukuran besar yang membutuhkan struktur plat yang kokoh.',
+    what: [
+      'Plat galvanis dipotong dan dibentuk per huruf, disambung menjadi huruf timbul dengan kedalaman mengikuti ukuran dan kebutuhan tampilan.',
+      'Permukaan dicat warna brand dengan finishing dof atau glossy, sehingga huruf besar tetap terbaca sebagai identitas usaha.',
+      'Struktur plat memberi kekakuan yang baik untuk huruf berukuran besar di fasad dan atap bangunan.',
+      'Dapat dipadukan LED backlit agar siluet huruf menyala di malam hari tanpa mengubah warna muka huruf.',
+    ],
+    suitable: [
+      'Fasad ruko dan toko dengan huruf berukuran besar',
+      'Nama usaha di atap atau dinding gedung',
+      'Brand yang ingin huruf warna solid dalam ukuran besar',
+      'Signage outdoor yang membutuhkan struktur huruf kokoh',
+    ],
+    options: [
+      { label: 'Galvanis cat warna brand', detail: 'Warna dicat mengikuti identitas usaha, finishing dof atau glossy.' },
+      { label: 'Galvanis + LED backlit', detail: 'Halo cahaya di belakang huruf untuk tampilan malam hari.' },
+      { label: 'Huruf besar fasad/atap', detail: 'Struktur dan rangka disesuaikan dengan ukuran huruf dan titik pasang.' },
+      { label: 'Galvanis kombinasi akrilik', detail: 'Badan huruf galvanis dengan muka akrilik menyala untuk efek frontlit.' },
+    ],
+    process: processStd,
+    faqs: [
+      { q: 'Galvanis dan stainless, apa bedanya?', a: 'Galvanis adalah plat berlapis yang dicat warna brand, kuat dan lebih ekonomis untuk huruf besar berwarna. Stainless tampil sebagai logam asli tanpa cat dan unggul untuk kesan premium jangka panjang. Rekomendasi diberikan setelah tahu ukuran dan lokasi pasang.' },
+      { q: 'Cat huruf galvanis awet di outdoor?', a: 'Dengan persiapan permukaan dan cat outdoor yang tepat, huruf galvanis dirancang untuk pemakaian luar. Pilihan sistem cat dibahas di penawaran mengikuti lokasi dan paparan cuaca.' },
+      { q: 'Huruf galvanis bisa menyala?', a: 'Bisa dengan LED backlit di belakang huruf, atau kombinasi muka akrilik frontlit. Bentuk dan warna muka huruf tetap mengikuti desain brand Anda.' },
+    ],
+    related: ['huruf-timbul', 'huruf-timbul-stainless', 'huruf-timbul-akrilik', 'reklame'],
   },
   {
     slug: 'reklame',
@@ -266,7 +339,7 @@ export const SERVICES: Service[] = [
     process: processStd,
     faqs: [
       { q: 'Apakah Talenta mengurus pajak reklame?', a: 'Ya, pengurusan pajak reklame dikerjakan sendiri oleh Talenta. Ruang lingkupnya dibahas di penawaran mengikuti ketentuan daerah lokasi pemasangan.' },
-      { q: 'Videotron dan branding kendaraan bisa?', a: 'Saat ini branding kendaraan dan videotron kami kerjakan melalui mitra terpilih yang dikoordinasikan Talenta, agar Anda tetap satu pintu. Layanan inti kami, neon box, huruf timbul, reklame, dikerjakan sendiri.' },
+      { q: 'Apakah reklame bisa dibuat bercahaya?', a: 'Bisa. Papan nama dan reklame dapat dibuat bercahaya dengan model neon box atau huruf timbul LED, tergantung ukuran, posisi pasang, dan kebutuhan keterbacaan malam hari.' },
       { q: 'Bisa pasang reklame di luar Banten?', a: 'Bisa, kami melayani DKI Jakarta dan Jawa Barat selain seluruh Banten. Biaya mobilisasi dan pemasangan dihitung transparan di penawaran.' },
     ],
     related: ['papan-nama', 'neon-box', 'huruf-timbul', 'neon-flex'],

@@ -2,16 +2,16 @@
 import Layout from '../layouts/Layout.astro';
 import { WA_DEFAULT, SITE_URL } from '../config';
 const faqs = [
-  { q: 'Talenta Neon Box itu perusahaan apa?', a: 'CV. Talenta Daya Kreasi, dikenal sebagai Talenta Neon Box, adalah jasa pembuatan dan pemasangan neon box, huruf timbul, reklame, dan signage dari Serang, Banten, berdiri sejak 2008 dan telah melayani ribuan klien.' },
-  { q: 'Wilayah mana saja yang dilayani?', a: 'Seluruh Banten termasuk daerah terpencil dengan biaya pemasangan, DKI Jakarta, dan Jawa Barat. Prioritas: Kota & Kabupaten Serang, Cilegon, Kota & Kabupaten Tangerang, Tangerang Selatan, Rangkasbitung, Pandeglang, Banten Selatan (termasuk Malingping, Tanjung Lesung, Panimbang), dan Jakarta.' },
+  { q: 'Talenta Neon Box itu perusahaan apa?', a: 'CV. Talenta Daya Kreasi, dikenal sebagai Talenta Neon Box, adalah jasa pembuatan dan pemasangan neon box, huruf timbul, reklame, dan signage dari Serang, Banten, berdiri sejak 2008 dan telah melayani 1.000+ klien dari UMKM sampai brand besar dan instansi, dengan harga bersaing dan hasil yang tahan lama.' },
+  { q: 'Wilayah mana saja yang dilayani?', a: 'Seluruh Banten sebagai satu kesatuan wilayah (Kota & Kabupaten Serang, Cilegon, Kota & Kabupaten Tangerang, Tangerang Selatan, Rangkasbitung, Pandeglang, Malingping, Tanjung Lesung, dan Panimbang), DKI Jakarta, dan Jawa Barat. Semua wilayah adalah prioritas bagi kami.' },
   { q: 'Berapa harga neon box atau huruf timbul?', a: 'Harga ditentukan ukuran, bahan, lampu, rangka, dan lokasi pemasangan, sehingga penawaran disampaikan langsung oleh owner melalui WhatsApp setelah spesifikasi jelas. Gunakan estimator di halaman Harga untuk menyusun spesifikasi Anda.' },
   { q: 'Bagaimana cara memesan?', a: 'Chat WhatsApp ke 0818-767-999 dengan jenis signage, ukuran perkiraan, foto lokasi, dan target tanggal. Owner akan membalas dengan pertanyaan lanjutan dan penawarannya.' },
   { q: 'Apakah bisa survei lokasi dulu?', a: 'Bisa. Untuk Serang dan sekitarnya survei tatap muka mudah dijadwalkan. Untuk lokasi jauh, penilaian awal dilakukan dari foto/video lokasi, lalu survei tatap muka untuk pengukuran final bila diperlukan.' },
   { q: 'Apakah pengurusan pajak reklame dibantu?', a: 'Ya, pengurusan pajak reklame dikerjakan sendiri oleh Talenta dan bisa termasuk dalam lingkup pekerjaan sesuai ketentuan daerah lokasi pemasangan.' },
-  { q: 'Layanan apa saja yang dikerjakan sendiri?', a: 'Neon box, huruf timbul, reklame, papan nama, neon flex, desain, survei, pemasangan, perbaikan/servis, dan pengurusan pajak reklame dikerjakan sendiri. Branding kendaraan dan videotron saat ini melalui mitra terpilih yang dikoordinasikan Talenta.' },
+  { q: 'Layanan apa saja yang dikerjakan sendiri?', a: 'Neon box, huruf timbul stainless, akrilik, galvanis, dan LED, reklame, papan nama, neon flex, desain, survei, pemasangan, perbaikan/servis, dan pengurusan pajak reklame dikerjakan sendiri oleh tim Talenta di workshop Serang.' },
   { q: 'Apakah bisa memperbaiki neon box lama?', a: 'Bisa. Kami melayani perbaikan dan servis signage, termasuk ganti modul LED, adaptor, muka flexi/akrilik, dan perapian kabel. Kirim foto kondisi signage Anda untuk dinilai.' },
-  { q: 'Di mana alamat workshop dan jam kerjanya?', a: 'Jalan Trip Jamaksari Gang Merpati Nomor 25 Cinanggung, Serang, Banten. Jam kerja Senin-Sabtu 09.00-17.00 WIB; Minggu tutup, kunjungan dengan janji temu owner.' },
-  { q: 'Apakah Talenta pernah mengerjakan brand besar?', a: 'Ya. Portofolio foto kami memuat pekerjaan untuk Es Teh Indonesia, Mixue, DAP/PT Era National Totalindo, PLN, Bank BJB, Pertamina Gas Negara, Eiger, TIKI, Artha Jaya, dan Polda Banten, selain ribuan klien lain sejak 2008.' },
+  { q: 'Di mana alamat workshop dan jam kerjanya?', a: 'Jalan Trip Jamaksari Gang Merpati Nomor 25 Cinanggung, Serang, Banten. Jam kerja Senin-Sabtu 08.00-17.00 WIB; Minggu tutup, kunjungan dengan janji temu owner.' },
+  { q: 'Apakah Talenta pernah mengerjakan brand besar?', a: 'Ya. Portofolio foto kami memuat pekerjaan untuk Es Teh Indonesia, Mixue, DAP/PT Era National Totalindo, PLN, Bank BJB, Pertamina Gas Negara, Eiger, TIKI, Artha Jaya, dan Polda Banten, selain 1.000+ klien lain sejak 2008.' },
 ];
 const faqSchema = {
   '@type': 'FAQPage',
@@ -45,7 +45,7 @@ const faqSchema = {
       <h2>Pertanyaan Anda belum terjawab?</h2>
       <p>Tanyakan langsung ke owner lewat WhatsApp, sekalian sampaikan kebutuhan signage Anda.</p>
       <div class="contact-actions">
-        <a class="btn btn-light" href={WA_DEFAULT} target="_blank" rel="noopener">Tanya owner via WhatsApp</a>
+        <a class="btn btn-wa" href={WA_DEFAULT} target="_blank" rel="noopener"><svg class="wa-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1 2.9 1.2 3.1c.1.2 2 3.2 5 4.4.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.4M12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.8 9.8 0 1 1 8.3 4.6m0-21.6C5.5.2.2 5.5.2 12c0 2.1.6 4.1 1.6 5.9L.1 24l6.3-1.7A11.8 11.8 0 1 0 12 .2"/></svg>Tanya owner via WhatsApp</a>
       </div>
     </div>
   </section>

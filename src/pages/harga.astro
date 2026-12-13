@@ -30,7 +30,7 @@ import { WA_NUMBER } from '../config';
           <tr><th scope="row">Lampu dan kelistrikan</th><td>Jumlah modul LED, adaptor, dan kebutuhan cahaya merata memengaruhi biaya dan keawetan.</td></tr>
           <tr><th scope="row">Rangka dan struktur</th><td>Rangka dinding, tiang, atau struktur di ketinggian gedung berbeda kebutuhan materialnya.</td></tr>
           <tr><th scope="row">Lokasi dan akses pemasangan</th><td>Jarak dari Serang, ketinggian pasang, kebutuhan scaffolding/crane, dan jam kerja lokasi.</td></tr>
-          <tr><th scope="row">Desain dan pajak reklame</th><td>Kompleksitas desain/logo dan pengurusan pajak reklame daerah setempat.</td></tr>
+          <tr><th scope="row">Desain dan logo</th><td>Kompleksitas desain, detail logo, dan jumlah warna yang harus diproduksi.</td></tr>
         </tbody>
       </table>
     </div>
@@ -51,6 +51,7 @@ import { WA_NUMBER } from '../config';
         <option>Huruf timbul stainless</option>
         <option>Huruf timbul kuningan</option>
         <option>Huruf timbul akrilik</option>
+        <option>Huruf timbul galvanis</option>
         <option>Huruf timbul LED</option>
         <option>Papan nama</option>
         <option>Reklame / billboard / baliho</option>
@@ -90,7 +91,7 @@ import { WA_NUMBER } from '../config';
       <label for="catatan"><span class="field-num">08</span><span class="spec-label">Catatan tambahan</span></label>
       <textarea id="catatan" name="catatan" rows="3" placeholder="Tulisan/logo yang mau ditampilkan, tinggi pemasangan, kebutuhan khusus"></textarea>
       <p class="form-note">Setelah menekan tombol, WhatsApp akan terbuka dengan pesan terisi. Lampirkan foto lokasi di chat tersebut agar penawaran lebih akurat. Data Anda hanya dipakai untuk penawaran.</p>
-      <button class="btn" type="submit">Kirim spesifikasi ke WhatsApp owner</button>
+      <button class="btn btn-wa" type="submit"><svg class="wa-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1 2.9 1.2 3.1c.1.2 2 3.2 5 4.4.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.4M12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.8 9.8 0 1 1 8.3 4.6m0-21.6C5.5.2.2 5.5.2 12c0 2.1.6 4.1 1.6 5.9L.1 24l6.3-1.7A11.8 11.8 0 1 0 12 .2"/></svg>Kirim spesifikasi ke WhatsApp owner</button>
     </form>
   </section>
 
@@ -100,9 +101,9 @@ import { WA_NUMBER } from '../config';
       <div class="ruler" aria-hidden="true"></div>
     </div>
     <div class="faq-list">
-      <div class="faq-item"><h3>Kenapa tidak ada daftar harga per meter?</h3><p>Karena dua signage dengan ukuran sama bisa berbeda jauh biayanya tergantung bahan, lampu, rangka, dan akses pasang. Daftar harga generik sering menyesatkan; penawaran dari owner setelah spesifikasi jelas jauh lebih akurat.</p></div>
+      <div class="faq-item"><h3>Bagaimana cara mendapatkan detail harga dari kebutuhan saya?</h3><p>Hubungi WhatsApp owner di 0818-767-999, lalu sebutkan jenis signage yang dibutuhkan, ukuran perkiraan, bahan atau tampilan yang diinginkan, dan lokasi pemasangan. Foto lokasi akan sangat membantu. Owner akan membalas dengan detail harga dan penawaran terbaik untuk kebutuhan Anda. Anda juga bisa memakai lembar ukur spesifikasi di atas agar pesannya tersusun rapi.</p></div>
       <div class="faq-item"><h3>Apakah konsultasi dan survei awal berbayar?</h3><p>Konsultasi lewat WhatsApp dan penilaian awal dari foto lokasi tidak dipungut biaya. Survei tatap muka dijadwalkan mengikuti kebutuhan dan lokasi.</p></div>
-      <div class="faq-item"><h3>Apakah harga sudah termasuk pemasangan dan pajak reklame?</h3><p>Penawaran kami jelaskan rinciannya: produksi, pemasangan, mobilisasi, dan apakah pengurusan pajak reklame termasuk. Tidak ada biaya tersembunyi.</p></div>
+      <div class="faq-item"><h3>Apakah harga sudah termasuk pemasangan?</h3><p>Penawaran kami jelaskan rinciannya: produksi, pemasangan, dan mobilisasi ke lokasi Anda. Tidak ada biaya tersembunyi, semua disepakati sebelum produksi dimulai.</p></div>
     </div>
   </section>
   <script define:vars={{ WA_NUMBER }}>

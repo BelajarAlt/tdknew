@@ -77,3 +77,67 @@ URL, struktur halaman, canonical https://talentaneonbox.vercel.app (terverifikas
 - Angka performa (Lighthouse, Web Vitals) tidak diukur dalam sesi ini.
 - Klik-through diverifikasi lewat preview HTTP dan crawl dist, bukan klik manual di browser fisik.
 - Foto proyek asli masih menunggu ekspor dari Canva; slotnya berlabel jujur dan ruangnya sudah dicadangkan dengan aspect-ratio.
+
+---
+
+# Putaran Revisi Pemilik, 13 Desember 2026 (malam)
+
+Revisi besar atas arahan Ma: hero 3D interaktif, logo resmi TDK, jam mengikuti Google Maps, posisi "murah berkualitas", carousel proyek, bagian klien dan ulasan Google asli, dua layanan baru, penggabungan wilayah Banten, dan penyesuaian FAQ harga. Design Read tetap: workshop-editorial, dial ENERGY 2 / RHYTHM 3 / MOTION 1, dengan satu pengecualian gerak yang disengaja: simulasi 3D hero adalah demo produk (signage menyala adalah produknya), bukan dekorasi.
+
+Verifikasi putaran ini: `npm run build` sukses (29 halaman). Preview lokal: /, /layanan/, /layanan/huruf-timbul-akrilik/, /layanan/huruf-timbul-galvanis/, /wilayah/banten/, /wilayah/, /harga/, /proyek/ semua 200. Pemeriksaan dist: 0 file berisi "09.00", "24 ulasan", "terpencil", "mitra terpilih", "Banten Selatan", "banten-selatan", "09:00", "Cara kerja bengkel", dan 0 karakter em dash. Satu H1 dan title unik di 29 dari 29 halaman, canonical di semua halaman. vercel.json valid (redirect permanen /wilayah/banten-selatan dan /wilayah/banten-selatan/ ke /wilayah/banten/).
+
+## Block 1: Hard Gate
+
+- R-02 PASS: grep em dash atas dist = 0 file.
+- R-03 PASS: carousel memakai viewport overflow hidden dan slide 100% lebar; hero 3D memakai aspect-ratio tetap (16/10, 4/3 mobile) tanpa layout shift; grid klien dan ulasan runtuh ke satu kolom di bawah 760px; tombol toggle dan carousel min-height 44px.
+- R-17 PASS: angka yang ditampilkan berasal dari sumber nyata: rating Google 4.8 (tanpa jumlah ulasan, sesuai arahan Ma), tahun 2008, dan 1.000+ klien dari pernyataan Ma. Tidak ada statistik karangan.
+- R-18 PASS: ulasan yang ditampilkan adalah ulasan Google asli dari listing Maps (enam kutipan persis, rating 5, nama dan label waktu apa adanya, ditautkan ke Google Maps). Ulasan akun owner sendiri tidak ditampilkan. Tidak ada avatar atau nama karangan.
+- R-23 PASS: logo memakai aset resmi dari Ma (logo-tdk.png transparan, ikon 192/512, apple-touch-icon). Simulasi 3D adalah demo produk yang diminta pemilik, bukan aset identitas karangan. Foto proyek tetap slot berlabel jujur.
+- R-24 PASS: nav tidak berubah dan semua tujuan ada. Tautan wilayah lama /wilayah/banten-selatan/ diganti /wilayah/banten/ di seluruh tautan internal, ditambah redirect permanen di vercel.json untuk URL lama.
+- R-25 PASS: tombol WhatsApp hijau #25D366 dengan teks #0B3D2E = 6.15:1; keadaan hover #1EBE5D = 4.98:1; bintang copper gelap di krem = 5.15:1. Kontras lain tidak berubah dari putaran sebelumnya.
+- R-26 PASS: toggle 3D mengubah keadaan scene (aria-pressed berganti, live region mengumumkan); carousel sebelumnya/berikutnya/indikator/geser/panah keyboard mengubah slide dan penghitung; semua CTA WhatsApp menuju wa.me/62818767999 dengan ikon resmi; estimator dan formulir kontak tetap menyusun pesan WhatsApp.
+- R-27 PASS: keadaan kosong jujur: slot foto berlabel, bagian ulasan hanya tampil bila data ulasan berisi. Keadaan gagal WebGL ditangani panel statis menyala dengan pesan jujur. Loading 3D tidak memblokir teks: panel statis tampil lebih dulu.
+- R-28 PASS: FAQ harga diganti pertanyaan nyata pelanggan ("Bagaimana cara mendapatkan detail harga dari kebutuhan saya?") dengan jawaban langkah kontak WhatsApp. Pertanyaan pajak reklame di FAQ harga dihapus sesuai arahan pemilik; panduan izin dan pajak tetap sebagai artikel terpisah.
+- R-32 PASS: toggle dan carousel adalah button native, dapat dioperasikan Tab/Enter/Space, carousel juga menerima ArrowLeft/ArrowRight saat fokus di dalamnya. Indikator fokus global tetap berlaku. Canvas tidak memerangkap keyboard.
+- R-33 PASS: seluruh perubahan ditulis di source Astro. Transformasi massal tombol WhatsApp dilakukan sekali lalu diverifikasi per file (14 tombol btn-wa terverifikasi di source dan dist).
+- R-34 PASS: tidak ada toggle tema. Toggle hero adalah keadaan signage, bukan tema situs.
+- R-35 PASS: build dijalankan sukses; preview lokal 8 halaman uji 200; toggle 3D dan carousel diverifikasi lewat inspeksi kode hasil build (canvas data-hero-sign, dua tombol keadaan, chunk three terpisah sebagai lazy import, handler carousel dan penghitung ada di dist). Browser fisik tidak tersedia di sesi ini, jadi keseimbangan cahaya 3D belum terverifikasi visual dan dinyatakan apa adanya.
+- R-36 PASS: klaim "murah berkualitas", "penawaran terbaik", "tahan lama", dan "1.000+ klien" adalah kata-kata pemilik sendiri. Rating 4.8 dan enam ulasan berasal dari listing Google Maps asli.
+- R-37 PASS: DESIGN.md tetap menjadi arah; revisi ini mengikuti arahan eksplisit pemilik (logo resmi, palet yang sama, posisi murah berkualitas). Warna hijau WhatsApp pada CTA adalah identitas kanal yang diminta pemilik, alasan tertulis di CSS.
+- R-38 PASS: tidak ada konten karangan baru. Dua layanan baru (huruf timbul akrilik dan galvanis) ditulis faktual umum tanpa angka teknis karangan. Ulasan adalah kutipan asli. Wilayah Banten digabung apa adanya dengan bukti proyek yang sama.
+- R-39 PASS: canvas role="img" dengan aria-label yang berganti mengikuti keadaan dan teks sr-only penjelasan perbandingan; tombol toggle aria-pressed; carousel aria-roledescription slide, indikator aria-label per studi kasus, penghitung aria-live polite; bintang ulasan role="img" aria-label rating; logo dekoratif alt kosong karena wordmark teks di sampingnya memberi nama; ikon WhatsApp aria-hidden dengan teks tombol terlihat. Gerak berhenti di prefers-reduced-motion (3D satu frame statis, transisi carousel dimatikan). lang, title unik, landmark, satu h1 tetap terverifikasi.
+- R-40 PASS: gambar logo dan ikon punya width/height eksplisit. Three.js dimuat malas lewat dynamic import saat hero masuk viewport (chunk terpisah di dist/_astro, sekitar 195 KB gzip JS + font 22 KB gzip), tidak memblokir teks hero yang tetap HTML. Canvas dirender hanya saat terlihat. Angka performa: tidak diukur, tidak dilaporkan.
+
+## Block 2: Purpose-Gate
+
+- R-01 PASS: glow hanya pada signage 3D di hero, karena produknya sendiri yang menyala. Tidak ada gradien dekoratif baru; tumpahan cahaya trotoar adalah simulasi cahaya signage.
+- R-04 PASS: ikon satu-satunya adalah glyph WhatsApp resmi pada CTA WhatsApp, relevan langsung dengan aksinya. Bintang ulasan adalah penanda rating Google yang nyata.
+- R-06 PASS: Barlow Condensed + Barlow tetap, alasan sama seperti DESIGN.md.
+- R-07 PASS: tidak ada pola latar baru. Motif penggaris ukur tetap satu-satunya tekstur, dengan alasan yang sama.
+- R-08 PASS: tidak ada panah dekoratif baru. Tombol carousel berlabel teks "Sebelumnya/Berikutnya".
+- R-09 PASS: tidak ada badge atau pill baru. Label "Contoh nyala" adalah keterangan spec pada visual, bukan badge di atas headline.
+- R-10/R-12/R-13 PASS: tanpa glassmorphism; bayangan tetap hanya panel hero; glow hanya signage 3D.
+- R-14 PASS: studi kasus kini carousel editorial satu slide, bukan grid kartu. Kelompok klien adalah ledger nama teks, ulasan adalah kutipan bergaris; komposisi antar section tetap bervariasi.
+- R-19 PASS: gerak baru hanya transisi nyala signage 600ms, drag kamera terbatas, dan geser carousel, semuanya atas permintaan interaksi pengguna. MOTION tetap 1 di luar demo produk hero.
+- R-22 PASS: tidak ada ilustrasi generik. Visual hero adalah simulasi produk tiga dimensi, bukan ilustrasi stok.
+
+## Block 3: Liveliness
+
+- Dials eksplisit: ENERGY 2 / RHYTHM 3 / MOTION 1, konsisten. Satu titik fokus per layar: H1 dan signage menyala di hero. Whitespace struktural tetap. Satu aksen disengaja: copper pada garis dan tepi, hijau WhatsApp hanya pada CTA WhatsApp. Motif identitas: penggaris ukur, huruf condensed, dan kini logo TDK resmi emas. Design Read dinyatakan sebelum generasi dan tidak berubah.
+
+## Block 4: Craftsmanship & Quality Locks
+
+- C-1 PASS: keputusan baru punya alasan tertulis: logo resmi untuk identitas, hijau WhatsApp agar CTA dikenali seketika, carousel agar 10 studi kasus terbaca tanpa halaman panjang, penggabungan Banten agar wilayah tidak terpecah, jam 08.00 mengikuti Google Maps agar konsisten dengan listing.
+- C-2 PASS: semua elemen interaktif berfungsi (toggle 3D, carousel, formulir, tautan).
+- C-3 PASS: section baru (klien, ulasan) ada karena konten nyata pemilik: daftar klien terbukti portofolio dan ulasan Google asli.
+- C-4 PASS: fallback WebGL, reduced-motion, mobile 4/3, dan keyboard ditangani. Keseimbangan cahaya 3D belum terverifikasi visual di browser fisik (catatan jujur R-35).
+- C-5 PASS: bukti di atas klaim: ulasan asli tertaut, studi kasus nyata, rating 4.8 tanpa jumlah ulasan sesuai arahan pemilik.
+- R-05 PASS: struktur bukan template: hero demo produk, indeks bernomor, carousel ledger, kelompok klien, kutipan ulasan, prosedur bergaris, tabel wilayah.
+- R-11 PASS: radius 2px konsisten; pill hanya tombol WhatsApp melayang.
+- R-15 PASS: CTA spesifik ("Minta penawaran via WhatsApp", "Kirim spesifikasi ke WhatsApp owner").
+- R-16 PASS: tidak ada buzzword. Frasa "murah berkualitas" dan "penawaran terbaik" adalah bahasa pemilik yang spesifik untuk pasar UMKM, bukan jargon AI.
+- R-20 PASS: identitas menguat: logo TDK resmi, tipografi signage, simulasi fasad malam yang hanya masuk akal untuk bisnis signage.
+- R-21 PASS: tema terang krem dengan panel teal malam pada hero adalah pilihan brand; tidak ada dark mode dipaksakan.
+- R-29 PASS: palet inti tetap teal, copper, tan, krem; hijau WhatsApp adalah warna kanal CTA, bukan warna palet halaman.
+- R-30 PASS: tidak meniru produk populer mana pun.
+- R-31 PASS: alasan tiap keputusan besar tertulis di DESIGN.md, komentar CSS, dan laporan ini.

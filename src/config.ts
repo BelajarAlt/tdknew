@@ -11,7 +11,7 @@ export const BRAND_NAME = 'Talenta Neon Box';
 export const TAGLINE = 'Neon box, huruf timbul & reklame dari Serang sejak 2008';
 export const ADDRESS = 'Jalan Trip Jamaksari Gang Merpati Nomor 25 Cinanggung, Serang, Banten';
 export const ADDRESS_SHORT = 'Cinanggung, Serang, Banten';
-export const HOURS_TEXT = 'Senin–Sabtu 09.00–17.00 WIB';
+export const HOURS_TEXT = 'Senin-Sabtu 08.00-17.00 WIB';
 export const SUNDAY_TEXT = 'Minggu tutup, kunjungan dengan janji temu owner';
 export const MAPS_URL = 'https://maps.app.goo.gl/j1Gf9uj3VyZ6h7wPA';
 export const MAPS_EMBED =
@@ -20,7 +20,6 @@ export const MAPS_EMBED =
   '&output=embed';
 export const FOUNDED = 2008;
 export const GOOGLE_RATING = '4.8';
-export const GOOGLE_REVIEWS = 24;
 
 export const AREAS = [
   'Kota Serang',
@@ -35,8 +34,48 @@ export const AREAS = [
   'Malingping',
   'Tanjung Lesung',
   'Panimbang',
-  'Banten Selatan',
   'Jawa Barat',
+];
+
+// Klien brand dan franchise yang terbukti di portofolio foto Talenta.
+export const BRAND_CLIENTS = [
+  'Es Teh Indonesia',
+  'Mixue',
+  'Bee Crepes',
+  'DAP',
+  'Eiger',
+  'TIKI',
+  'FDR',
+  'Indomie',
+  'Janji Jiwa',
+  'Kopi Lain Hati',
+  'Tomoro Coffee',
+  'Ayam Geprek Juara',
+  'Ai-CHA',
+  'Xie Boba',
+  "d'BestO",
+  'Hisana',
+  'foodpedia',
+  'Kimia Farma',
+  'Forbis Hotel',
+  'Artha Jaya',
+  'JNE',
+  'J&T Cargo',
+];
+
+// Klien instansi dan perusahaan yang terbukti di portofolio foto Talenta.
+export const INSTITUTION_CLIENTS = [
+  'PLN',
+  'Bank BJB',
+  'BPJS Ketenagakerjaan',
+  'Pertamina Gas Negara',
+  'Polda Banten',
+  'Polres Cilegon',
+  'Kodim 0602 Serang',
+  'Kemenkumham Kanwil Banten',
+  'SMKN 3 Kota Serang',
+  'SMKN 1 Gunungkencana',
+  'Bogor Botanical Garden Zoo',
 ];
 
 // Klien unggulan yang terbukti di portofolio foto Talenta (carousel "TALENTA PORTO").
