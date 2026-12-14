@@ -106,6 +106,111 @@ export function fitDistance(
   return required;
 }
 
+// Framing dalam pita vertikal NDC asimetris [bandBottom, bandTop].
+// Dipakai panggung potret: subjek harus duduk di area terlihat di
+// atas panel caption (misalnya bandTop 0.92, bandBottom -0.24 untuk
+// 62 persen atas layar), bukan terpusat di seluruh viewport.
+// Target kamera digeser sejauh shiftY sepanjang sumbu up kamera;
+// geseran itu tidak mengubah kedalaman (up tegak lurus toward),
+// jadi syarat vertikal untuk sudut (x, y, z) menjadi
+//   bandBottom * (d - z) * tanHalf <= y - shiftY
+//     <= bandTop * (d - z) * tanHalf.
+// Jarak minimum diturunkan dari syarat berpasangan antar sudut
+// (interval shiftY yang layak harus tidak kosong) dan syarat
+// horizontal marginX seperti fitDistance. Mengembalikan jarak dan
+// shiftY di tengah interval layak pada jarak itu.
+export interface BandFit {
+  distance: number;
+  shiftY: number;
+}
+
+export function fitDistanceBand(
+  corners: Vec3Like[],
+  target: Vec3Like,
+  az: number,
+  pol: number,
+  fovDeg: number,
+  aspect: number,
+  marginX = 0.06,
+  bandTop = 0.94,
+  bandBottom = -0.94,
+): BandFit {
+  const { right, up, toward } = cameraBasis(az, pol);
+  const tanHalf = Math.tan((fovDeg * Math.PI) / 360);
+  const limitX = 1 - marginX;
+  const bandH = bandTop - bandBottom;
+  const pts = corners.map((corner) => {
+    const rel: Vec3Like = {
+      x: corner.x - target.x,
+      y: corner.y - target.y,
+      z: corner.z - target.z,
+    };
+    return { x: dot(rel, right), y: dot(rel, up), z: dot(rel, toward) };
+  });
+  let required = 0;
+  pts.forEach((p) => {
+    required = Math.max(
+      required,
+      p.z + Math.abs(p.x) / (limitX * tanHalf * aspect),
+      p.z + 0.5,
+    );
+  });
+  pts.forEach((pi) => {
+    pts.forEach((pj) => {
+      // Syarat pi.y - bandTop*(d-pi.z)*T <= pj.y - bandBottom*(d-pj.z)*T
+      const need =
+        (pi.y - pj.y + tanHalf * (bandTop * pi.z - bandBottom * pj.z)) /
+        (bandH * tanHalf);
+      required = Math.max(required, need);
+    });
+  });
+  const d = required;
+  let shiftLo = Number.NEGATIVE_INFINITY;
+  let shiftHi = Number.POSITIVE_INFINITY;
+  pts.forEach((p) => {
+    shiftLo = Math.max(shiftLo, p.y - bandTop * (d - p.z) * tanHalf);
+    shiftHi = Math.min(shiftHi, p.y - bandBottom * (d - p.z) * tanHalf);
+  });
+  return { distance: d, shiftY: (shiftLo + shiftHi) / 2 };
+}
+
+// Proyeksi sudut ke NDC dengan geseran target shiftY sepanjang up
+// kamera, untuk verifikasi numerik framing pita: mengembalikan
+// |NDC x| terburuk, NDC y tertinggi dan terendah, kedalaman minimum.
+export function projectExtremesBand(
+  corners: Vec3Like[],
+  target: Vec3Like,
+  az: number,
+  pol: number,
+  distance: number,
+  shiftY: number,
+  fovDeg: number,
+  aspect: number,
+): { maxAbsX: number; maxY: number; minY: number; minDepth: number } {
+  const { right, up, toward } = cameraBasis(az, pol);
+  const tanHalf = Math.tan((fovDeg * Math.PI) / 360);
+  let maxAbsX = 0;
+  let maxY = Number.NEGATIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let minDepth = Number.POSITIVE_INFINITY;
+  corners.forEach((corner) => {
+    const rel: Vec3Like = {
+      x: corner.x - target.x,
+      y: corner.y - target.y,
+      z: corner.z - target.z,
+    };
+    const x = dot(rel, right);
+    const y = dot(rel, up) - shiftY;
+    const depth = distance - dot(rel, toward);
+    minDepth = Math.min(minDepth, depth);
+    maxAbsX = Math.max(maxAbsX, Math.abs(x) / (depth * tanHalf * aspect));
+    const ndcY = y / (depth * tanHalf);
+    maxY = Math.max(maxY, ndcY);
+    minY = Math.min(minY, ndcY);
+  });
+  return { maxAbsX, maxY, minY, minDepth };
+}
+
 // Proyeksi sudut-sudut bounding box ke NDC pada jarak tertentu, untuk
 // verifikasi numerik bahwa framing benar-benar memuat objek.
 export function projectExtremes(

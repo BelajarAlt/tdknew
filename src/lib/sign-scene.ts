@@ -6,7 +6,7 @@
 // mengimpor modul ini tidak membebani halaman sebelum adegan dibutuhkan.
 
 import { NEONBOX_FACE } from '../data/neonbox-face';
-import { boundsCorners, fitDistance, type Vec3Like } from './camera-fit';
+import { boundsCorners, cameraBasis, fitDistanceBand, type Vec3Like } from './camera-fit';
 import { createStageDeck } from './stage-scenes';
 
 type ThreeModule = typeof import('three');
@@ -204,7 +204,10 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   const shopGroup = new THREE.Group();
   scene.add(shopGroup);
 
-  const camera = new THREE.PerspectiveCamera(38, 16 / 10, 0.1, 80);
+  // Far plane jauh: penerbangan antar adegan di potret membutuhkan
+  // jarak kamera sekitar 140 satuan agar kedua adegan utuh di
+  // bingkai sempit, jadi far plane tidak boleh memotongnya.
+  const camera = new THREE.PerspectiveCamera(38, 16 / 10, 0.1, 600);
   const target = new THREE.Vector3(0.25, 2.15, 0.3);
 
   // --- Bantuan texture canvas ---
@@ -933,14 +936,51 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     };
   }
 
-  // Margin tepi 6 persen: signage mengisi bingkai secara sinematik
-  // tetapi tidak pernah menyentuh tepi pada aspek apa pun.
-  function radiusFor(box: FocusBox, az: number, pol: number): number {
-    return THREE.MathUtils.clamp(
-      fitDistance(boundsCorners(box.center, box.half), box.center, az, pol, camera.fov, camera.aspect, 0.06),
-      3,
-      90,
+  // Framing pita vertikal: margin tepi horizontal 6 persen, dan
+  // subjek dibingkai di dalam pita NDC [bandBottom, bandTop].
+  // Lanskap memakai pita penuh simetris. Potret memakai pita area
+  // terlihat di atas panel caption (lihat bandFor), sehingga subjek
+  // duduk di bagian atas layar dan tidak tertutup panel maupun
+  // keluar tepi atas. shiftY menggeser target kamera sepanjang
+  // sumbu up kamera (lihat fitDistanceBand).
+  interface Band {
+    top: number;
+    bottom: number;
+  }
+  function framingFor(box: FocusBox, az: number, pol: number, band: Band): { distance: number; shiftY: number } {
+    const fit = fitDistanceBand(
+      boundsCorners(box.center, box.half),
+      box.center,
+      az,
+      pol,
+      camera.fov,
+      camera.aspect,
+      0.06,
+      band.top,
+      band.bottom,
     );
+    return { distance: THREE.MathUtils.clamp(fit.distance, 3, 400), shiftY: fit.shiftY };
+  }
+
+  // Pita framing menurut unit dan faktor penerbangan. Potret
+  // (aspek < 1): titik tahan membingkai subjek di 62 persen atas
+  // viewport (NDC -0.24 sampai 0.92), di atas panel caption.
+  // Selama penerbangan antar adegan pita menyempit (margin vertikal
+  // lebih besar: 0.82 sampai -0.08) agar puncak adegan tidak pernah
+  // keluar tepi atas saat kamera bergerak. Fase 4 panel headline
+  // jauh lebih tinggi daripada panel caption, jadi pita bawah
+  // dinaikkan ke 0.26 selama panel tampil: toko duduk di strip
+  // terlihat di atas panel, bukan di belakangnya.
+  function bandFor(unit: number, flight: number): Band {
+    if (camera.aspect >= 1) return { top: 0.94, bottom: -0.94 };
+    const f = THREE.MathUtils.clamp(flight, 0, 1);
+    let top = 0.92 - 0.1 * f;
+    let bottom = -0.24 + 0.16 * f;
+    const p4 =
+      smooth01((unit - 3.3) / 0.6) * (1 - smooth01((unit - 4.15) / 0.35));
+    bottom = bottom + (0.26 - bottom) * p4;
+    top = top + (0.94 - top) * p4;
+    return { top, bottom };
   }
 
   // Mode one-scroll-scene: garis waktu 13 fase berbasis unit.
@@ -992,7 +1032,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     }),
   ];
   const bgScratch = new THREE.Color();
-  function scrollCameraParams(): { box: FocusBox; az: number; pol: number; bg: InstanceType<typeof THREE.Color> } {
+  function scrollCameraParams(): { box: FocusBox; az: number; pol: number; bg: InstanceType<typeof THREE.Color>; flight: number } {
     const unit = scrollP * 13;
     let a = camKeys[0];
     let b = camKeys[camKeys.length - 1];
@@ -1006,23 +1046,67 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     const t = smooth01((unit - a.u) / Math.max(b.u - a.u, 0.0001));
     bgScratch.lerpColors(a.bg, b.bg, t);
     const box = lerpBox(a.box, b.box, t);
-    // Selama penerbangan antar adegan (pusat box berpindah jauh),
-    // box diperlebar mengikuti bentangan gabungan kedua ujung:
-    // di tengah penerbangan box mencakup kedua adegan sekaligus,
-    // sehingga radius kamera membesar dan tidak ada frame kosong
-    // yang hanya berisi latar. Pelebaran mengikuti sin(pi*t):
-    // nol di kedua ujung, penuh di tengah.
-    const bulge = Math.sin(Math.PI * t);
-    if (bulge > 0.001) {
-      box.half.x += bulge * (Math.abs(b.box.center.x - a.box.center.x) * 0.5 + Math.abs(a.box.half.x - b.box.half.x) * 0.5);
-      box.half.y += bulge * (Math.abs(b.box.center.y - a.box.center.y) * 0.5 + Math.abs(a.box.half.y - b.box.half.y) * 0.5);
-      box.half.z += bulge * (Math.abs(b.box.center.z - a.box.center.z) * 0.5 + Math.abs(a.box.half.z - b.box.half.z) * 0.5);
+    // Selama penerbangan antar kunci, box diperlebar mengikuti
+    // gabungan kedua box ujung. Sumbu vertikal digabung penuh dalam
+    // ruang kamera: puncak dan dasar kedua subjek (huruf TOKO ANDA,
+    // puncak totem) tidak pernah keluar pita vertikal saat kamera
+    // bergerak. Sumbu horizontal digabung sebagian (65 persen
+    // kebutuhan): kamera mundur cukup jauh agar kedua adegan tetap
+    // sebagian terlihat di tengah penerbangan (tidak ada frame
+    // kosong), tanpa menarik kamera sejauh gabungan penuh yang
+    // membuat adegan mungil di potret. Faktor gabungan naik cepat
+    // di awal penerbangan dan turun di akhir (jendela smoothstep
+    // 12 persen), sehingga di titik tahan box kembali persis box
+    // kunci.
+    const w = smooth01(t / 0.12) * smooth01((1 - t) / 0.12);
+    if (w > 0.001) {
+      const azT = a.az + (b.az - a.az) * t;
+      const polT = a.pol + (b.pol - a.pol) * t;
+      const { right, up } = cameraBasis(azT, polT);
+      const camExtent = (end: FocusBox, axisVec: Vec3Like): number =>
+        Math.abs(
+          (end.center.x - box.center.x) * axisVec.x +
+            (end.center.y - box.center.y) * axisVec.y +
+            (end.center.z - box.center.z) * axisVec.z,
+        ) +
+        end.half.x * Math.abs(axisVec.x) +
+        end.half.y * Math.abs(axisVec.y) +
+        end.half.z * Math.abs(axisVec.z);
+      const ownExtent = (axisVec: Vec3Like): number =>
+        box.half.x * Math.abs(axisVec.x) +
+        box.half.y * Math.abs(axisVec.y) +
+        box.half.z * Math.abs(axisVec.z);
+      // Vertikal: tinggi adegan ujung itu sendiri (geseran pusat
+      // vertikal dan kedalaman saja; geseran horizontal antar
+      // adegan tidak dihitung, karena adegan yang sedang keluar
+      // bingkai ke samping tidak perlu lagi dijaga puncaknya).
+      const camExtentY = (end: FocusBox): number =>
+        Math.abs(
+          (end.center.y - box.center.y) * up.y +
+            (end.center.z - box.center.z) * up.z,
+        ) +
+        end.half.x * Math.abs(up.x) +
+        end.half.y * Math.abs(up.y) +
+        end.half.z * Math.abs(up.z);
+      const needY = Math.max(camExtentY(a.box), camExtentY(b.box));
+      const halfYNeed =
+        (needY - (ownExtent(up) - box.half.y * Math.abs(up.y))) / Math.max(Math.abs(up.y), 0.2);
+      box.half.y += w * Math.max(halfYNeed - box.half.y, 0);
+      // Horizontal: gabungan sebagian dari rata-rata bentangan
+      // kedua ujung (setara setengah lebar gabungan), agar
+      // kebutuhan tidak membengkak saat pusat kamera mendekati
+      // adegan tujuan.
+      const needX = (camExtent(a.box, right) + camExtent(b.box, right)) / 2;
+      const halfXNeed =
+        (needX - (ownExtent(right) - box.half.x * Math.abs(right.x))) / Math.max(Math.abs(right.x), 0.2);
+      box.half.x += w * 0.65 * Math.max(halfXNeed - box.half.x, 0);
     }
     return {
       box,
       az: a.az + (b.az - a.az) * t,
       pol: a.pol + (b.pol - a.pol) * t,
       bg: bgScratch,
+      flight: w,
     };
   }
   // Visibilitas panggung mengikuti unit: toko tampil sampai unit 4.45,
@@ -1069,8 +1153,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
-  function placeCamera(box: FocusBox, effAz: number, effPol: number): void {
-    const r = radiusFor(box, effAz, effPol);
+  function placeCamera(box: FocusBox, effAz: number, effPol: number, band: Band): void {
+    const { distance: r, shiftY } = framingFor(box, effAz, effPol, band);
     // Kabut mengikuti jarak kamera agar fasad tidak tenggelam kabut
     // saat radius portrait menjauh.
     if (scene.fog instanceof THREE.Fog) {
@@ -1080,7 +1164,15 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       scene.fog.near = r + 8;
       scene.fog.far = r + 70;
     }
-    target.set(box.center.x, box.center.y, box.center.z);
+    // Target digeser sepanjang sumbu up kamera sebesar shiftY:
+    // di potret shiftY negatif, target turun dan subjek terproyeksi
+    // di pita atas viewport di atas panel caption.
+    const { up } = cameraBasis(effAz, effPol);
+    target.set(
+      box.center.x + up.x * shiftY,
+      box.center.y + up.y * shiftY,
+      box.center.z + up.z * shiftY,
+    );
     const sinPol = Math.sin(effPol);
     camera.position.set(
       target.x + r * sinPol * Math.sin(effAz),
@@ -1099,12 +1191,12 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       // Offset drag/parallax kecil di sekitar keyframe.
       const effAz = k.az + (baseAz - 0.16) + parAz * 0.5;
       const effPol = THREE.MathUtils.clamp(k.pol + (basePol - 1.32) + parPol * 0.5, 1.05, 1.52);
-      placeCamera(k.box, effAz, effPol);
+      placeCamera(k.box, effAz, effPol, bandFor(scrollP * 13, k.flight));
       return;
     }
     const e = easeInOutCubic(zoomT);
     const box = lerpBox(wideBox, zoomBox, e);
-    placeCamera(box, az, pol - 0.02 * e);
+    placeCamera(box, az, pol - 0.02 * e, bandFor(2, e > 0.02 && e < 0.98 ? 1 : 0));
   }
 
   function renderOnce(): void {
