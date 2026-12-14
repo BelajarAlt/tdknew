@@ -148,6 +148,23 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     position: sticky;
     top: var(--header-h);
   }
+  /* Fallback pin yang diaktifkan JS hanya bila sticky terukur
+     tidak menahan stage: fixed pada offset header yang sama
+     selama rentang pin, lalu absolute di dasar kontainer. */
+  .scroll-scene.is-live.ss-pin-fixed .ss-stage {
+    position: fixed !important;
+    top: var(--header-h) !important;
+    left: 0;
+    right: 0;
+    z-index: 5;
+  }
+  .scroll-scene.is-live.ss-pin-parked .ss-stage {
+    position: absolute !important;
+    top: auto !important;
+    bottom: 0;
+    left: 0;
+    right: 0;
+  }
   .scroll-scene.is-reduced,
   .scroll-scene.is-failed {
     height: auto;
@@ -682,18 +699,22 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
 
     function applyPanels(p: number): void {
       const unit = p * 13;
+      // Crossfade tumpang tindih: panel berikutnya mulai masuk
+      // sebelum panel sebelumnya selesai keluar, sehingga pada
+      // setiap unit selalu ada caption terlihat (tidak ada celah
+      // unit di mana semua panel opacity 0).
       const opacities: Record<string, number> = {
-        '1': fade(unit, -0.01, 0, 1.12, 1.36),
-        '2': fade(unit, 1.36, 1.68, 2.08, 2.32),
-        '3': fade(unit, 2.32, 2.64, 3.04, 3.28),
+        '1': fade(unit, -0.01, 0, 1.2, 1.5),
+        '2': fade(unit, 1.28, 1.6, 2.16, 2.46),
+        '3': fade(unit, 2.24, 2.56, 3.24, 3.58),
         // Panel headline baru memudar masuk setelah kamera hampir
         // selesai mundur dari close-up (kunci lebar di unit 4.0),
         // agar kolase neonbox tidak menimpa teks selama transisi.
-        '4': fade(unit, 3.52, 3.95, 4.15, 4.35),
+        '4': fade(unit, 3.4, 3.85, 4.18, 4.42),
       };
       for (let i = 0; i < 9; i += 1) {
         const c = 4.5 + i;
-        opacities[String(5 + i)] = fade(unit, c - 0.42, c - 0.25, c + 0.25, c + 0.42);
+        opacities[String(5 + i)] = fade(unit, c - 0.52, c - 0.28, c + 0.28, c + 0.52);
       }
       phases.forEach((el) => {
         const o = opacities[el.dataset.phase ?? ''] ?? 0;
@@ -734,10 +755,62 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
       if (!lit) announcedLit = false;
     }
 
+    // Fallback pin: sticky adalah mekanisme utama, tetapi bila di
+    // browser tertentu sticky tidak menahan stage pada posisi pin
+    // (stage bergeser keluar viewport sementara kontainer masih
+    // berjalan, menyisakan latar teal polos), stage dialihkan ke
+    // position fixed pada offset header yang sama, lalu diparkir
+    // absolute di dasar kontainer pada akhir pin. Mode hanya
+    // berubah bila penyimpangan terukur dari rect sebenarnya.
+    let pinMode: 'sticky' | 'fixed' | 'parked' = 'sticky';
+    function updatePinFallback(): void {
+      if (!stage) return;
+      const headerH = header ? (header as HTMLElement).offsetHeight : 77;
+      const rRect = root.getBoundingClientRect();
+      const sRect = stage.getBoundingClientRect();
+      const stageH = sRect.height;
+      const inPinRange = rRect.top <= headerH + 1 && rRect.bottom >= headerH + stageH - 1;
+      const pastPin = rRect.bottom < headerH + stageH - 1 && rRect.bottom > 0;
+      if (pinMode === 'sticky') {
+        if (inPinRange && Math.abs(sRect.top - headerH) > 4) {
+          pinMode = 'fixed';
+          root.classList.add('ss-pin-fixed');
+        }
+      } else if (pinMode === 'fixed') {
+        if (pastPin) {
+          pinMode = 'parked';
+          root.classList.remove('ss-pin-fixed');
+          root.classList.add('ss-pin-parked');
+        } else if (rRect.top > headerH + 1) {
+          pinMode = 'sticky';
+          root.classList.remove('ss-pin-fixed');
+        }
+      } else if (pinMode === 'parked') {
+        if (inPinRange) {
+          pinMode = 'fixed';
+          root.classList.remove('ss-pin-parked');
+          root.classList.add('ss-pin-fixed');
+        } else if (rRect.top > headerH + 1) {
+          pinMode = 'sticky';
+          root.classList.remove('ss-pin-parked');
+        }
+      }
+    }
+
     function updateProgress(): void {
       const rect = root.getBoundingClientRect();
       progress = Math.min(Math.max(-rect.top / scrollable(), 0), 1);
       applyPanels(progress);
+      updatePinFallback();
+      // Self-heal visibilitas: bila stage benar-benar beririsan
+      // dengan viewport menurut rect, pastikan loop render hidup
+      // walau IO pernah melaporkan tidak terlihat.
+      if (api && stage) {
+        const sRect = stage.getBoundingClientRect();
+        if (sRect.bottom > 0 && sRect.top < window.innerHeight) {
+          api.setVisible(true);
+        }
+      }
       api?.setScrollProgress(progress);
     }
 
@@ -796,6 +869,9 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     applyPanels(0);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) updateProgress();
+    });
 
     let started = false;
     if ('IntersectionObserver' in window) {

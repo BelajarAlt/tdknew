@@ -227,11 +227,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     forceNextResize = true;
     resize();
     renderOnce();
-    if (wantVisible && !reduced && !running) {
-      running = true;
-      lastTime = performance.now();
-      rafId = requestAnimationFrame(frame);
-    }
+    if (wantVisible) startLoop();
   });
 
   const scene = new THREE.Scene();
@@ -578,7 +574,13 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // serta pembangun adegan produk; null bila gagal dimuat.
   let font: Awaited<ReturnType<InstanceType<typeof FontLoader>['loadAsync']>> | null = null;
   try {
-    font = await new FontLoader().loadAsync(fontUrl);
+    // Batas waktu muat font: jaringan lambat tidak boleh menggantung
+    // start() dan menahan canvas pada keadaan loading; sesudah 4
+    // detik huruf cadangan canvas dipakai.
+    font = await Promise.race([
+      new FontLoader().loadAsync(fontUrl),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Font 3D timeout')), 4000)),
+    ]);
   } catch {
     font = null;
   }
@@ -765,7 +767,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   box(30, 0.14, 0.25, new THREE.MeshStandardMaterial({ color: 0x33474f, roughness: 0.95 }), 0, -0.03, 4.52);
   const street = new THREE.Mesh(
     new THREE.PlaneGeometry(44, 18),
-    new THREE.MeshStandardMaterial({ color: 0x141f26, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: 0x22363f, roughness: 1 }),
   );
   street.rotation.x = -Math.PI / 2;
   street.position.set(0, -0.1, 13.4);
@@ -1072,20 +1074,39 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     }),
   ];
   const bgScratch = new THREE.Color();
-  function scrollCameraParams(): { box: FocusBox; az: number; pol: number; bg: InstanceType<typeof THREE.Color>; flight: number } {
+  function scrollCameraParams(): { box: FocusBox; az: number; pol: number; bg: InstanceType<typeof THREE.Color>; flight: number; endBoxes: FocusBox[] } {
     const unit = scrollP * 13;
-    let a = camKeys[0];
+    // Segmen kunci dipilih dengan penjepit ujung: unit di luar
+    // kunci pertama/terakhir memakai kunci ujung itu sendiri,
+    // bukan segmen pertama-ke-terakhir (yang akan membuat box
+    // ujung penerbangan salah dan kamera melompat).
+    let a = camKeys[camKeys.length - 1];
     let b = camKeys[camKeys.length - 1];
-    for (let i = 0; i < camKeys.length - 1; i += 1) {
-      if (unit >= camKeys[i].u && unit <= camKeys[i + 1].u) {
-        a = camKeys[i];
-        b = camKeys[i + 1];
-        break;
+    if (unit <= camKeys[0].u) {
+      a = camKeys[0];
+      b = camKeys[0];
+    } else {
+      for (let i = 0; i < camKeys.length - 1; i += 1) {
+        if (unit >= camKeys[i].u && unit <= camKeys[i + 1].u) {
+          a = camKeys[i];
+          b = camKeys[i + 1];
+          break;
+        }
       }
     }
     const t = smooth01((unit - a.u) / Math.max(b.u - a.u, 0.0001));
     bgScratch.lerpColors(a.bg, b.bg, t);
     const box = lerpBox(a.box, b.box, t);
+    // Pusat box dibiaskan ke adegan terdekat (transisi pusat
+    // dipertajam): kamera bertahan lebih lama pada adegan yang
+    // sedang ditinggalkan lalu berayun ke adegan tujuan, sehingga
+    // titik tengah penerbangan yang pusat bingkainya kosong
+    // (langit dan tanah di antara dua adegan) dilewati cepat dan
+    // adegan terdekat selalu mengisi bingkai.
+    const tb = smooth01(THREE.MathUtils.clamp(0.5 + (t - 0.5) * 1.8, 0, 1));
+    box.center.x = a.box.center.x + (b.box.center.x - a.box.center.x) * tb;
+    box.center.y = a.box.center.y + (b.box.center.y - a.box.center.y) * tb;
+    box.center.z = a.box.center.z + (b.box.center.z - a.box.center.z) * tb;
     // Selama penerbangan antar kunci, box diperlebar mengikuti
     // gabungan kedua box ujung. Sumbu vertikal digabung penuh dalam
     // ruang kamera: puncak dan dasar kedua subjek (huruf TOKO ANDA,
@@ -1132,14 +1153,20 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       const halfYNeed =
         (needY - (ownExtent(up) - box.half.y * Math.abs(up.y))) / Math.max(Math.abs(up.y), 0.2);
       box.half.y += w * Math.max(halfYNeed - box.half.y, 0);
-      // Horizontal: gabungan sebagian dari rata-rata bentangan
-      // kedua ujung (setara setengah lebar gabungan), agar
-      // kebutuhan tidak membengkak saat pusat kamera mendekati
-      // adegan tujuan.
+      // Horizontal: gabungan dari rata-rata bentangan kedua ujung
+      // (setara setengah lebar gabungan), agar kebutuhan tidak
+      // membengkak saat pusat kamera mendekati adegan tujuan. Di
+      // potret gabungan dipakai penuh (faktor 1): bingkai sempit
+      // membuat pusat penerbangan mudah terlihat kosong (langit dan
+      // tanah di antara dua adegan) bila kamera hanya mundur 65
+      // persen kebutuhan, jadi kedua adegan ujung dibingkai utuh
+      // selama penerbangan. Lanskap cukup 65 persen karena
+      // bingkainya lebar.
       const needX = (camExtent(a.box, right) + camExtent(b.box, right)) / 2;
       const halfXNeed =
         (needX - (ownExtent(right) - box.half.x * Math.abs(right.x))) / Math.max(Math.abs(right.x), 0.2);
-      box.half.x += w * 0.65 * Math.max(halfXNeed - box.half.x, 0);
+      const unionFactor = camera.aspect < 1 ? 1 : 0.65;
+      box.half.x += w * unionFactor * Math.max(halfXNeed - box.half.x, 0);
     }
     return {
       box,
@@ -1147,6 +1174,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       pol: a.pol + (b.pol - a.pol) * t,
       bg: bgScratch,
       flight: w,
+      endBoxes: [a.box, b.box],
     };
   }
   // Visibilitas panggung mengikuti unit: toko tampil sampai unit 4.45,
@@ -1194,8 +1222,109 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
-  function placeCamera(box: FocusBox, effAz: number, effPol: number, band: Band): void {
-    const { distance: r, shiftY } = framingFor(box, effAz, effPol, band);
+  // Box subjek fase terdekat pada unit tertentu: subjek yang wajib
+  // terlihat di bingkai. Dipakai pengaman framing di placeCamera.
+  function subjectBoxForUnit(unit: number): FocusBox {
+    if (unit < 2.7) return unit < 1.7 ? wideBox : zoomBox;
+    if (unit < 3.7) return closeBox;
+    if (unit < 4.2) return wideBox;
+    let best = deck.scenes[0];
+    let bestD = Number.POSITIVE_INFINITY;
+    deck.scenes.forEach((s, i) => {
+      const d = Math.abs(unit - (4.5 + i));
+      if (d < bestD) {
+        bestD = d;
+        best = s;
+      }
+    });
+    return {
+      center: { x: best.focusCenter.x + best.offsetX, y: best.focusCenter.y, z: best.focusCenter.z },
+      half: best.focusHalf,
+    };
+  }
+
+  // Proyeksi box ke NDC untuk pengaman: mengembalikan AABB layar dan
+  // NDC pusat box pada kamera kandidat.
+  function projectBoxNdc(
+    subject: FocusBox,
+    box: FocusBox,
+    effAz: number,
+    effPol: number,
+    distance: number,
+    shiftY: number,
+  ): { minX: number; maxX: number; minY: number; maxY: number; centerX: number; centerY: number } {
+    const { right, up, toward } = cameraBasis(effAz, effPol);
+    const tanHalf = Math.tan((camera.fov * Math.PI) / 360);
+    const tgt = {
+      x: box.center.x + up.x * shiftY,
+      y: box.center.y + up.y * shiftY,
+      z: box.center.z + up.z * shiftY,
+    };
+    let minX = Number.POSITIVE_INFINITY;
+    let maxX = Number.NEGATIVE_INFINITY;
+    let minY = Number.POSITIVE_INFINITY;
+    let maxY = Number.NEGATIVE_INFINITY;
+    let centerX = 0;
+    let centerY = 0;
+    const project = (p: Vec3Like): { x: number; y: number } => {
+      const rel = { x: p.x - tgt.x, y: p.y - tgt.y, z: p.z - tgt.z };
+      const cx = rel.x * right.x + rel.y * right.y + rel.z * right.z;
+      const cy = rel.x * up.x + rel.y * up.y + rel.z * up.z;
+      const depth = distance - (rel.x * toward.x + rel.y * toward.y + rel.z * toward.z);
+      return { x: cx / (depth * tanHalf * camera.aspect), y: cy / (depth * tanHalf) };
+    };
+    boundsCorners(subject.center, subject.half).forEach((corner) => {
+      const n = project(corner);
+      minX = Math.min(minX, n.x);
+      maxX = Math.max(maxX, n.x);
+      minY = Math.min(minY, n.y);
+      maxY = Math.max(maxY, n.y);
+    });
+    const c = project(subject.center);
+    centerX = c.x;
+    centerY = c.y;
+    return { minX, maxX, minY, maxY, centerX, centerY };
+  }
+
+  function placeCamera(boxIn: FocusBox, effAz: number, effPol: number, band: Band, endBoxes?: FocusBox[]): void {
+    const box: FocusBox = {
+      center: { ...boxIn.center },
+      half: { ...boxIn.half },
+    };
+    let { distance: r, shiftY } = framingFor(box, effAz, effPol, band);
+    // Pengaman subjek dalam bingkai: pada unit antara (penerbangan
+    // antar kunci) box interpolasi bisa menatap ruang kosong di
+    // antara dua adegan, terutama di potret. Proyeksikan box subjek
+    // fase terdekat dan kedua box ujung penerbangan; bila pusat
+    // salah satunya di luar frustum atau AABB-nya tidak beririsan
+    // dengan layar, lebarkan box fokus (kamera mundur) dan hitung
+    // ulang sampai semua subjek masuk bingkai. framingFor menjamin
+    // box fokus sendiri selalu di dalam pita, jadi pengaman ini
+    // hanya bekerja saat subjek menyimpang dari box interpolasi.
+    if (scrollMode) {
+      // Subjek terdekat wajib berpusat di dalam frustum; box ujung
+      // penerbangan cukup beririsan dengan layar (adegan jauh boleh
+      // masuk dari tepi), agar kamera tidak dipaksa mundur sampai
+      // kedua adegan mungil di tepi bingkai.
+      const nearest = subjectBoxForUnit(scrollP * 13);
+      const ends = endBoxes ?? [];
+      for (let iter = 0; iter < 8; iter += 1) {
+        const pn = projectBoxNdc(nearest, box, effAz, effPol, r, shiftY);
+        const nearestOk =
+          pn.maxX >= -1 && pn.minX <= 1 && pn.maxY >= -1 && pn.minY <= 1 &&
+          Math.abs(pn.centerX) <= 0.9 && pn.centerY >= -1.05 && pn.centerY <= 1.05;
+        const endsOk = ends.every((subject) => {
+          const p = projectBoxNdc(subject, box, effAz, effPol, r, shiftY);
+          return p.maxX >= -1 && p.minX <= 1 && p.maxY >= -1 && p.minY <= 1;
+        });
+        if (nearestOk && endsOk) break;
+        box.half.x *= 1.45;
+        box.half.y *= 1.45;
+        const next = framingFor(box, effAz, effPol, band);
+        r = next.distance;
+        shiftY = next.shiftY;
+      }
+    }
     // Kabut mengikuti jarak kamera agar fasad tidak tenggelam kabut
     // saat radius portrait menjauh.
     if (scene.fog instanceof THREE.Fog) {
@@ -1232,7 +1361,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       // Offset drag/parallax kecil di sekitar keyframe.
       const effAz = k.az + (baseAz - 0.16) + parAz * 0.5;
       const effPol = THREE.MathUtils.clamp(k.pol + (basePol - 1.32) + parPol * 0.5, 1.05, 1.52);
-      placeCamera(k.box, effAz, effPol, bandFor(scrollP * 13, k.flight));
+      placeCamera(k.box, effAz, effPol, bandFor(scrollP * 13, k.flight), k.endBoxes);
       return;
     }
     const e = easeInOutCubic(zoomT);
@@ -1271,6 +1400,12 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       w === lastAppliedW &&
       Math.abs(h - lastAppliedH) < 140
     ) {
+      // Aspek kamera tetap diperbarui mengikuti kotak CSS aktual
+      // (canvas 100% stage) walau drawing buffer tidak diubah,
+      // agar framing tidak memakai aspek basi sesudah bilah URL
+      // berubah tinggi.
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
       positionCamera();
       renderOnce();
       return;
@@ -1280,7 +1415,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     lastAppliedH = h;
     // Cap pixelRatio lebih rendah pada pointer kasar (HP/tablet) agar
     // beban GPU dan risiko kehilangan konteks berkurang.
-    const prCap = window.matchMedia('(pointer: coarse)').matches ? 1.75 : 2;
+    const prCap = window.matchMedia('(pointer: coarse)').matches ? 1.5 : 2;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, prCap));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -1367,8 +1502,33 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   let running = false;
   let rafId = 0;
   let lastTime = performance.now();
+  let lastFrameAt = 0;
+
+  function startLoop(): void {
+    if (running || contextLost || reduced) return;
+    running = true;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(frame);
+  }
 
   function frame(now: number): void {
+    // Penjadwalan ulang dilakukan lebih dulu dan badan frame
+    // dibungkus try/catch: satu exception di tengah frame (mis.
+    // pembangun adegan malas gagal di perangkat tertentu) tidak
+    // boleh membunuh loop permanen dengan flag running basi, yang
+    // meninggalkan canvas membeku pada gradasi CSS sementara DOM
+    // terus maju.
+    if (running) rafId = requestAnimationFrame(frame);
+    lastFrameAt = now;
+    try {
+      frameBody(now);
+    } catch {
+      // Frame berikutnya dicoba lagi; keadaan scroll terbaru tetap
+      // diterapkan karena frameBody membaca scrollP saat ini.
+    }
+  }
+
+  function frameBody(now: number): void {
     const dt = Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
     if (scrollMode) litTarget = litFromProgress(shopProgress(scrollP * 13));
@@ -1394,7 +1554,6 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     pol = THREE.MathUtils.damp(pol, polTarget, 7, dt);
     positionCamera();
     renderOnce();
-    if (running) rafId = requestAnimationFrame(frame);
   }
 
   const api: SignSceneApi = {
@@ -1435,12 +1594,18 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     setScrollProgress(progress: number): void {
       scrollMode = true;
       scrollP = THREE.MathUtils.clamp(progress, 0, 1);
-      if (reduced || !running) {
+      // Render langsung bila loop tidak berjalan ATAU frame terakhir
+      // sudah basi (>300ms): scroll tidak boleh bergantung pada loop
+      // yang mungkin berhenti tanpa terdeteksi (exception lama,
+      // rAF tercekik, atau setVisible(false) keliru dari IO).
+      const stale = performance.now() - lastFrameAt > 300;
+      if (reduced || !running || stale) {
         litTarget = litFromProgress(shopProgress(scrollP * 13));
         lit = litTarget;
         applyLit(lit);
         positionCamera();
         renderOnce();
+        if (!reduced && wantVisible) startLoop();
       }
     },
     setVisible(visible: boolean): void {
@@ -1456,10 +1621,14 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
           applyLit(lit);
           positionCamera();
           renderOnce();
-        } else if (!running) {
-          running = true;
-          lastTime = performance.now();
-          rafId = requestAnimationFrame(frame);
+        } else {
+          startLoop();
+          // Bila loop mengaku berjalan tetapi frame terakhir basi,
+          // render satu frame sekarang agar canvas tidak membeku.
+          if (performance.now() - lastFrameAt > 300) {
+            positionCamera();
+            renderOnce();
+          }
         }
       } else if (running) {
         running = false;
