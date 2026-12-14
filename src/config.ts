@@ -9,14 +9,14 @@ export const SITE_URL = 'https://talentaneonbox.vercel.app'; // sementara, sebel
 export const BUSINESS_NAME = 'CV. Talenta Daya Kreasi';
 export const BRAND_NAME = 'Talenta Neon Box';
 export const TAGLINE = 'Neon box, huruf timbul & reklame dari Serang sejak 2008';
-export const ADDRESS = 'Jalan Trip Jamaksari Gang Merpati Nomor 25 Cinanggung, Serang, Banten';
-export const ADDRESS_SHORT = 'Cinanggung, Serang, Banten';
+export const ADDRESS = 'Jalan Trip Jamaksari Gang Merpati Nomor 25, Sumurpecung, Serang, Banten 42118';
+export const ADDRESS_SHORT = 'Sumurpecung, Serang, Banten 42118';
 export const HOURS_TEXT = 'Senin-Sabtu 08.00-17.00 WIB';
 export const SUNDAY_TEXT = 'Minggu tutup, kunjungan dengan janji temu owner';
 export const MAPS_URL = 'https://maps.app.goo.gl/j1Gf9uj3VyZ6h7wPA';
 export const MAPS_EMBED =
   'https://www.google.com/maps?q=' +
-  encodeURIComponent('Talenta Neon Box Jalan Trip Jamaksari Gang Merpati Nomor 25 Cinanggung Serang Banten') +
+  encodeURIComponent('Talenta Neon Box Jalan Trip Jamaksari Gang Merpati Nomor 25 Sumurpecung Serang Banten 42118') +
   '&output=embed';
 export const FOUNDED = 2008;
 export const GOOGLE_RATING = '4.8';

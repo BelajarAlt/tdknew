@@ -21,11 +21,11 @@ export const REGIONS: Region[] = [
     name: 'Serang',
     title: 'Neon Box & Reklame Serang: Workshop Lokal Sejak 2008 | Talenta',
     description:
-      'Jasa neon box, huruf timbul, dan reklame di Kota & Kabupaten Serang dari workshop lokal di Cinanggung sejak 2008. Survei cepat, pemasangan rapi, pajak reklame dibantu. Chat WhatsApp.',
+      'Jasa neon box, huruf timbul, dan reklame di Kota & Kabupaten Serang dari workshop lokal di Sumurpecung sejak 2008. Survei cepat, pemasangan rapi, pajak reklame dibantu. Chat WhatsApp.',
     h1: 'Neon Box & Reklame di Serang',
     intro:
-      'Talenta Neon Box berbasis di Cinanggung, Serang, jadi untuk Kota dan Kabupaten Serang, Anda berurusan langsung dengan workshop lokal yang bisa survei cepat dan menangani pemasangan tanpa perantara. Sejak 2008 kami membuat neon box, huruf timbul, dan reklame untuk toko, restoran, klinik, kantor, dan instansi di Serang dan sekitarnya.',
-    distance: 'Workshop kami di Jalan Trip Jamaksari Gang Merpati Nomor 25, Cinanggung, Serang. Untuk lokasi di Kota Serang, survei tatap muka umumnya bisa dijadwalkan paling cepat dibanding wilayah lain.',
+      'Talenta Neon Box berbasis di Sumurpecung, Serang, jadi untuk Kota dan Kabupaten Serang, Anda berurusan langsung dengan workshop lokal yang bisa survei cepat dan menangani pemasangan tanpa perantara. Sejak 2008 kami membuat neon box, huruf timbul, dan reklame untuk toko, restoran, klinik, kantor, dan instansi di Serang dan sekitarnya.',
+    distance: 'Workshop kami di Jalan Trip Jamaksari Gang Merpati Nomor 25, Sumurpecung, Serang, Banten 42118. Untuk lokasi di Kota Serang, survei tatap muka umumnya bisa dijadwalkan paling cepat dibanding wilayah lain.',
     mobilization:
       'Mobilisasi di dalam Serang adalah yang paling ringan di area layanan kami. Untuk Kabupaten Serang yang lebih jauh (misalnya arah Cikande, Kragilan, Anyer, atau Bojonegara), biaya pemasangan dihitung di penawaran mengikuti jarak dan kebutuhan akses lokasi.',
     localNotes: [
