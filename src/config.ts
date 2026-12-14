@@ -101,7 +101,6 @@ export const CLIENTS = [
 
 // Klien lain yang juga terbukti di portofolio foto Talenta.
 export const OTHER_CLIENTS = [
-  'Bee Crepes',
   'FDR',
   'Indomie',
   'Janji Jiwa',

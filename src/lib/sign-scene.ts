@@ -183,15 +183,55 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
 
   let renderer: InstanceType<typeof THREE.WebGLRenderer>;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
+    // alpha true dengan clear color transparan: buffer kosong sesudah
+    // setSize memperlihatkan gradasi CSS pada canvas, bukan hitam pekat.
+    // scene.background tetap mengecat langit pada setiap frame terender.
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
   } catch {
     throw new Error('WebGL tidak tersedia');
   }
+  renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
+  // Keadaan konteks WebGL: kehilangan konteks di HP sering sementara
+  // (GPU melepaskan konteks saat memori tertekan), jadi jangan langsung
+  // gagal. Tunggu webglcontextrestored sampai 5 detik; baru gagal bila
+  // konteks tidak pulih.
+  let contextLost = false;
+  let wantVisible = false;
+  let restoreTimer = 0;
+  let forceNextResize = true;
   canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault();
-    opts.onFail();
+    contextLost = true;
+    running = false;
+    cancelAnimationFrame(rafId);
+    window.clearTimeout(restoreTimer);
+    restoreTimer = window.setTimeout(() => {
+      if (contextLost) opts.onFail();
+    }, 5000);
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    window.clearTimeout(restoreTimer);
+    contextLost = false;
+    // THREE menginisialisasi ulang program dan buffer sendiri; tandai
+    // semua material perlu update sebagai pengaman tambahan.
+    scene.traverse((obj) => {
+      const mesh = obj as InstanceType<typeof THREE.Mesh>;
+      const mat = mesh.material as StandardMaterial | StandardMaterial[] | undefined;
+      const mats = Array.isArray(mat) ? mat : mat ? [mat] : [];
+      mats.forEach((m) => {
+        m.needsUpdate = true;
+      });
+    });
+    forceNextResize = true;
+    resize();
+    renderOnce();
+    if (wantVisible && !reduced && !running) {
+      running = true;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(frame);
+    }
   });
 
   const scene = new THREE.Scene();
@@ -1115,8 +1155,9 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // masuk dan penuh saat dwell.
   function updateStage(unit: number): void {
     // Toko tetap tampil sampai kamera benar-benar tiba di adegan
-    // pertama (kunci c-0.3 = 4.2, dwell penuh sesudahnya), agar
-    // penerbangan toko ke totem tidak meninggalkan frame kosong.
+    // produk pertama (huruf akrilik Golden Break, kunci c-0.3 = 4.2,
+    // dwell penuh sesudahnya), agar penerbangan dari toko ke adegan
+    // pertama itu tidak meninggalkan frame kosong.
     shopGroup.visible = unit < 4.8;
     deck.group.visible = true;
     deck.scenes.forEach((s, i) => {
@@ -1200,10 +1241,14 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   }
 
   function renderOnce(): void {
+    if (contextLost) return;
     renderer.render(scene, camera);
   }
 
+  let lastAppliedW = 0;
+  let lastAppliedH = 0;
   function resize(): void {
+    if (contextLost) return;
     // Ukuran visual stage dari bounding rect agar aspek kamera sama
     // dengan aspek yang benar-benar tampil, termasuk setelah rotasi
     // layar. Radius kamera dihitung ulang di positionCamera dari
@@ -1215,12 +1260,36 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       requestAnimationFrame(() => resize());
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    // Jitter bilah URL HP: lebar sama dan tinggi berubah kurang dari
+    // 140px sesudah ukuran pernah diterapkan berarti bilah browser
+    // muncul atau hilang, bukan rotasi layar. Lewati setSize (yang
+    // mengosongkan drawing buffer) tetapi tetap posisikan kamera dan
+    // render satu frame agar canvas tidak pernah kosong.
+    if (
+      !forceNextResize &&
+      lastAppliedW > 0 &&
+      w === lastAppliedW &&
+      Math.abs(h - lastAppliedH) < 140
+    ) {
+      positionCamera();
+      renderOnce();
+      return;
+    }
+    forceNextResize = false;
+    lastAppliedW = w;
+    lastAppliedH = h;
+    // Cap pixelRatio lebih rendah pada pointer kasar (HP/tablet) agar
+    // beban GPU dan risiko kehilangan konteks berkurang.
+    const prCap = window.matchMedia('(pointer: coarse)').matches ? 1.75 : 2;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, prCap));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     positionCamera();
-    if (reduced || !running) renderOnce();
+    // Selalu render segera sesudah setSize, juga saat loop berjalan:
+    // setSize mengosongkan buffer, dan menunggu RAF berikutnya bisa
+    // memperlihatkan frame kosong di tengah scroll.
+    renderOnce();
   }
 
   let dragging = false;
@@ -1375,6 +1444,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       }
     },
     setVisible(visible: boolean): void {
+      wantVisible = visible;
       if (visible) {
         if (!flickerDone && !reduced && litTarget === 1) {
           flickerDone = true;
@@ -1403,6 +1473,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   window.addEventListener('pagehide', () => {
     running = false;
     cancelAnimationFrame(rafId);
+    window.clearTimeout(restoreTimer);
     resizeObserver.disconnect();
   });
 

@@ -1,7 +1,9 @@
 ---
 // ProductViewer: ilustrasi 3D interaktif satu produk layanan dalam konteks
 // pemakaiannya. Dimuat malas saat mendekati viewport dengan anggaran
-// konteks WebGL bersama (maksimal 6 aktif di satu halaman); fallback panel
+// konteks WebGL bersama yang dinamis (3 di layar kecil atau pointer
+// kasar, 6 di desktop, dan berkurang selama panggung scroll utama
+// hidup); fallback panel
 // teks bila WebGL gagal. Caption jujur: ilustrasi, bukan foto proyek.
 // Mode compact untuk grid produk: stage 4/3, kontrol kecil, caption ringkas.
 interface Props {
@@ -21,20 +23,20 @@ const labels = daynight
 const DESCRIPTIONS: Record<string, string> = {
   'neon-box': 'neon box kotak dua sisi berbingkai aluminium silver bersiku, terpasang menonjol di fasad toko malam dengan bracket, muka menyala merata saat dinyalakan',
   'neon-box-kotak': 'neon box kotak klasik berbingkai aluminium silver bersiku, terpasang menonjol di fasad toko malam dengan bracket, muka menyala merata saat dinyalakan',
-  'neon-box-bulat': 'neon box bulat dua sisi berbingkai ring silver polos, terpasang menonjol tegak lurus fasad toko malam, muka menyala merata saat dinyalakan',
+  'neon-box-bulat': 'neon box bulat Jonathan Dental dua sisi berbadan putih, terpasang menonjol tegak lurus fasad toko malam, muka putih berlingkaran merah dan logo gigi menyala merata saat dinyalakan',
   'neon-box-custom': 'neon box bentuk custom menyerupai monogram TDK bertepi silver, terpasang di fasad toko malam, muka menyala saat dinyalakan',
   'neon-box-akrilik': 'neon box muka akrilik berbingkai aluminium silver bersiku di fasad toko malam, menyala lembut dan merata saat dinyalakan',
   'neon-box-flexi': 'neon box muka flexi matte berbingkai aluminium silver bersiku di fasad toko malam, dengan cahaya lebih redup saat dinyalakan',
-  totem: 'panel totem vertikal dua sisi bertuliskan PUSAT USAHA, berdiri sendiri di area masuk kawasan dengan alas dan paving, menyala saat dinyalakan',
+  totem: 'totem BPJS Ketenagakerjaan Kantor Wilayah Banten dua sisi, badan hijau dengan pita atas putih berlogo, berdiri sendiri di tepi jalan malam dengan alas hitam dan paving, menyala saat dinyalakan',
   'huruf-timbul': 'huruf timbul bertuliskan KANTOR DINAS di fasad kantor pemerintahan generik dengan kolom dan tangga, lampu sorot tanah menyala pada suasana malam',
   'huruf-timbul-stainless': 'huruf timbul stainless metalik bertuliskan TALENTA di dinding lobi dengan meja resepsionis, lampu aksen menyala pada suasana malam',
   'huruf-timbul-led': 'huruf timbul bertuliskan TALENTA di fasad toko malam dengan pendaran halo LED dari belakang huruf saat dinyalakan',
-  'huruf-timbul-akrilik': 'huruf timbul akrilik bertuliskan TALENTA di dinding interior kafe dengan lampu gantung dan meja, menyala tembus cahaya dari dalam saat dinyalakan',
+  'huruf-timbul-akrilik': 'huruf timbul akrilik kuning bertuliskan GOLDEN BREAK BILLIARD & CAFE dan logo maskot lingkaran pada fasad biru Golden Break Billiard & Cafe dengan pilar merah dan rolling door abu, menyala tembus cahaya dari dalam saat dinyalakan',
   'huruf-timbul-galvanis': 'huruf timbul galvanis abu metalik matte bertuliskan TALENTA di palang gerbang gudang dengan dua pilar, lampu pilar menyala pada suasana malam',
   reklame: 'panel reklame besar di atas tiang di tepi jalan malam dengan garis jalan, lampu panel menyala saat dinyalakan',
-  'papan-nama': 'papan nama kantor di dinding lobi dengan meja resepsionis dan lampu aksen di atasnya yang menyala pada suasana malam',
+  'papan-nama': 'papan nama toko DAP dan ONEDATTA CELL di fasad toko pinggir jalan dengan dua lampu sorot di atasnya yang menyala pada suasana malam',
   'neon-flex': 'tulisan tabung neon flex bertuliskan Buka pada jendela kafe dengan interior redup di belakangnya, berpendar saat dinyalakan',
-  'branding-toko': 'fasad toko lampu malam dengan pita papan atas merah muda menyala bertuliskan Terang Lampunya, Panjang Umurnya, rolling door biru gelap berhuruf besar TERANG, dan etalase kaca di sampingnya, pita atas menyala saat dinyalakan',
+  'branding-toko': 'branding toko Hannochs di malam hari dengan pita papan atas merah muda menyala bertuliskan Terang Lampunya, Panjang Umurnya dan lencana Hemat Energi 50 persen, rolling door biru gelap berhuruf besar Hannochs, pita atas menyala saat dinyalakan',
 };
 const desc = DESCRIPTIONS[slug] ?? 'produk signage Talenta';
 const ariaOn = `Ilustrasi 3D ${name}: ${desc}. Keadaan ${daynight ? 'malam' : 'menyala'}.`;
@@ -268,19 +270,32 @@ const uid = Math.random().toString(36).slice(2, 9);
 <script>
   import { createProductScene, type ProductSceneApi } from '../lib/product-scenes';
 
-  // Manajer konteks WebGL bersama untuk semua viewer di halaman: maksimal
-  // 6 konteks aktif bersamaan. Penjadwal (schedule) memberi slot pertama
+  // Manajer konteks WebGL bersama untuk semua viewer di halaman dengan
+  // anggaran dinamis: dasar 3 konteks pada pointer kasar atau lebar di
+  // bawah 820px, 6 pada desktop. Selama panggung scroll utama hidup
+  // (dataset.stageLive true), anggaran kartu turun menjadi 2 pada
+  // layar kecil atau pointer kasar dan 4 pada desktop, karena panggung
+  // memakai satu konteks sendiri dan GPU HP mudah kehilangan konteks
+  // bila terlalu banyak konteks hidup bersamaan. Penjadwal (schedule)
+  // memberi slot pertama
   // ke viewer yang benar-benar terlihat di viewport, lalu viewer yang
   // dekat (rootMargin 400px). Bila anggaran penuh tetapi ada viewer
   // terlihat yang menunggu, viewer aktif yang sudah tidak terlihat paling
   // lama digusur (di-dispose) agar slotnya dipakai viewer terlihat itu.
-  // Ini penting karena zona pelepasan jauh (1200px) bisa lebih besar dari
+  // Ini penting karena zona pelepasan jauh (800px) bisa lebih besar dari
   // bentang grid, sehingga slot tidak akan pernah bebas hanya dengan
   // menunggu viewer lama keluar zona jauh. Klik toggle atau sentuhan
   // pada viewer yang belum terinisialisasi menandainya prioritas dan
   // memicu inisialisasi segera dengan penggusuran yang sama. Viewer yang
-  // keluar jauh (rootMargin 1200px tidak lagi beririsan) di-dispose.
-  const MAX_CONTEXTS = 6;
+  // keluar jauh (rootMargin 800px tidak lagi beririsan) di-dispose.
+  function contextCap(): number {
+    const small = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820;
+    const base = small ? 3 : 6;
+    if (document.documentElement.dataset.stageLive === 'true') {
+      return small ? Math.max(2, base - 2) : 4;
+    }
+    return base;
+  }
   const LOADING_NOTE = 'Memuat ilustrasi 3D...';
   const FAILED_NOTE =
     'Ilustrasi 3D tidak dapat dimuat di perangkat ini. Keterangan produk di bawah tetap lengkap, dan foto proyek asli ada di halaman Proyek.';
@@ -408,9 +423,20 @@ const uid = Math.random().toString(36).slice(2, 9);
 
   function schedule(): void {
     refreshLiveRatios();
+    const cap = contextCap();
+    // 0) Anggaran bisa menyusut (panggung utama hidup atau layar
+    // mengecil): lepas viewer aktif yang paling tidak terlihat sampai
+    // jumlah aktif kembali di dalam anggaran.
+    while (activeContexts > cap) {
+      const pool = entries
+        .filter((e) => e.api && e.hasSlot)
+        .sort((a, b) => a.ratio - b.ratio || a.lastVisibleAt - b.lastVisibleAt);
+      if (pool.length === 0) break;
+      releaseEntry(pool[0]);
+    }
     // 1) Isi slot bebas dengan kandidat terbaik (terlihat dulu).
     let candidates = waitingCandidates();
-    while (activeContexts < MAX_CONTEXTS && candidates.length > 0) {
+    while (activeContexts < cap && candidates.length > 0) {
       const next = candidates.shift();
       if (!next) break;
       void createEntry(next);
@@ -426,7 +452,7 @@ const uid = Math.random().toString(36).slice(2, 9);
       if (!victim) break;
       releaseEntry(victim);
       candidates.shift();
-      if (activeContexts < MAX_CONTEXTS) {
+      if (activeContexts < cap) {
         void createEntry(next);
       }
       candidates = waitingCandidates().filter((e) => e.visible || e.priority);
@@ -623,7 +649,7 @@ const uid = Math.random().toString(36).slice(2, 9);
           }
         });
       },
-      { rootMargin: '1200px', threshold: 0 },
+      { rootMargin: '800px', threshold: 0 },
     );
     const visibleObserver = new IntersectionObserver(
       (observed) => {
@@ -662,10 +688,26 @@ const uid = Math.random().toString(36).slice(2, 9);
   } else {
     entries.forEach((entry, index) => {
       entry.near = true;
-      entry.visible = index < MAX_CONTEXTS;
+      entry.visible = index < contextCap();
       requestSlot(entry);
     });
   }
+
+  // Panggung scroll utama hidup atau mati: anggaran berubah, jadi
+  // lepas viewer paling tidak terlihat bila kini berlebih, lalu
+  // jadwalkan ulang agar slot yang bebas langsung terisi.
+  window.addEventListener('tdk:stage-live', () => {
+    refreshLiveRatios();
+    const cap = contextCap();
+    while (activeContexts > cap) {
+      const pool = entries
+        .filter((e) => e.api && e.hasSlot)
+        .sort((a, b) => a.ratio - b.ratio || a.lastVisibleAt - b.lastVisibleAt);
+      if (pool.length === 0) break;
+      releaseEntry(pool[0]);
+    }
+    schedule();
+  });
 
   // Sapuan berkala: selama masih ada viewer yang menunggu slot,
   // penjadwal dijalankan ulang tiap 600ms dengan rasio live terbaru,

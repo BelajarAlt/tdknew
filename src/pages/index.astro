@@ -4,7 +4,7 @@ import ScrollScene from '../components/ScrollScene.astro';
 import ProductGrid from '../components/ProductGrid.astro';
 import { SERVICE_GROUPS, SERVICE_MAP } from '../data/services';
 import { REGIONS } from '../data/regions';
-import { CASE_STUDIES } from '../data/projects';
+import { CASE_STUDIES, caseStudyPhotos } from '../data/projects';
 import { REVIEWS } from '../data/reviews';
 import { waLink, MAPS_URL, GOOGLE_RATING, FOUNDED, BRAND_CLIENTS, INSTITUTION_CLIENTS } from '../config';
 const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jenis [neon box/huruf timbul/reklame], ukuran perkiraan [ ], lokasi [ ], target terpasang [ ]. Terima kasih.');
@@ -102,9 +102,16 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
               </div>
               <div class="ledger-grid">
                 <p>{cs.desc}</p>
-                {cs.photo ? (
+                {caseStudyPhotos(cs).length >= 2 ? (
+                  <div class="photo-slot has-photo collage" data-count={caseStudyPhotos(cs).length}>
+                    {caseStudyPhotos(cs).map((p) => (
+                      <img src={p.src} alt={p.alt} loading="lazy" />
+                    ))}
+                    <span class="collage-tag">Kolase {caseStudyPhotos(cs).length} pengerjaan</span>
+                  </div>
+                ) : caseStudyPhotos(cs).length === 1 ? (
                   <div class="photo-slot has-photo">
-                    <img src={cs.photo} alt={cs.photoAlt} loading="lazy" />
+                    <img src={caseStudyPhotos(cs)[0].src} alt={caseStudyPhotos(cs)[0].alt} loading="lazy" />
                   </div>
                 ) : (
                   <div class="photo-slot" role="img" aria-label={`Foto proyek ${cs.client}, foto proyek menyusul`}>
@@ -276,6 +283,30 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
       object-fit: cover;
       border-radius: 2px;
       display: block;
+    }
+    /* Kolase per brand: grid foto pengerjaan satu brand. Foto pertama
+       membentang dua baris pada jumlah ganjil agar grid tetap penuh. */
+    .photo-slot.collage {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-auto-rows: 1fr;
+      gap: 4px;
+    }
+    .photo-slot.collage img { border-radius: 0; }
+    .photo-slot.collage[data-count="3"] img:first-child { grid-row: span 2; }
+    .photo-slot.collage[data-count="5"] img:first-child { grid-row: span 2; }
+    .collage-tag {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      padding: 3px 8px;
+      border-radius: 2px;
+      background: rgba(10, 33, 41, 0.85);
+      color: #ffeed9;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
     }
     /* Bab-bab setelah panggung scroll-scene: reveal lembut saat masuk
        viewport. Keadaan tersembunyi hanya aktif setelah JS memasang

@@ -1,6 +1,16 @@
 // Studi kasus nyata dari portofolio foto Talenta (carousel "TALENTA PORTO", 98 halaman)
 // dan foto proyek asli dari Ma. Kasus dengan field photo menampilkan foto
 // asli pekerjaannya; kasus tanpa foto tetap berlabel menyusul, tanpa foto stok.
+//
+// Kolase per brand (arahan Ma, 2026-12-14): brand dengan pengerjaan lebih
+// dari satu (contoh DAP dan Bee Crepes) ditampilkan sebagai kolase semua
+// pengerjaannya. Isi field collage dengan foto-foto asli brand itu begitu
+// unduhan folder Drive pengerjaan CV. TDK tersedia; rendering otomatis
+// beralih dari foto tunggal ke grid kolase bila collage berisi 2 foto atau
+// lebih. Foto kolase yang sudah berbentuk kolase dari Drive cukup dimasukkan
+// sebagai satu entri collage ber-alt deskriptif, atau dipecah per foto.
+// Menunggu foto Drive: kolase DAP (kini 1 foto), kolase Bee Crepes, dan
+// pengganti label menyusul untuk kasus lama lain.
 import { BPJS_TOTEM } from './photos/bpjs-totem';
 import { DAP_TOKO } from './photos/dap-toko';
 import { GOLDEN_BREAK } from './photos/golden-break';
@@ -11,6 +21,11 @@ import { DUREN_STORY } from './photos/duren-story';
 import { JONATHAN_DENTAL } from './photos/jonathan-dental';
 import { RAJA_PHOTO_STUDIO } from './photos/raja-photo-studio';
 
+export interface CollagePhoto {
+  src: string;
+  alt: string;
+}
+
 export interface CaseStudy {
   title: string;
   client: string;
@@ -19,6 +34,18 @@ export interface CaseStudy {
   desc: string;
   photo?: string;
   photoAlt?: string;
+  // Kolase pengerjaan satu brand: daftar foto asli (data URI dari
+  // src/data/photos/) untuk brand dengan lebih dari satu pengerjaan.
+  // Bila terisi 2 foto atau lebih, kolase menggantikan foto tunggal.
+  collage?: CollagePhoto[];
+}
+
+// Daftar foto efektif sebuah kasus: kolase bila tersedia, jika tidak
+// foto tunggal, jika tidak ada keduanya daftar kosong (label menyusul).
+export function caseStudyPhotos(cs: CaseStudy): CollagePhoto[] {
+  if (cs.collage && cs.collage.length > 0) return cs.collage;
+  if (cs.photo) return [{ src: cs.photo, alt: cs.photoAlt ?? `Foto proyek ${cs.client}` }];
+  return [];
 }
 
 export const CASE_STUDIES: CaseStudy[] = [
@@ -35,6 +62,15 @@ export const CASE_STUDIES: CaseStudy[] = [
     region: 'Banten',
     type: 'Neon box tiang dua sisi, panel dinding backlit',
     desc: 'Untuk Mixue, Talenta membuat neon box tiang dua sisi yang menonjol di tepi jalan serta panel dinding backlit untuk interior outlet. Neon box tiang membantu outlet terlihat dari kejauhan, sementara panel interior memperkuat tampilan brand di dalam ruangan.',
+  },
+  {
+    // Kasus siap kolase: foto-foto pengerjaan Bee Crepes menyusul dari
+    // folder Drive pengerjaan CV. TDK; isi collage begitu foto tiba.
+    title: 'Bee Crepes, signage brand F&B',
+    client: 'Bee Crepes',
+    region: 'Banten',
+    type: 'Signage outlet F&B',
+    desc: 'Bee Crepes termasuk brand F&B yang signage-nya dikerjakan Talenta di Banten, sebagaimana tercatat di portofolio pekerjaan kami. Foto pengerjaannya sedang disiapkan dan akan ditampilkan sebagai kolase.',
   },
   {
     title: 'PLN, huruf timbul stainless dan monumen',
@@ -88,6 +124,8 @@ export const CASE_STUDIES: CaseStudy[] = [
     desc: 'Talenta menjadi vendor signage DAP/PT Era National Totalindo untuk puluhan toko HP di Banten, berupa fascia billboard tampak depan dan neon box tiang. Skala pekerjaan ini menunjukkan kemampuan produksi dan pemasangan berulang dengan standar tampilan yang sama di banyak titik.',
     photo: DAP_TOKO,
     photoAlt: 'Papan nama toko DAP terpasang di fasad toko HP, pekerjaan signage Talenta untuk DAP PT Era National Totalindo',
+    // Kolase DAP menyusul: tambahkan foto pengerjaan DAP lain dari
+    // folder Drive ke collage agar tampil sebagai kolase puluhan toko.
   },
   {
     title: 'Polda Banten dan Polres Cilegon, signage instansi',

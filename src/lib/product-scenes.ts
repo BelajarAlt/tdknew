@@ -59,11 +59,47 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
   renderer.toneMappingExposure = 1.12;
 
   let disposed = false;
+  // Kehilangan konteks di HP sering sementara: jeda loop dan tunggu
+  // webglcontextrestored sampai 5 detik sebelum menyatakan gagal,
+  // sama seperti panggung utama di sign-scene.ts.
+  let contextLost = false;
+  let wantVisible = false;
+  let restoreTimer = 0;
+  let forceNextResize = true;
   const onContextLost = (event: Event): void => {
     event.preventDefault();
-    if (!disposed) opts.onFail();
+    if (disposed) return;
+    contextLost = true;
+    running = false;
+    cancelAnimationFrame(rafId);
+    window.clearTimeout(restoreTimer);
+    restoreTimer = window.setTimeout(() => {
+      if (!disposed && contextLost) opts.onFail();
+    }, 5000);
+  };
+  const onContextRestored = (): void => {
+    if (disposed) return;
+    window.clearTimeout(restoreTimer);
+    contextLost = false;
+    scene.traverse((obj) => {
+      const mesh = obj as Mesh;
+      const mat = mesh.material as StdMat | StdMat[] | undefined;
+      const mats = Array.isArray(mat) ? mat : mat ? [mat] : [];
+      mats.forEach((m) => {
+        m.needsUpdate = true;
+      });
+    });
+    forceNextResize = true;
+    resize();
+    renderOnce();
+    if (wantVisible && !reduced && !running) {
+      running = true;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(frame);
+    }
   };
   canvas.addEventListener('webglcontextlost', onContextLost);
+  canvas.addEventListener('webglcontextrestored', onContextRestored);
 
   // Lingkungan pantulan sederhana dari gradasi canvas, agar bahan metalik
   // seperti stainless dan aluminium punya pantulan tanpa berkas HDR eksternal.
@@ -772,50 +808,83 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     };
   }
 
-  // Bulat: silinder dua sisi menonjol tegak lurus fasad, ring silver polos.
+  // Bulat Jonathan Dental, mengikuti foto proyek Ma: muka putih,
+  // lingkaran merah besar di kiri atas, logo gigi hitam (garis molar
+  // dengan akar kiri solid), tulisan JONATHAN DENTAL hitam tebal
+  // mengikuti lengkung bawah kanan, badan dan ring putih. Dua sisi
+  // menonjol tegak lurus fasad toko dengan bracket.
   function buildNeonBoxBulat(): void {
     addShopFacade();
     const group = new THREE.Group();
     group.position.set(2.7, 1.8, 0.5);
-    // Grup diputar PI/2 - 0.5 rad agar muka lingkaran (normal lokal
-    // sumbu z) menghadap azimuth sekitar 1.07 dan terbaca dari kamera
-    // dasar 0.6, bukan terlihat menyamping seperti cakram tipis.
     group.rotation.y = Math.PI / 2 - 0.5;
     scene.add(group);
     const r = 1.05;
     const depth = 0.34;
-    const tex = canvasTexture(512, 512, (ctx, w, h) => {
-      ctx.fillStyle = '#ffeed9';
+    const tex = canvasTexture(768, 768, (ctx, w, h) => {
+      ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = '#c18652';
-      ctx.lineWidth = 10;
+      // Lingkaran merah besar, sedikit ke kiri atas dari pusat.
+      ctx.fillStyle = '#ed1c24';
       ctx.beginPath();
-      ctx.arc(w / 2, h / 2, 218, 0, Math.PI * 2);
+      ctx.arc(w / 2 - 55, h / 2 - 45, 258, 0, Math.PI * 2);
+      ctx.fill();
+      // Logo gigi: garis molar hitam dengan akar kiri solid.
+      const cx = w / 2 - 55;
+      const cy = h / 2 - 45;
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 15;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - 185, cy + 55);
+      ctx.bezierCurveTo(cx - 195, cy - 60, cx - 120, cy - 150, cx - 35, cy - 155);
+      ctx.bezierCurveTo(cx + 5, cy - 185, cx + 80, cy - 180, cx + 120, cy - 140);
+      ctx.bezierCurveTo(cx + 185, cy - 135, cx + 210, cy - 60, cx + 175, cy + 5);
+      ctx.bezierCurveTo(cx + 150, cy + 55, cx + 95, cy + 60, cx + 70, cy + 20);
+      ctx.bezierCurveTo(cx + 55, cy + 95, cx + 10, cy + 140, cx - 25, cy + 120);
+      ctx.bezierCurveTo(cx - 55, cy + 100, cx - 55, cy + 45, cx - 95, cy + 45);
+      ctx.bezierCurveTo(cx - 140, cy + 45, cx - 175, cy + 80, cx - 185, cy + 55);
       ctx.stroke();
+      // Akar kiri solid hitam.
+      ctx.fillStyle = '#000000';
+      ctx.beginPath();
+      ctx.moveTo(cx - 185, cy + 55);
+      ctx.bezierCurveTo(cx - 190, cy - 10, cx - 160, cy - 60, cx - 120, cy - 85);
+      ctx.bezierCurveTo(cx - 115, cy - 30, cx - 115, cy + 20, cx - 100, cy + 48);
+      ctx.bezierCurveTo(cx - 140, cy + 48, cx - 172, cy + 78, cx - 185, cy + 55);
+      ctx.closePath();
+      ctx.fill();
+      // Tulisan mengikuti lengkung bawah kanan: dari bawah (J) naik
+      // ke kanan atas (L), setiap huruf diputar mengikuti tangen.
+      const word = 'JONATHAN DENTAL';
+      ctx.fillStyle = '#000000';
+      ctx.font = '700 62px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#1a4c59';
-      ctx.font = '700 108px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
-      ctx.fillText('NEON', w / 2, 238);
-      ctx.fillText('BOX', w / 2, 344);
-      ctx.fillStyle = '#8a5a30';
-      ctx.font = '600 40px "Barlow", Arial, sans-serif';
-      ctx.fillText('T A L E N T A', w / 2, 412);
+      ctx.textBaseline = 'middle';
+      const startA = Math.PI * 0.62;
+      const endA = -Math.PI * 0.34;
+      for (let i = 0; i < word.length; i++) {
+        const t = i / (word.length - 1);
+        const a = startA + (endA - startA) * t;
+        const x = w / 2 + Math.cos(a) * 322;
+        const y = h / 2 + Math.sin(a) * 322;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(a + Math.PI / 2);
+        ctx.fillText(word[i], 0, 0);
+        ctx.restore();
+      }
     });
-    // Badan silinder silver polos tanpa cap bertekstur: cap silinder
-    // memetakan tekstur terbalik cermin pada satu sisi. Muka dibangun
-    // dari dua CircleGeometry: muka depan tekstur normal di z sisi
-    // kamera, muka belakang diputar y PI dengan klon tekstur agar
-    // terbaca benar dari belakang. Rotasi y PI membalik sumbu x muka
-    // belakang terhadap sumbu dunia, sehingga u tekstur tetap naik ke
-    // kanan layar penonton di sisi belakang; flip repeat.x tambahan
-    // justru akan mencerminkannya lagi.
+    // Badan dan ring putih seperti foto, bukan silver. Dua muka
+    // CircleGeometry agar tulisan terbaca benar di kedua sisi.
+    const whiteMat = std({ color: 0xf4f5f5, roughness: 0.42, metalness: 0.08 });
     const faceMat = faceMaterial(tex, false);
     const texBack = tex.clone();
     texBack.needsUpdate = true;
     const faceMatBack = faceMaterial(texBack, false);
     const body = new THREE.Mesh(
       new THREE.CylinderGeometry(r, r, depth, 48, 1, true),
-      plainSilverMat,
+      whiteMat,
     );
     body.rotation.x = Math.PI / 2;
     group.add(body);
@@ -827,19 +896,18 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     faceBack.rotation.y = Math.PI;
     group.add(faceBack);
     [-depth / 2, depth / 2].forEach((z) => {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(r - 0.01, 0.045, 12, 64), plainSilverMat);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r - 0.01, 0.045, 12, 64), whiteMat);
       ring.position.z = z;
       group.add(ring);
     });
-    // Bracket dari dinding.
     box(0.09, 0.09, 1.4, darkMetalMat, 2.7, 2.95, -0.05);
     box(0.07, 0.5, 0.07, darkMetalMat, 2.7, 2.68, 0.5);
     const glow = glowPlane(4.2, 4.2, 0xffd9a0, 2.7, 1.8, 0.35);
     point.position.set(2.7, 1.85, 2.0);
     setFocus(2.3, 1.55, 0.35, 2.6, 2.0, 1.7, 0.6);
     applyState = (v) => {
-      faceMat.emissiveIntensity = 1.7 * v;
-      faceMatBack.emissiveIntensity = 1.7 * v;
+      faceMat.emissiveIntensity = 1.5 * v;
+      faceMatBack.emissiveIntensity = 1.5 * v;
       point.intensity = 10 * v;
       glow.opacity = 0.3 * v;
       hemi.intensity = 0.5 - 0.12 * v;
@@ -902,9 +970,13 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     };
   }
 
-  // Totem: panel vertikal dua sisi berdiri sendiri di area masuk kawasan.
+  // Totem BPJS Ketenagakerjaan Kantor Wilayah Banten, mengikuti foto
+  // proyek Ma: panel tinggi ramping dua sisi, pita atas putih berlogo
+  // oval hijau dengan swoosh kuning dan biru, badan hijau menyala,
+  // tulisan BPJS kuning dan Ketenagakerjaan putih, alamat kantor
+  // wilayah, segitiga diagonal lime kuning biru di bagian bawah, dan
+  // alas hitam. Suasana malam di tepi jalan dengan paving.
   function buildTotem(): void {
-    // Paving dengan garis nat.
     const pavingTex = canvasTexture(512, 512, (ctx, w, h) => {
       ctx.fillStyle = '#33484f';
       ctx.fillRect(0, 0, w, h);
@@ -931,58 +1003,114 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     paving.rotation.x = -Math.PI / 2;
     paving.position.set(0, -2.2, 2.2);
     scene.add(paving);
-    // Semak dan blok generik di belakang.
     const hedgeMat = std({ color: 0x1d3d2c, roughness: 0.95 });
     box(3.4, 0.7, 0.8, hedgeMat, -3.6, -1.85, -0.6);
     box(3.4, 0.7, 0.8, hedgeMat, 3.6, -1.85, -0.6);
     box(4.2, 2.6, 0.4, std({ color: 0x1a3a45, roughness: 0.95 }), -4.4, -0.9, -2.2);
     box(3.4, 3.4, 0.4, std({ color: 0x16313c, roughness: 0.95 }), 4.6, -0.5, -2.3);
-    // Alas dan panel.
-    box(2.4, 0.35, 1.1, std({ color: 0x46626c, roughness: 0.9 }), 0, -2.02, 0);
-    box(0.5, 0.5, 0.4, darkMetalMat, 0, -1.6, 0);
-    const tex = canvasTexture(512, 1024, (ctx, w, h) => {
-      ctx.fillStyle = '#ffeed9';
+    // Alas hitam dan tiang pendek.
+    box(1.6, 0.95, 0.55, std({ color: 0x0b0e0c, roughness: 0.85 }), 0, -1.72, 0);
+    box(0.4, 0.4, 0.3, darkMetalMat, 0, -1.2, 0);
+    const tex = canvasTexture(512, 1536, (ctx, w, h) => {
+      // Badan hijau.
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, '#00c24e');
+      g.addColorStop(0.6, '#00a83f');
+      g.addColorStop(1, '#00953a');
+      ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#1a4c59';
-      ctx.fillRect(0, 0, w, 90);
-      ctx.fillRect(0, h - 90, w, 90);
-      ctx.fillStyle = '#c18652';
-      ctx.fillRect(0, 90, w, 12);
-      ctx.fillRect(0, h - 102, w, 12);
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#1a4c59';
-      ctx.font = '700 150px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
-      ctx.fillText('PUSAT', w / 2, 380);
-      ctx.fillText('USAHA', w / 2, 530);
-      ctx.fillStyle = '#8a5a30';
-      ctx.font = '600 46px "Barlow", Arial, sans-serif';
-      ctx.fillText('KAWASAN USAHA', w / 2, 640);
-      ctx.fillText('TERPADU', w / 2, 700);
-      ctx.fillStyle = '#1a4c59';
-      ctx.font = '600 40px "Barlow", Arial, sans-serif';
-      ctx.fillText('T A L E N T A', w / 2, 830);
+      // Pita atas putih dengan logo oval hijau dan swoosh.
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, 300);
+      ctx.save();
+      ctx.translate(w / 2, 150);
+      ctx.rotate(-0.32);
+      ctx.fillStyle = '#00a83f';
+      ctx.beginPath();
+      ctx.ellipse(-30, 0, 120, 78, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#ffd200';
+      ctx.lineWidth = 26;
+      ctx.beginPath();
+      ctx.arc(w / 2 + 40, 150, 105, -1.15, 0.75);
+      ctx.stroke();
+      ctx.strokeStyle = '#0096d6';
+      ctx.lineWidth = 26;
+      ctx.beginPath();
+      ctx.arc(w / 2 + 58, 168, 92, -0.7, 1.25);
+      ctx.stroke();
+      // Tulisan utama.
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffe600';
+      ctx.font = '700 92px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+      ctx.fillText('BPJS', 52, 415);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 62px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+      ctx.fillText('Ketenagakerjaan', 52, 478);
+      ctx.font = '400 54px "Barlow", Arial, sans-serif';
+      ctx.fillText('Kantor Wilayah', 52, 640);
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(52, 662);
+      ctx.lineTo(430, 662);
+      ctx.stroke();
+      ctx.font = '700 72px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+      ctx.fillText('BANTEN', 52, 742);
+      ctx.font = '400 33px "Barlow", Arial, sans-serif';
+      ctx.fillText('Jl. Jend Achmad Yani No. 154', 52, 806);
+      ctx.fillText('Serang - 42118', 52, 848);
+      ctx.fillText('PO.BOX 65', 52, 890);
+      ctx.font = '700 33px "Barlow", Arial, sans-serif';
+      ctx.fillText('T (0254) 267140', 52, 932);
+      ctx.fillText('F (0254) 228885', 52, 974);
+      // Segitiga diagonal di bagian bawah: biru kecil kiri bawah,
+      // kuning besar kanan bawah, lime di antaranya.
+      ctx.fillStyle = '#0096d6';
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      ctx.lineTo(0, 1260);
+      ctx.lineTo(215, h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffe600';
+      ctx.beginPath();
+      ctx.moveTo(215, h);
+      ctx.lineTo(w, 1010);
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#8dc63f';
+      ctx.beginPath();
+      ctx.moveTo(120, 1245);
+      ctx.lineTo(w, 1010);
+      ctx.lineTo(215, h);
+      ctx.closePath();
+      ctx.fill();
     });
     const faceMat = std({
       map: tex,
       emissiveMap: tex,
-      emissive: new THREE.Color(0xfff2dd),
+      emissive: new THREE.Color(0xffffff),
       emissiveIntensity: 0,
       roughness: 0.45,
       metalness: 0.03,
     });
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(1.7, 3.4, 0.24), [
+    // Panel lebih tinggi dan ramping seperti foto (rasio sekitar 1:3).
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(1.45, 4.35, 0.24), [
       plainSilverMat, plainSilverMat, plainSilverMat, plainSilverMat, faceMat, faceMat,
     ]);
-    panel.position.set(0, 0.35, 0);
+    panel.position.set(0, 0.62, 0);
     scene.add(panel);
-    // Lis silver polos di tepi panel.
-    box(1.82, 0.1, 0.3, plainSilverMat, 0, 2.08, 0);
-    box(1.82, 0.1, 0.3, plainSilverMat, 0, -1.38, 0);
-    const glow = glowPlane(4.4, 5.4, 0xffd9a0, 0, 0.35, 0.25);
-    point.position.set(0, 0.4, 2.2);
-    setFocus(0, 0.1, 0, 2.2, 2.6, 1.2, 0.3);
+    box(1.55, 0.1, 0.3, plainSilverMat, 0, 2.82, 0);
+    box(1.55, 0.1, 0.3, plainSilverMat, 0, -1.58, 0);
+    const glow = glowPlane(4.6, 6.2, 0x7be495, 0, 0.6, 0.25);
+    point.position.set(0, 0.6, 2.4);
+    setFocus(0, 0.35, 0, 2.0, 3.1, 1.2, 0.3);
     applyState = (v) => {
-      faceMat.emissiveIntensity = 1.4 * v;
+      faceMat.emissiveIntensity = 1.25 * v;
       point.intensity = 9 * v;
       glow.opacity = 0.26 * v;
       hemi.intensity = 0.5 - 0.1 * v;
@@ -1054,31 +1182,191 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     };
   }
 
+  // Huruf akrilik Golden Break Billiard & Cafe, mengikuti foto proyek
+  // Ma: dinding gable biru teal dengan jendela pentagon gelap, pilar
+  // merah di sisi, rolling door abu di bawah, cakram maskot kuning
+  // (wajah tersenyum memegang stik biliar) di kiri, huruf kuning 3D
+  // GOLDEN BREAK dan baris kecil BILLIARD & CAFE.
+  //
+  // Metrik huruf (helvetiker size 0,7, pendekatan yang sama dengan
+  // komentar bounding box di atas): gw TALENTA 4,188 untuk 7 huruf
+  // (rata-rata 0,598 per huruf) dan gw KANTOR DINAS 6,958 untuk 11
+  // huruf plus 1 spasi (rata-rata huruf sekitar 0,60 bila spasi
+  // dihitung 0,28). Derivasi: GOLDEN BREAK = 11 huruf x 0,60 + 1
+  // spasi x 0,28, gw sekitar 6,88. BILLIARD & CAFE = 12 huruf x 0,60
+  // + 2 spasi x 0,28 + tanda & sekitar 0,55, gw sekitar 8,31. Tinggi
+  // glyph kapital 0,709 pada size 0,7. Baris utama lebar 6,2: skala
+  // 6,2/6,88 = 0,901, tinggi huruf 0,64, rentang x berpusat 0,9 dari
+  // -2,2 sampai 4,0, y berpusat 1,55 dari 1,23 sampai 1,87. Baris
+  // kecil lebar 4,6: skala 4,6/8,31 = 0,554, tinggi 0,39, x berpusat
+  // 0,9 dari -1,4 sampai 3,2, y berpusat 0,95 dari 0,75 sampai 1,15.
+  // Maskot cakram radius 0,75 berpusat (-4,0, 1,35): x -4,75 sampai
+  // -3,25, y 0,6 sampai 2,1. Box fokus memuat gabungan huruf dan
+  // maskot (x -4,75 sampai 4,0, y 0,6 sampai 2,1) dengan margin
+  // bingkai 14 persen, dan konteks fasad di bawahnya.
   function buildHurufAkrilik(): void {
-    const { bulbMat } = addCafeInterior();
+    // Dinding utama biru teal.
+    const wallMat = std({ color: 0x0e7fb5, roughness: 0.9, metalness: 0.02 });
+    box(13, 6.2, 0.4, wallMat, 0, 0.9, -0.7);
+    // Pita fasad tempat huruf menempel, sedikit lebih terang.
+    box(11.6, 2.1, 0.12, std({ color: 0x1293cc, roughness: 0.88 }), 0, 1.35, -0.47);
+    // Gable segitiga di atas dinding.
+    const gableShape = new THREE.Shape();
+    gableShape.moveTo(-6.5, 0);
+    gableShape.lineTo(6.5, 0);
+    gableShape.lineTo(0, 1.9);
+    gableShape.closePath();
+    const gable = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(gableShape, { depth: 0.4, bevelEnabled: false }),
+      wallMat,
+    );
+    gable.position.set(0, 4.0, -0.9);
+    scene.add(gable);
+    box(13.4, 0.16, 0.7, std({ color: 0x2b3a40, roughness: 0.8 }), 0, 4.02, -0.65);
+    // Jendela pentagon gelap pada gable.
+    const pentShape = new THREE.Shape();
+    pentShape.moveTo(-2.4, -0.45);
+    pentShape.lineTo(2.4, -0.45);
+    pentShape.lineTo(2.4, 0.15);
+    pentShape.lineTo(0, 0.72);
+    pentShape.lineTo(-2.4, 0.15);
+    pentShape.closePath();
+    const pent = new THREE.Mesh(
+      new THREE.ShapeGeometry(pentShape),
+      std({ color: 0x0d2233, roughness: 0.35, metalness: 0.25 }),
+    );
+    pent.position.set(0, 4.75, -0.48);
+    scene.add(pent);
+    // Pilar merah di kedua sisi.
+    const redMat = std({ color: 0xd92323, roughness: 0.7, metalness: 0.05 });
+    [-5.9, 5.9].forEach((x) => {
+      box(0.85, 3.4, 0.5, redMat, x, -0.55, -0.45);
+    });
+    // Rolling door abu bergelombang dengan bukaan gelap di tengah.
+    const shutterTex = canvasTexture(512, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#9aa3a8';
+      ctx.fillRect(0, 0, w, h);
+      for (let x = 0; x < w; x += 18) {
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        ctx.fillRect(x, 0, 3, h);
+        ctx.fillStyle = 'rgba(255,255,255,0.2)';
+        ctx.fillRect(x + 5, 0, 4, h);
+      }
+    });
+    const shutterMat = std({ map: shutterTex, roughness: 0.6, metalness: 0.45 });
+    box(4.4, 2.5, 0.14, shutterMat, -3.1, -0.95, -0.5);
+    box(4.4, 2.5, 0.14, shutterMat, 3.1, -0.95, -0.5);
+    box(1.9, 2.5, 0.1, std({ color: 0x0a1418, roughness: 0.95 }), 0, -0.95, -0.52);
+    box(11.6, 0.24, 0.3, std({ color: 0x0b5e84, roughness: 0.85 }), 0, 0.4, -0.42);
+    groundPlane(18, 10, std({ color: 0x4a4d4a, roughness: 0.98 }), -2.2, 2.2);
+    // Cakram maskot kuning: wajah tersenyum dengan stik biliar.
+    const mascotTex = canvasTexture(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#ffd21a';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 240, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffd21a';
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 218, 0, Math.PI * 2);
+      ctx.fill();
+      // Mata besar.
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(w / 2 - 62, h / 2 - 45, 42, 52, 0, 0, Math.PI * 2);
+      ctx.ellipse(w / 2 + 62, h / 2 - 45, 42, 52, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#141414';
+      ctx.beginPath();
+      ctx.arc(w / 2 - 55, h / 2 - 38, 19, 0, Math.PI * 2);
+      ctx.arc(w / 2 + 69, h / 2 - 38, 19, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(w / 2 - 49, h / 2 - 45, 6, 0, Math.PI * 2);
+      ctx.arc(w / 2 + 75, h / 2 - 45, 6, 0, Math.PI * 2);
+      ctx.fill();
+      // Mulut tersenyum terbuka.
+      ctx.fillStyle = '#141414';
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2 + 30, 62, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#e2543e';
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2 + 62, 30, 0, Math.PI);
+      ctx.fill();
+      // Stik biliar diagonal di sisi kiri wajah.
+      ctx.strokeStyle = '#7a4a21';
+      ctx.lineWidth = 13;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - 190, h / 2 + 130);
+      ctx.lineTo(w / 2 - 105, h / 2 - 150);
+      ctx.stroke();
+      ctx.strokeStyle = '#2b6cb0';
+      ctx.lineWidth = 15;
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - 122, h / 2 - 95);
+      ctx.lineTo(w / 2 - 105, h / 2 - 150);
+      ctx.stroke();
+      // Jempol di sisi kanan.
+      ctx.fillStyle = '#ffd21a';
+      ctx.strokeStyle = '#141414';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(w / 2 + 150, h / 2 + 55, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+    const mascotSide = std({
+      color: 0xf5c400,
+      emissive: new THREE.Color(0xffb300),
+      emissiveIntensity: 0,
+      roughness: 0.35,
+    });
+    const mascotFace = std({
+      map: mascotTex,
+      emissiveMap: mascotTex,
+      emissive: new THREE.Color(0xfff2c0),
+      emissiveIntensity: 0,
+      roughness: 0.3,
+    });
+    const mascot = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.75, 0.75, 0.2, 40),
+      [mascotSide, mascotFace, mascotSide],
+    );
+    mascot.rotation.x = Math.PI / 2;
+    mascot.position.set(-4.0, 1.35, -0.32);
+    scene.add(mascot);
+    // Huruf kuning dua baris.
     const face = std({
-      color: 0xfff3dd,
-      emissive: new THREE.Color(0xffdca6),
+      color: 0xffd21a,
+      emissive: new THREE.Color(0xffc400),
       emissiveIntensity: 0,
       transparent: true,
-      opacity: 0.94,
+      opacity: 0.97,
       roughness: 0.25,
       metalness: 0,
     });
     const side = std({
-      color: 0xe9c5a2,
-      emissive: new THREE.Color(0xffb36b),
+      color: 0xd99a00,
+      emissive: new THREE.Color(0xff9d00),
       emissiveIntensity: 0,
       roughness: 0.3,
       metalness: 0,
     });
-    addLettersAt('TALENTA', 5.8, 0.3, face, side, 0, 0.95, -0.4);
-    const glow = glowPlane(7.8, 3.0, 0xffd9a0, 0, 0.95, -0.44);
-    point.position.set(0, 1.0, 1.4);
-    // Box huruf: x +/-2,9, y 0,45..1,45, z -0,42..0,03.
-    setFocus(0, 0.35, -0.3, 4.6, 2.4, 1.3, 0.24, 0.14);
-    applyState = glowLettersState(face, side, glow, 2.1, (v) => {
-      bulbMat.emissiveIntensity = 0.5 + 0.9 * v;
+    addLettersAt('GOLDEN BREAK', 6.2, 0.3, face, side, 0.9, 1.55, -0.36);
+    addLettersAt('BILLIARD & CAFE', 4.6, 0.24, face, side, 0.9, 0.95, -0.36);
+    const glow = glowPlane(10.4, 3.2, 0xffd94d, -0.4, 1.35, -0.42);
+    point.position.set(-0.4, 1.4, 1.6);
+    // Box fokus: gabungan huruf dan maskot x -4,75 sampai 4,0,
+    // y 0,6 sampai 2,1, dengan konteks fasad di bawahnya.
+    setFocus(-0.4, 0.9, -0.3, 5.2, 2.7, 1.4, 0.22, 0.14);
+    applyState = glowLettersState(face, side, glow, 1.9, (v) => {
+      mascotFace.emissiveIntensity = 1.6 * v;
+      mascotSide.emissiveIntensity = 0.7 * v;
     });
   }
 
@@ -1163,46 +1451,145 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     };
   }
 
+  // Papan nama toko DAP dan ONEDATTA CELL, mengikuti foto proyek Ma:
+  // panel kiri hijau berlogo DAP putih, tulisan DAP hitam tebal dan
+  // DAY DAY UP, strip PT. ERA NATIONAL TOTALINDO; panel kanan putih
+  // ONEDATTA CELL dengan baris kecil TRANSFER SEMUA BANK, MELAYANI
+  // TOP UP, AKSESORIES. Dua lampu sorot di atas papan, fasad toko
+  // sederhana berpilar biru dengan bukaan gelap, trotoar dan jalan
+  // di depan. Siang dan malam mengikuti toggle papan nama.
   function buildPapanNama(): void {
-    const { stripMat } = addLobby();
-    const tex = canvasTexture(1024, 360, (ctx, w, h) => {
-      ctx.fillStyle = '#12363f';
+    // Dinding toko dan atap sederhana.
+    box(13, 5.6, 0.4, std({ color: 0x8f979c, roughness: 0.95 }), 0, 0.6, -0.85);
+    box(13.4, 0.2, 1.6, std({ color: 0x5d6a70, roughness: 0.9 }), 0, 3.45, -0.3);
+    // Pilar biru dan bukaan toko gelap di bawah papan.
+    const blueMat = std({ color: 0x1450a0, roughness: 0.7, metalness: 0.1 });
+    [-4.6, -1.6, 1.6, 4.6].forEach((x) => {
+      box(0.32, 3.0, 0.32, blueMat, x, -0.7, -0.55);
+    });
+    box(8.6, 2.9, 0.1, std({ color: 0x10181d, roughness: 0.95 }), 0, -0.72, -0.62);
+    // Etalase kecil di bukaan.
+    box(2.6, 0.9, 0.5, std({ color: 0x2c3e45, roughness: 0.4, metalness: 0.2 }), 1.2, -1.6, -0.3);
+    box(2.6, 0.08, 0.55, plainSilverMat, 1.2, -1.12, -0.3);
+    // Trotoar dan jalan di depan.
+    box(18, 0.14, 1.8, std({ color: 0x7d868c, roughness: 0.95 }), 0, -2.13, 0.9);
+    box(18, 0.03, 4.2, std({ color: 0x3a3f42, roughness: 0.98 }), 0, -2.19, 3.9);
+    const dashMat = std({ color: 0xe8e2d2, roughness: 0.8 });
+    for (let x = -8; x <= 8; x += 2.4) {
+      box(1.2, 0.035, 0.16, dashMat, x, -2.17, 3.9);
+    }
+    groundPlane(18, 10, floorMat, -2.2, 2.2);
+    // Papan dua panel.
+    const leftTex = canvasTexture(640, 520, (ctx, w, h) => {
+      ctx.fillStyle = '#7ac70c';
       ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = '#c18652';
-      ctx.lineWidth = 5;
-      ctx.strokeRect(20, 20, w - 40, h - 40);
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#ffeed9';
-      ctx.font = '700 118px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
-      ctx.fillText('TALENTA', w / 2, 168);
-      ctx.fillStyle = '#e9c5a2';
-      ctx.font = '600 46px "Barlow", Arial, sans-serif';
-      ctx.fillText('CV. TALENTA DAYA KREASI', w / 2, 258);
+      // Logo DAP: lingkaran putih dengan huruf D bergaya daun.
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 17;
+      ctx.beginPath();
+      ctx.arc(150, 185, 92, Math.PI * 0.35, Math.PI * 1.95);
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(150, 95);
+      ctx.quadraticCurveTo(235, 150, 150, 300);
+      ctx.quadraticCurveTo(120, 200, 150, 95);
+      ctx.fill();
+      ctx.fillStyle = '#000000';
+      ctx.textAlign = 'left';
+      ctx.font = '700 150px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+      ctx.fillText('DAP', 280, 215);
+      ctx.font = '700 44px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+      ctx.fillText('DAY DAY UP', 285, 272);
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(285, 288, 300, 10);
+      // Strip perusahaan di bawah.
+      ctx.fillStyle = '#5da306';
+      ctx.fillRect(0, h - 78, w, 78);
+      ctx.fillStyle = '#000000';
+      ctx.font = '700 34px "Barlow", Arial, sans-serif';
+      ctx.fillText('PT. ERA NATIONAL TOTALINDO', 28, h - 28);
     });
-    const panelMat = std({
-      map: tex,
-      emissiveMap: tex,
-      emissive: new THREE.Color(0xffe9c4),
+    const rightTex = canvasTexture(640, 520, (ctx, w, h) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#000000';
+      ctx.textAlign = 'left';
+      ctx.font = '700 92px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+      ctx.fillText('ONEDATTA CELL', 30, 120);
+      ctx.font = '700 34px "Barlow", Arial, sans-serif';
+      ctx.fillText('TRANSFER SEMUA BANK', 32, 195);
+      ctx.fillText('MELAYANI TOP UP', 32, 250);
+      ctx.font = '600 30px "Barlow", Arial, sans-serif';
+      ctx.fillStyle = '#333333';
+      ctx.fillText('AKSESORIES', 32, 330);
+      // Baris ikon kecil di bawah seperti papan aslinya.
+      ctx.fillStyle = '#666666';
+      for (let i = 0; i < 7; i++) {
+        ctx.beginPath();
+        ctx.arc(70 + i * 82, 425, 24, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#999999';
+      ctx.fillRect(0, h - 26, w, 26);
+    });
+    const leftMat = std({
+      map: leftTex,
+      emissiveMap: leftTex,
+      emissive: new THREE.Color(0xffffff),
       emissiveIntensity: 0,
-      roughness: 0.35,
-      metalness: 0.15,
+      roughness: 0.55,
+      metalness: 0.03,
     });
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.0, 0.14), [
-      frameMat, frameMat, frameMat, frameMat, panelMat, frameMat,
+    const rightMat = std({
+      map: rightTex,
+      emissiveMap: rightTex,
+      emissive: new THREE.Color(0xffffff),
+      emissiveIntensity: 0,
+      roughness: 0.55,
+      metalness: 0.03,
+    });
+    const boardY = 1.95;
+    const left = new THREE.Mesh(new THREE.BoxGeometry(3.9, 1.95, 0.14), [
+      frameMat, frameMat, frameMat, frameMat, leftMat, frameMat,
     ]);
-    panel.position.set(0, 1.15, -0.4);
-    scene.add(panel);
-    const topStrip = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.06, 0.06), stripMat);
-    topStrip.position.set(0, 2.32, -0.34);
-    scene.add(topStrip);
-    const glow = glowPlane(7.4, 3.4, 0xffd9a0, 0, 1.15, -0.36);
-    spot.position.set(0, 3.2, 2.4);
-    spot.target.position.set(0, 1.15, -0.4);
-    setFocus(0, 0.5, -0.3, 3.7, 2.2, 1.1, 0.24);
-    const base = daynightState([stripMat], glow);
+    left.position.set(-1.98, boardY, -0.45);
+    scene.add(left);
+    const right = new THREE.Mesh(new THREE.BoxGeometry(3.9, 1.95, 0.14), [
+      frameMat, frameMat, frameMat, frameMat, rightMat, frameMat,
+    ]);
+    right.position.set(1.98, boardY, -0.45);
+    scene.add(right);
+    box(8.0, 0.1, 0.2, plainSilverMat, 0, boardY + 1.02, -0.45);
+    box(8.0, 0.1, 0.2, plainSilverMat, 0, boardY - 1.02, -0.45);
+    // Dua lampu sorot di atas papan, diarahkan ke papan.
+    const lampMat = std({
+      color: 0x554422,
+      emissive: new THREE.Color(0xffd9a0),
+      emissiveIntensity: 0,
+      roughness: 0.5,
+    });
+    [-2.2, 2.2].forEach((x) => {
+      box(0.06, 0.06, 0.85, darkMetalMat, x, boardY + 1.28, -0.12);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.16, 0.24), darkMetalMat);
+      head.position.set(x, boardY + 1.22, 0.32);
+      head.rotation.x = 0.5;
+      scene.add(head);
+      const lens = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.1, 0.03), lampMat);
+      lens.position.set(x, boardY + 1.16, 0.42);
+      lens.rotation.x = 0.5;
+      scene.add(lens);
+    });
+    const glow = glowPlane(9.2, 3.6, 0xffd9a0, 0, boardY, -0.25);
+    spot.position.set(0, boardY + 1.35, 2.2);
+    spot.target.position.set(0, boardY, -0.45);
+    // Fokus pada papan dengan konteks fasad di bawahnya.
+    setFocus(0, 1.1, -0.3, 4.7, 2.6, 1.3, 0.24);
+    const base = daynightState([lampMat], glow);
     applyState = (v) => {
       base(v);
-      panelMat.emissiveIntensity = 0.35 * v;
+      leftMat.emissiveIntensity = 0.3 * v;
+      rightMat.emissiveIntensity = 0.3 * v;
     };
   }
 
@@ -1388,10 +1775,14 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     };
   }
 
-  // Branding toko: fasad toko malam dengan pita papan atas menyala,
-  // branding besar pada rolling door, etalase kaca, dinding samping,
-  // dan trotoar depan. Teks generik toko lampu, bukan brand asli.
-  // Toggle Mati/Nyala meramp emisi pita atas dan cahaya depannya.
+  // Branding toko Hannochs, mengikuti foto proyek Ma: pita papan
+  // atas merah muda menyala bertuliskan Terang Lampunya, Panjang
+  // Umurnya. dengan empat lencana (Hemat Energi 50%, Teknologi
+  // Overheat Protection, SUPER BRIGHT, Awet 15000 Jam), rolling door
+  // navy bergelombang berhuruf Hannochs putih besar dengan crosshair
+  // pada huruf o dan tagline NYALAKAN DUNIAMU..., dinding samping,
+  // dan trotoar depan. Toggle Mati/Nyala meramp emisi pita atas dan
+  // cahaya depannya.
   function buildBrandingToko(): void {
     groundPlane(18, 10, floorMat, -2.2, 2.2);
     // Dinding utama dan dinding samping.
@@ -1405,8 +1796,8 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     box(12, 0.03, 1.6, std({ color: 0x1c262b, roughness: 0.98 }), 0, -2.19, 2.6);
 
     // Pita papan atas menyala: gradasi merah muda ke merah, slogan
-    // generik, dan lencana kecil di kanan.
-    const bandTex = canvasTexture(1400, 220, (ctx, w, h) => {
+    // Hannochs, dan empat lencana fitur di bawahnya.
+    const bandTex = canvasTexture(1600, 300, (ctx, w, h) => {
       const g = ctx.createLinearGradient(0, 0, w, h);
       g.addColorStop(0, '#ff8fab');
       g.addColorStop(0.55, '#f04e6e');
@@ -1417,29 +1808,36 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
       ctx.fillRect(0, 0, w, 26);
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '700 96px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
-      ctx.fillText('Terang Lampunya, Panjang Umurnya', w / 2 - 70, 142);
-      // Lencana kecil: lingkaran putih dengan bohlam sederhana.
-      const bx = w - 118;
-      const by = h / 2;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 7;
-      ctx.beginPath();
-      ctx.arc(bx, by, 66, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(bx, by - 12, 22, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillRect(bx - 10, by + 12, 20, 8);
-      ctx.fillRect(bx - 10, by + 24, 20, 6);
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = '#ffffff';
-      [-0.9, -0.45, 0, 0.45, 0.9].forEach((a) => {
+      ctx.font = '700 104px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+      ctx.fillText('Terang Lampunya, Panjang Umurnya.', w / 2, 128);
+      // Empat lencana fitur.
+      const badges: Array<[string, string, string]> = [
+        ['Hemat Energi', '50%', '#f59e0b'],
+        ['Teknologi', 'Overheat Protection', '#22a85a'],
+        ['SUPER BRIGHT', '', '#7dd3fc'],
+        ['Awet', '15000 Jam', '#6d5bd0'],
+      ];
+      const bw = 350;
+      const gap = 28;
+      const total = bw * 4 + gap * 3;
+      badges.forEach(([a, b, color], i) => {
+        const x = (w - total) / 2 + i * (bw + gap);
+        const y = 168;
+        ctx.fillStyle = color;
         ctx.beginPath();
-        ctx.moveTo(bx + Math.sin(a) * 34, by - 12 - Math.cos(a) * 34);
-        ctx.lineTo(bx + Math.sin(a) * 46, by - 12 - Math.cos(a) * 46);
-        ctx.stroke();
+        ctx.roundRect(x, y, bw, 92, 14);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        if (b) {
+          ctx.font = '600 34px "Barlow", Arial, sans-serif';
+          ctx.fillText(a, x + bw / 2, y + 40);
+          ctx.font = '700 40px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+          ctx.fillText(b, x + bw / 2, y + 80);
+        } else {
+          ctx.font = '700 46px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+          ctx.fillText(a, x + bw / 2, y + 60);
+        }
       });
     });
     const bandMat = std({
@@ -1458,31 +1856,50 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     box(10.6, 0.09, 0.46, plainSilverMat, 0, 3.49, -0.5);
     box(10.6, 0.09, 0.46, plainSilverMat, 0, 1.81, -0.5);
 
-    // Rolling door biru gelap bergelombang vertikal dengan huruf besar
-    // putih dan tagline tergambar pada tekstur door.
-    const doorTex = canvasTexture(1200, 580, (ctx, w, h) => {
-      ctx.fillStyle = '#12283f';
+    // Rolling door navy bergelombang vertikal dengan huruf Hannochs
+    // putih besar (crosshair pada huruf o) dan tagline miring.
+    const doorTex = canvasTexture(1600, 640, (ctx, w, h) => {
+      ctx.fillStyle = '#0a1e46';
       ctx.fillRect(0, 0, w, h);
-      for (let x = 0; x < w; x += 36) {
-        const g = ctx.createLinearGradient(x, 0, x + 36, 0);
-        g.addColorStop(0, 'rgba(0,0,0,0.34)');
-        g.addColorStop(0.45, 'rgba(140,190,230,0.16)');
-        g.addColorStop(1, 'rgba(0,0,0,0.34)');
+      for (let x = 0; x < w; x += 44) {
+        const g = ctx.createLinearGradient(x, 0, x + 44, 0);
+        g.addColorStop(0, 'rgba(0,0,0,0.4)');
+        g.addColorStop(0.45, 'rgba(140,190,230,0.18)');
+        g.addColorStop(1, 'rgba(0,0,0,0.4)');
         ctx.fillStyle = g;
-        ctx.fillRect(x, 0, 36, h);
+        ctx.fillRect(x, 0, 44, h);
       }
-      ctx.fillStyle = 'rgba(0,0,0,0.4)';
-      for (let y = 56; y < h; y += 58) ctx.fillRect(0, y, w, 3);
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.fillRect(w / 2 - 2, 0, 4, h);
       ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      ctx.font = '600 42px "Barlow", Arial, sans-serif';
-      ctx.fillText('T O K O   L A M P U', w / 2, 92);
       ctx.fillStyle = '#ffffff';
-      ctx.font = '700 250px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
-      ctx.fillText('TERANG', w / 2, 330);
-      ctx.fillStyle = '#ffd9a0';
-      ctx.font = '600 66px "Barlow", Arial, sans-serif';
-      ctx.fillText('Cahaya untuk Semua', w / 2, 445);
+      ctx.font = '700 300px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+      const word = 'Hannochs';
+      const wordW = ctx.measureText(word).width;
+      const wordY = 350;
+      ctx.fillText(word, w / 2, wordY);
+      // Crosshair pada huruf o: lingkaran navy dan garis silang.
+      const startX = w / 2 - wordW / 2;
+      const oCx = startX + ctx.measureText('Hann').width + ctx.measureText('o').width / 2;
+      const oCy = wordY - 88;
+      ctx.fillStyle = '#0a1e46';
+      ctx.beginPath();
+      ctx.arc(oCx, oCy, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#0a1e46';
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(oCx - 62, oCy);
+      ctx.lineTo(oCx + 62, oCy);
+      ctx.moveTo(oCx, oCy - 88);
+      ctx.lineTo(oCx, oCy + 88);
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(oCx, oCy, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = 'italic 700 92px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+      ctx.fillText('NYALAKAN DUNIAMU...', w / 2, 478);
     });
     const doorMat = std({
       map: doorTex,
@@ -1492,54 +1909,17 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
       roughness: 0.55,
       metalness: 0.35,
     });
-    const door = new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.3, 0.12), [
+    const door = new THREE.Mesh(new THREE.BoxGeometry(10.2, 3.3, 0.12), [
       darkMetalMat, darkMetalMat, darkMetalMat, darkMetalMat, doorMat, darkMetalMat,
     ]);
-    door.position.set(-0.7, -0.5, -0.55);
+    door.position.set(0, -0.5, -0.55);
     scene.add(door);
-    [-4.2, 2.8].forEach((x) => {
+    [-5.2, 5.2].forEach((x) => {
       box(0.16, 3.4, 0.2, darkMetalMat, x, -0.5, -0.5);
     });
-    box(7.2, 0.2, 0.22, darkMetalMat, -0.7, 1.24, -0.5);
+    box(10.6, 0.2, 0.22, darkMetalMat, 0, 1.24, -0.5);
 
-    // Etalase kaca di kanan door dengan interior lampu redup.
-    const glassTex = canvasTexture(420, 580, (ctx, w, h) => {
-      const g = ctx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, '#3a2c1c');
-      g.addColorStop(0.6, '#241a10');
-      g.addColorStop(1, '#120d08');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = 'rgba(255,217,160,0.75)';
-      [90, 210, 330].forEach((x) => {
-        ctx.beginPath();
-        ctx.arc(x, 120, 20, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(x, 260, 15, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      ctx.fillStyle = 'rgba(0,0,0,0.55)';
-      ctx.fillRect(20, 360, w - 40, 14);
-      ctx.fillRect(50, 374, 80, 160);
-      ctx.fillRect(240, 374, 110, 160);
-    });
-    const glass = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.1, 3.3),
-      std({
-        map: glassTex,
-        emissiveMap: glassTex,
-        emissive: new THREE.Color(0xffd9a0),
-        emissiveIntensity: 0.4,
-        roughness: 0.25,
-        metalness: 0.2,
-      }),
-    );
-    glass.position.set(4.35, -0.5, -0.6);
-    scene.add(glass);
-    box(2.3, 0.12, 0.14, darkMetalMat, 4.35, 1.2, -0.56);
-    box(2.3, 0.12, 0.14, darkMetalMat, 4.35, -2.2, -0.56);
-
+    // Dinding samping toko di kedua sisi door.
     const glow = glowPlane(11.5, 3.4, 0xff9a7a, 0, 2.65, -0.2);
     point.position.set(0, 2.6, 2.4);
     // Fokus mencakup seluruh fasad: pita atas, door, etalase, trotoar.
@@ -1633,10 +2013,13 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
   }
 
   function renderOnce(): void {
-    if (!disposed) renderer.render(scene, camera);
+    if (!disposed && !contextLost) renderer.render(scene, camera);
   }
 
+  let lastAppliedW = 0;
+  let lastAppliedH = 0;
   function resize(): void {
+    if (disposed || contextLost) return;
     // Ukuran visual stage dari bounding rect, bukan clientWidth, agar
     // aspek kamera selalu sama dengan aspek yang benar-benar tampil
     // di layar (termasuk bila ada transform pada leluhur).
@@ -1651,12 +2034,31 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
       });
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    // Jitter bilah URL HP (lebar sama, tinggi berubah di bawah 140px)
+    // tidak perlu setSize yang mengosongkan buffer; cukup posisikan
+    // kamera dan render satu frame.
+    if (
+      !forceNextResize &&
+      lastAppliedW > 0 &&
+      w === lastAppliedW &&
+      Math.abs(h - lastAppliedH) < 140
+    ) {
+      positionCamera();
+      renderOnce();
+      return;
+    }
+    forceNextResize = false;
+    lastAppliedW = w;
+    lastAppliedH = h;
+    const prCap = window.matchMedia('(pointer: coarse)').matches ? 1.75 : 2;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, prCap));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     positionCamera();
-    if (reduced || !running) renderOnce();
+    // Render segera sesudah setSize agar buffer yang baru dikosongkan
+    // tidak pernah tampil kosong, juga saat loop berjalan.
+    renderOnce();
   }
 
   let dragging = false;
@@ -1729,7 +2131,9 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     canvas.removeEventListener('pointermove', onPointerMove);
     canvas.removeEventListener('pointerup', endDrag);
     canvas.removeEventListener('pointercancel', endDrag);
+    window.clearTimeout(restoreTimer);
     canvas.removeEventListener('webglcontextlost', onContextLost);
+    canvas.removeEventListener('webglcontextrestored', onContextRestored);
     scene.traverse((obj) => {
       const mesh = obj as Mesh;
       if (mesh.geometry) mesh.geometry.dispose();
@@ -1763,6 +2167,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     },
     setVisible(visible: boolean): void {
       if (disposed) return;
+      wantVisible = visible;
       if (visible) {
         if (reduced) {
           state = stateTarget;
