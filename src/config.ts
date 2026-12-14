@@ -5,7 +5,7 @@
 export const WA_NUMBER = '62818767999';
 export const WA_DISPLAY = '0818-767-999';
 
-export const SITE_URL = 'https://talentaneonbox.vercel.app'; // sementara, sebelum domain .com/.co.id
+export const SITE_URL = 'https://talentaneonboxserang.vercel.app'; // domain utama sejak 2026-12-14, sebelum domain .com/.co.id
 export const BUSINESS_NAME = 'CV. Talenta Daya Kreasi';
 export const BRAND_NAME = 'Talenta Neon Box';
 export const TAGLINE = 'Neon box, huruf timbul & reklame dari Serang sejak 2008';

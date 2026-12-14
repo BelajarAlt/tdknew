@@ -6,7 +6,7 @@ Stack: Astro (SSG) + @astrojs/sitemap. Bahasa: Indonesia (`lang="id"`).
 
 ## Domain
 
-- **Domain utama sementara:** https://talentaneonbox.vercel.app (dipakai untuk canonical & sitemap saat ini).
+- **Domain utama sementara:** https://talentaneonboxserang.vercel.app (dipakai untuk canonical & sitemap saat ini).
 - **Domain milik bisnis:** `talentaneonboxserang.cv` — di-redirect 301 ke domain utama (langkah di bawah).
 - **Rencana jangka panjang:** migrasi ke domain `.com` atau `.co.id` sebagai domain utama (ekstensi `.cv` adalah ccTLD Cape Verde dan berisiko dibaca Google sebagai target negara lain; lihat PRD SEO+GEO).
 
@@ -33,7 +33,7 @@ Repo tujuan: https://github.com/BelajarAlt/tdknew
 2. Di Vercel: **Add New → Project → Import** repo `BelajarAlt/tdknew`.
 3. Framework preset: **Astro** (terdeteksi otomatis). Build command: `npm run build`. Output: `dist`.
 4. Deploy. URL produksi awal: `talentaneonbox.vercel.app` (sesuaikan nama proyek Vercel bila perlu agar subdomainnya sama).
-5. Setelah live: verifikasi Google Search Console & Bing Webmaster Tools, kirim `https://talentaneonbox.vercel.app/sitemap-index.xml`, dan perbarui tautan website di Google Business Profile.
+5. Setelah live: verifikasi Google Search Console & Bing Webmaster Tools, kirim `https://talentaneonboxserang.vercel.app/sitemap-index.xml`, dan perbarui tautan website di Google Business Profile.
 
 ## Mengubah nomor WhatsApp / fakta bisnis
 

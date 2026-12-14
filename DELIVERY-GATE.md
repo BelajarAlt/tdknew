@@ -276,3 +276,10 @@ Ma mengonfirmasi kelurahan Sumurpecung dan kode pos 42118, menutup ketidakcocoka
 - C-2 PASS: alamat diperbarui konsisten dari satu sumber di src/config.ts (ADDRESS dan ADDRESS_SHORT) sehingga footer, halaman kontak, dan halaman tentang menampilkan alamat baru; kueri embed peta ikut diperbarui. Schema LocalBusiness di Layout.astro kini streetAddress "Jalan Trip Jamaksari Gang Merpati Nomor 25, Sumurpecung", addressLocality Serang, addressRegion Banten, postalCode 42118, addressCountry ID. Teks lain yang menyebut alamat diperbarui: deskripsi meta kontak dan tentang, jawaban FAQ alamat, deskripsi dan intro wilayah Serang, serta dua penyebutan workshop di beranda. Tidak ada lagi "Cinanggung" di src maupun dist.
 - R-02 PASS: 0 em dash pada HTML dist.
 - R-35 PASS: build 34 halaman sukses. Verifikasi dist: "Sumurpecung" tampil pada 34 berkas HTML (footer di semua halaman), postalCode 42118 ada pada JSON-LD, dan alamat lengkap tampil di halaman kontak. Belum di-push pada putaran ini.
+
+## Putaran 14: Domain utama talentaneonboxserang.vercel.app (2026-12-14)
+
+Keputusan Ma 2026-12-14: domain utama berpindah dari https://talentaneonbox.vercel.app ke https://talentaneonboxserang.vercel.app. Semua referensi domain utama diperbarui dari sumbernya: astro.config.mjs (site), src/config.ts (SITE_URL, sumber canonical, og:url, og:image, dan URL JSON-LD termasuk @id bisnis), dan public/robots.txt (URL sitemap). File verifikasi Google Search Console public/googlefc120d2312053e85.html dipertahankan apa adanya agar verifikasi properti lama tetap berlaku selama masa transisi.
+
+- R-02 PASS: 0 em dash pada HTML dist.
+- R-35 PASS: build 34 halaman sukses. Verifikasi dist: domain lama https://talentaneonbox.vercel.app tampil 0 kali; domain baru tampil pada 37 berkas; canonical beranda https://talentaneonboxserang.vercel.app/; sitemap-0.xml memakai domain baru; robots.txt menunjuk sitemap domain baru; file verifikasi GSC tetap ada di dist. Belum di-push pada putaran ini; push menunggu domain baru terkonfirmasi melayani situs di Vercel, lalu properti Search Console baru untuk domain utama dibuat dan sitemap dikirim ulang.
