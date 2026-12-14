@@ -1005,8 +1005,21 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     }
     const t = smooth01((unit - a.u) / Math.max(b.u - a.u, 0.0001));
     bgScratch.lerpColors(a.bg, b.bg, t);
+    const box = lerpBox(a.box, b.box, t);
+    // Selama penerbangan antar adegan (pusat box berpindah jauh),
+    // box diperlebar mengikuti bentangan gabungan kedua ujung:
+    // di tengah penerbangan box mencakup kedua adegan sekaligus,
+    // sehingga radius kamera membesar dan tidak ada frame kosong
+    // yang hanya berisi latar. Pelebaran mengikuti sin(pi*t):
+    // nol di kedua ujung, penuh di tengah.
+    const bulge = Math.sin(Math.PI * t);
+    if (bulge > 0.001) {
+      box.half.x += bulge * (Math.abs(b.box.center.x - a.box.center.x) * 0.5 + Math.abs(a.box.half.x - b.box.half.x) * 0.5);
+      box.half.y += bulge * (Math.abs(b.box.center.y - a.box.center.y) * 0.5 + Math.abs(a.box.half.y - b.box.half.y) * 0.5);
+      box.half.z += bulge * (Math.abs(b.box.center.z - a.box.center.z) * 0.5 + Math.abs(a.box.half.z - b.box.half.z) * 0.5);
+    }
     return {
-      box: lerpBox(a.box, b.box, t),
+      box,
       az: a.az + (b.az - a.az) * t,
       pol: a.pol + (b.pol - a.pol) * t,
       bg: bgScratch,
@@ -1017,12 +1030,19 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // sekitar pusat fasenya. Cahaya adegan aktif meramp naik saat fase
   // masuk dan penuh saat dwell.
   function updateStage(unit: number): void {
-    shopGroup.visible = unit < 4.45;
+    // Toko tetap tampil sampai kamera benar-benar tiba di adegan
+    // pertama (kunci c-0.3 = 4.2, dwell penuh sesudahnya), agar
+    // penerbangan toko ke totem tidak meninggalkan frame kosong.
+    shopGroup.visible = unit < 4.8;
     deck.group.visible = true;
     deck.scenes.forEach((s, i) => {
       const c = 4.5 + i;
-      if (unit > c - 1.6) s.build();
-      s.group.visible = Math.abs(unit - c) < 1.05;
+      // Bangun lebih awal (2.3 unit dari pusat fase, dua arah
+      // scroll) dan tampilkan selama penerbangan masuk maupun
+      // keluar (1.7 unit), jadi adegan tujuan sudah terlihat
+      // sebelum kamera meninggalkan adegan sebelumnya.
+      if (Math.abs(unit - c) < 2.3) s.build();
+      s.group.visible = Math.abs(unit - c) < 1.7;
       if (s.group.visible) {
         s.applyState(THREE.MathUtils.clamp((unit - (c - 0.45)) / 0.45, 0, 1));
       }
@@ -1054,8 +1074,11 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     // Kabut mengikuti jarak kamera agar fasad tidak tenggelam kabut
     // saat radius portrait menjauh.
     if (scene.fog instanceof THREE.Fog) {
-      scene.fog.near = r + 6;
-      scene.fog.far = r + 26;
+      // Kabut jauh diperpanjang agar adegan tujuan tetap terlihat
+      // selama penerbangan antar adegan (jarak antar adegan 36
+      // satuan, radius penerbangan bisa mencapai sekitar 30).
+      scene.fog.near = r + 8;
+      scene.fog.far = r + 70;
     }
     target.set(box.center.x, box.center.y, box.center.z);
     const sinPol = Math.sin(effPol);

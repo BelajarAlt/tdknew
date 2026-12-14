@@ -613,25 +613,28 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     const roof = box(13.4, 0.18, 0.6, std({ color: 0x1d4552, roughness: 0.9 }), 0, 2.6, -1.95);
     roof.rotation.x = 0.12;
     const pillarMat = std({ color: 0x37545e, roughness: 0.85 });
-    [-3.5, 3.5].forEach((x) => {
+    // Pilar dilebarkan ke +/-4.3 (tepi dalam kap pilar 3.725)
+    // agar huruf TALENTA selebar 5.6 (tepi +/-2.8) tidak tertutup
+    // pilar pada sudut kamera dasar maupun saat drag.
+    [-4.3, 4.3].forEach((x) => {
       box(0.95, 4.8, 0.95, pillarMat, x, 0.1, -0.4);
       box(1.15, 0.26, 1.15, std({ color: 0x24424d, roughness: 0.85 }), x, 2.62, -0.4);
       box(1.15, 0.3, 1.15, std({ color: 0x24424d, roughness: 0.85 }), x, -2.05, -0.4);
     });
-    box(8.0, 1.0, 0.55, std({ color: 0x1d4552, roughness: 0.85 }), 0, 2.45, -0.4);
+    box(9.6, 1.0, 0.55, std({ color: 0x1d4552, roughness: 0.85 }), 0, 2.45, -0.4);
     // Pagar garis di antara pilar.
-    for (let x = -2.8; x <= 2.81; x += 0.56) {
+    for (let x = -3.64; x <= 3.65; x += 0.56) {
       box(0.07, 2.7, 0.07, darkMetalMat, x, -0.85, -0.4);
     }
-    box(6.1, 0.09, 0.09, darkMetalMat, 0, -0.05, -0.4);
-    box(6.1, 0.09, 0.09, darkMetalMat, 0, -1.65, -0.4);
+    box(7.4, 0.09, 0.09, darkMetalMat, 0, -0.05, -0.4);
+    box(7.4, 0.09, 0.09, darkMetalMat, 0, -1.65, -0.4);
     const lampMat = std({
       color: 0x554422,
       emissive: new THREE.Color(0xffd9a0),
       emissiveIntensity: 0,
       roughness: 0.5,
     });
-    [-3.5, 3.5].forEach((x) => {
+    [-4.3, 4.3].forEach((x) => {
       const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.3), lampMat);
       lamp.position.set(x, 2.82, -0.4);
       scene.add(lamp);
@@ -1083,12 +1086,13 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     const { lampMat } = addGate();
     const face = std({ color: 0x9aa5a8, roughness: 0.62, metalness: 0.72 });
     const side = std({ color: 0x7e8a8d, roughness: 0.68, metalness: 0.72 });
-    addLettersAt('TALENTA', 5.6, 0.28, face, side, 0, 2.45, -0.08);
+    addLettersAt('TALENTA', 5.6, 0.28, face, side, 0, 2.45, -0.02);
     const glow = glowPlane(7.6, 2.4, 0xffd9a0, 0, 2.45, -0.1);
     spot.position.set(0, 3.6, 3.2);
     spot.target.position.set(0, 2.45, -0.2);
-    // Box huruf: x +/-2,8, y 1,96..2,94, z -0,10..0,31.
-    setFocus(0, 1.2, 0, 4.5, 2.9, 1.4, 0.22, 0.14);
+    // Box huruf: x +/-2,8, y 1,96..2,94, z -0,04..0,37. Box fokus
+    // dilebarkan mengikuti pilar +/-4,3 agar gerbang utuh terbaca.
+    setFocus(0, 1.2, 0, 5.3, 2.9, 1.4, 0.22, 0.14);
     applyState = daynightState([lampMat], glow);
   }
 

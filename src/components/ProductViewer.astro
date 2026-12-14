@@ -306,6 +306,7 @@ const uid = Math.random().toString(36).slice(2, 9);
     priority: boolean;
     lastVisibleAt: number;
     ratio: number;
+    waitingSince: number;
   }
 
   const entries: ViewerEntry[] = [];
@@ -363,15 +364,50 @@ const uid = Math.random().toString(36).slice(2, 9);
       .filter((e) => !e.visible)
       .sort((a, b) => a.lastVisibleAt - b.lastVisibleAt);
     if (hidden.length > 0) return hidden[0];
-    if (candidate.priority) {
+    if (candidate.priority || candidate.visible) {
       const sorted = pool.sort((a, b) => a.ratio - b.ratio || a.lastVisibleAt - b.lastVisibleAt);
       const victim = sorted[0];
-      if (victim && (victim.ratio < candidate.ratio || victim.ratio < 0.35)) return victim;
+      // Kartu terlihat tidak boleh kelaparan slot: ia menggusur
+      // kartu aktif paling sedikit terlihat bila rasionya lebih
+      // besar, atau bila ia sudah menunggu terlihat lebih dari
+      // 2 detik (kasus enam kartu aktif semua terlihat sebagian
+      // dengan rasio mirip, yang sebelumnya membuat kartu seperti
+      // LED dan Stainless macet di placeholder sampai scroll ulang).
+      const waitedLong = candidate.waitingSince > 0 && Date.now() - candidate.waitingSince > 2000;
+      if (victim && (victim.ratio < candidate.ratio || waitedLong)) return victim;
     }
     return null;
   }
 
+  // Rasio terlihat dihitung ulang dari rect saat penjadwalan, karena
+  // rasio IntersectionObserver hanya diperbarui saat melewati ambang
+  // dan bisa basi di antara dua ambang. Sapuan berkala (600ms)
+  // memastikan kartu yang masuk viewport pertama kali tetap
+  // terinisialisasi tanpa menunggu scroll ulang.
+  function refreshLiveRatios(): void {
+    const vh = window.innerHeight || 1;
+    const vw = window.innerWidth || 1;
+    entries.forEach((e) => {
+      const rect = e.stage.getBoundingClientRect();
+      const w = Math.max(rect.width, 1);
+      const h = Math.max(rect.height, 1);
+      const iw = Math.max(Math.min(rect.right, vw) - Math.max(rect.left, 0), 0);
+      const ih = Math.max(Math.min(rect.bottom, vh) - Math.max(rect.top, 0), 0);
+      e.ratio = (iw * ih) / (w * h);
+      e.visible = e.ratio > 0.05;
+      if (e.visible) {
+        e.near = true;
+        e.lastVisibleAt = Date.now();
+        if (!e.api && !e.creating && !e.failed && e.waitingSince === 0) {
+          e.waitingSince = Date.now();
+        }
+      }
+      e.api?.setVisible(e.visible);
+    });
+  }
+
   function schedule(): void {
+    refreshLiveRatios();
     // 1) Isi slot bebas dengan kandidat terbaik (terlihat dulu).
     let candidates = waitingCandidates();
     while (activeContexts < MAX_CONTEXTS && candidates.length > 0) {
@@ -411,6 +447,7 @@ const uid = Math.random().toString(36).slice(2, 9);
 
   async function createEntry(entry: ViewerEntry): Promise<void> {
     entry.creating = true;
+    entry.waitingSince = 0;
     entry.hasSlot = true;
     activeContexts += 1;
     showLoading(entry);
@@ -467,6 +504,7 @@ const uid = Math.random().toString(36).slice(2, 9);
 
   function releaseEntry(entry: ViewerEntry, permanent = false): void {
     entry.priority = false;
+    entry.waitingSince = 0;
     if (entry.creating) {
       entry.releaseAfterCreate = true;
       return;
@@ -537,6 +575,7 @@ const uid = Math.random().toString(36).slice(2, 9);
       priority: false,
       lastVisibleAt: 0,
       ratio: 0,
+      waitingSince: 0,
     };
     entry.buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -613,7 +652,7 @@ const uid = Math.random().toString(36).slice(2, 9);
           }
         });
       },
-      { threshold: [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1] },
+      { threshold: [0, 0.05, 0.1, 0.3, 0.5, 0.7, 0.9, 1] },
     );
     entries.forEach((entry) => {
       nearObserver.observe(entry.stage);
@@ -628,7 +667,17 @@ const uid = Math.random().toString(36).slice(2, 9);
     });
   }
 
+  // Sapuan berkala: selama masih ada viewer yang menunggu slot,
+  // penjadwal dijalankan ulang tiap 600ms dengan rasio live terbaru,
+  // sehingga kartu yang baru masuk viewport pertama kali pasti
+  // terinisialisasi (atau menggusur kartu paling sedikit terlihat
+  // setelah menunggu 2 detik) tanpa perlu scroll ulang.
+  const sweep = window.setInterval(() => {
+    if (entries.some((e) => !e.api && !e.creating && !e.failed && e.near)) schedule();
+  }, 600);
+
   window.addEventListener('pagehide', () => {
+    window.clearInterval(sweep);
     entries.forEach((entry) => {
       entry.api?.dispose();
       entry.api = null;

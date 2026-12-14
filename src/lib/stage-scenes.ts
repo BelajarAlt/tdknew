@@ -484,7 +484,10 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
       gable.position.set(0, 2.2, -1.05);
       g.add(gable);
       const pillarMat = std({ color: 0xb3312a, roughness: 0.85 });
-      [-3.6, 3.6].forEach((x) => box(g, 0.55, 4.4, 0.35, pillarMat, x, 0, -0.32));
+      // Pilar digeser keluar ke tepi fasad agar tidak menimpa tepi
+      // kiri logo maskot (logo berpusat -2.75, tepi kiri -3.53;
+      // tepi dalam pilar kini -3.875).
+      [-4.15, 4.15].forEach((x) => box(g, 0.55, 4.4, 0.35, pillarMat, x, 0, -0.32));
 
       // Rolling door abu bergaris horizontal.
       const doorTex = canvasTexture(512, 512, (c2, w, h) => {
@@ -538,10 +541,10 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
       });
       const logoDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.78, 0.16, 36), std({ color: 0xf2c40c, roughness: 0.55 }));
       logoDisc.rotation.x = Math.PI / 2;
-      logoDisc.position.set(-2.9, 1.15, -0.3);
+      logoDisc.position.set(-2.75, 1.15, -0.3);
       g.add(logoDisc);
       const logoFace = new THREE.Mesh(new THREE.CircleGeometry(0.78, 36), logoMat);
-      logoFace.position.set(-2.9, 1.15, -0.21);
+      logoFace.position.set(-2.75, 1.15, -0.21);
       g.add(logoFace);
 
       // Huruf kuning dua baris.
@@ -772,19 +775,22 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
         grad.addColorStop(1, '#d61f45');
         c2.fillStyle = grad;
         c2.fillRect(0, 0, w, h);
+        // Teks digeser ke kanan dan sedikit diperkecil agar logo
+        // lingkaran LED di kiri tidak menimpa huruf T pada Terang:
+        // logo berakhir di x 180, teks mulai sekitar x 370.
         c2.textAlign = 'center';
         c2.fillStyle = '#ffffff';
-        c2.font = `700 128px ${FONT_STACK}`;
-        c2.fillText('Terang Lampunya, Panjang Umurnya', w / 2, 168);
+        c2.font = `700 116px ${FONT_STACK}`;
+        c2.fillText('Terang Lampunya, Panjang Umurnya', 1150, 168);
         c2.font = `600 54px ${FONT_STACK}`;
-        c2.fillText('Lampu LED  •  Garansi Resmi', w / 2, 258);
+        c2.fillText('Lampu LED  •  Garansi Resmi', 1150, 258);
         c2.strokeStyle = '#ffffff';
         c2.lineWidth = 8;
         c2.beginPath();
-        c2.arc(150, 110, 62, 0, Math.PI * 2);
+        c2.arc(118, 110, 62, 0, Math.PI * 2);
         c2.stroke();
         c2.font = `700 52px ${FONT_STACK}`;
-        c2.fillText('LED', 150, 130);
+        c2.fillText('LED', 118, 130);
       });
       const bandMat = std({
         map: bandTex,
@@ -1085,7 +1091,7 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
         c2.fillText('Duren', w / 2, 360);
         // Ikon durian sederhana: lingkaran berduri dengan isi terang.
         const cx = w / 2;
-        const cy = 520;
+        const cy = 498;
         c2.fillStyle = '#b8e62e';
         c2.beginPath();
         for (let k = 0; k < 28; k += 1) {
@@ -1102,9 +1108,13 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
         c2.beginPath();
         c2.ellipse(cx, cy, 52, 38, -0.4, 0, Math.PI * 2);
         c2.fill();
+        // Baris kecil dinaikkan ke y 642: tepi bawah bentuk di
+        // tengah gelembung setara y canvas 666 (UV dinormalisasi
+        // dari bounding box termasuk ekor gelembung), jadi teks
+        // utuh di dalam bentuk dan tidak tertutup ujung gelembung.
         c2.fillStyle = '#ffd60a';
         c2.font = `700 62px ${FONT_STACK}`;
-        c2.fillText('Segar & Legit', w / 2, 700);
+        c2.fillText('Segar & Legit', w / 2, 642);
       });
       const faceMat = std({
         map: faceTex,
@@ -1391,7 +1401,11 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
   });
 
   const scenes: StageScene[] = defs.map((def, i) => {
-    const offsetX = (i + 1) * 80;
+    // Jarak antar adegan 36 satuan: cukup agar tanah terlebar (30)
+    // tidak bertumpuk, tetapi cukup dekat agar saat kamera terbang
+    // antar adegan kedua adegan tetap masuk bingkai (box kamera
+    // diperlebar mengikuti bentangan gabungan selama penerbangan).
+    const offsetX = (i + 1) * 36;
     const sceneGroup = new THREE.Group();
     sceneGroup.position.x = offsetX;
     sceneGroup.visible = false;
