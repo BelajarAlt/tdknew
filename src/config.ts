@@ -67,17 +67,24 @@ export const BRAND_CLIENTS = [
   'Raja Photo Studio',
   'Klinik Gigi Widjaja',
   'Jonathan Dental',
+  'Absolutea',
+  'ELA! Greek Doughnuts',
+  'Klinik Utama Sentra Medika',
+  'Horison Hotel',
 ];
 
 // Klien instansi dan perusahaan yang terbukti di portofolio foto Talenta.
 export const INSTITUTION_CLIENTS = [
   'PLN',
   'Bank BJB',
+  'BCA Finance',
+  'Bank Woori Saudara',
   'BPJS Ketenagakerjaan',
   'Pertamina Gas Negara',
   'Polda Banten',
   'Polres Cilegon',
   'Kodim 0602 Serang',
+  'PMI Banten',
   'Kemenkumham Kanwil Banten',
   'SMKN 3 Kota Serang',
   'SMKN 1 Gunungkencana',
@@ -89,47 +96,29 @@ export const INSTITUTION_CLIENTS = [
 export const CLIENTS = [
   'Es Teh Indonesia',
   'Mixue',
+  'Bee Crepes',
   'DAP',
   'PLN',
   'Bank BJB',
+  'BPJS Ketenagakerjaan',
   'Pertamina Gas Negara',
-  'Eiger',
   'TIKI',
-  'Artha Jaya',
   'Polda Banten',
 ];
 
-// Klien lain yang juga terbukti di portofolio foto Talenta.
+// Klien lain yang juga terbukti di portofolio foto Talenta, di luar studi
+// kasus di atas (brand studi kasus tidak diulang di daftar ini).
 export const OTHER_CLIENTS = [
-  'FDR',
-  'Indomie',
-  'Janji Jiwa',
   'Kopi Lain Hati',
-  'Tomoro Coffee',
   'Ayam Geprek Juara',
-  'Ai-CHA',
-  'Xie Boba',
   "d'BestO",
   'Hisana',
   'foodpedia',
-  'Kimia Farma',
   'Forbis Hotel',
-  'BPJS Ketenagakerjaan',
-  'Polres Cilegon',
-  'Kodim 0602 Serang',
   'Kemenkumham Kanwil Banten',
-  'SMKN 3 Kota Serang',
   'SMKN 1 Gunungkencana',
   'JNE',
   'J&T Cargo',
-  'Bogor Botanical Garden Zoo',
-  'Golden Break',
-  'Hannochs',
-  'Duren Story',
-  'Raja Photo Studio',
-  'Klinik Gigi Widjaja',
-  'Jonathan Dental',
-  'PT Deep Digital Development',
 ];
 
 export function waLink(message: string): string {
