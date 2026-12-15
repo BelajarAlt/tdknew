@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import { REGIONS } from '../../data/regions';
 import { WA_DEFAULT, AREAS } from '../../config';
+import { COUNTS, REGION_COUNTS } from '../../data/gallery-counts';
 ---
 <Layout
   title="Wilayah Layanan: Banten, Jakarta, Jawa Barat | Talenta"
@@ -46,14 +47,36 @@ import { WA_DEFAULT, AREAS } from '../../config';
       {AREAS.map((a) => <li>{a}</li>)}
     </ul>
     <p style="margin-top:14px">Daerah Anda belum tercantum? Selama masih di Banten, DKI Jakarta, atau Jawa Barat, sampaikan lokasi Anda. Kami nilai jarak dan jadwal pemasangannya.</p>
+  </section>
 
-    <div class="contact-block">
+  <section class="section wrap" aria-labelledby="bukti-wilayah-judul">
+    <div class="section-head">
+      <h2 id="bukti-wilayah-judul">Bukti pengerjaan per wilayah</h2>
       <div class="ruler" aria-hidden="true"></div>
-      <h2>Tanyakan pemasangan ke daerah Anda</h2>
+    </div>
+    <p class="prose">Dari {COUNTS.photosText}, sebanyak {COUNTS.located} foto memuat bukti wilayah yang terbaca dari foto itu sendiri, seperti alamat pada papan nama atau nama cabang. Berikut sebarannya; foto tanpa bukti lokasi tidak kami tebak wilayahnya.</p>
+    <div class="table-wrap">
+      <table>
+        <caption class="spec-label">Foto pengerjaan dengan wilayah terverifikasi dari bukti foto</caption>
+        <thead><tr><th scope="col">Wilayah</th><th scope="col">Foto terverifikasi</th></tr></thead>
+        <tbody>
+          {REGION_COUNTS.map((r) => (
+            <tr><th scope="row">{r.name}</th><td>{r.photos} foto</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="prose" style="margin-top:14px">Untuk Jawa Barat, bukti foto kami mencakup Bogor Botanical Garden dan JOS Jangkar Offroad Sukamakmur di Bogor, serta Bank Woori Saudara KC Purwakarta. Jelajahi foto per wilayah melalui filter wilayah di <a href="/galeri/">galeri pengerjaan</a>.</p>
+  </section>
+
+  <section class="section wrap" aria-labelledby="tanya-judul">
+    <div class="section-head">
+      <h2 id="tanya-judul">Tanyakan pemasangan ke daerah Anda</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
       <p>Kirim lokasi dan foto titik pasang lewat WhatsApp. Kami hitungkan mobilisasi dan penawarannya.</p>
       <div class="contact-actions">
         <a class="btn btn-wa" href={WA_DEFAULT} target="_blank" rel="noopener"><svg class="wa-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1 2.9 1.2 3.1c.1.2 2 3.2 5 4.4.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.4M12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.8 9.8 0 1 1 8.3 4.6m0-21.6C5.5.2.2 5.5.2 12c0 2.1.6 4.1 1.6 5.9L.1 24l6.3-1.7A11.8 11.8 0 1 0 12 .2"/></svg>Tanya pemasangan via WhatsApp</a>
       </div>
-    </div>
   </section>
 </Layout>

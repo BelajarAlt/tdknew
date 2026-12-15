@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import ProductViewer from '../../components/ProductViewer.astro';
 import { SERVICES, SERVICE_MAP } from '../../data/services';
+import { COUNTS } from '../../data/gallery-counts';
 import { waService, SITE_URL } from '../../config';
 
 export function getStaticPaths() {
@@ -29,7 +30,8 @@ const serviceSchema = {
   <section class="wrap page-head">
     <h1>{service.h1}</h1>
     <div class="ruler" aria-hidden="true"></div>
-    <p class="lead prose">{service.intro}</p>
+    {service.answer && <p class="lead prose">{service.answer}</p>}
+    <p class="prose">{service.intro}</p>
     <p><a class="btn btn-wa" href={waService(service.name)} target="_blank" rel="noopener"><svg class="wa-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1 2.9 1.2 3.1c.1.2 2 3.2 5 4.4.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.4M12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.8 9.8 0 1 1 8.3 4.6m0-21.6C5.5.2.2 5.5.2 12c0 2.1.6 4.1 1.6 5.9L.1 24l6.3-1.7A11.8 11.8 0 1 0 12 .2"/></svg>Minta penawaran {service.name}</a></p>
   </section>
 
@@ -89,6 +91,36 @@ const serviceSchema = {
       </>
     ))}
   </section>
+
+  {service.deep?.map((d) => (
+    <section class="section wrap prose" aria-label={d.heading}>
+      <div class="section-head">
+        <h2>{d.heading}</h2>
+        <div class="ruler" aria-hidden="true"></div>
+      </div>
+      {d.body.map((t) => <p>{t}</p>)}
+    </section>
+  ))}
+
+  {service.examples && (
+    <section class="section wrap" aria-labelledby="contoh-judul">
+      <div class="section-head">
+        <h2 id="contoh-judul">Contoh pengerjaan {service.name}</h2>
+        <div class="ruler" aria-hidden="true"></div>
+      </div>
+      <p class="prose">Lihat hasil nyatanya di galeri pengerjaan kami. {COUNTS.photosText} dari {COUNTS.brands} brand dan instansi terdokumentasi dengan foto asli.</p>
+      <ol class="index-list">
+        {service.examples.map((e, i) => (
+          <li class="index-row">
+            <span class="index-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <div class="index-main"><h3>{e.label}</h3><p>{e.note}</p></div>
+            <a class="index-link" href={e.href}>Lihat foto</a>
+          </li>
+        ))}
+      </ol>
+      <p style="margin-top:16px"><a href="/galeri/">Buka seluruh galeri pengerjaan</a> atau pelajari <a href="/panduan/cara-menghitung-neon-box/">cara menghitung kebutuhan signage</a> sebelum meminta penawaran.</p>
+    </section>
+  )}
 
   <section class="section wrap" aria-labelledby="proses-judul">
     <div class="section-head">

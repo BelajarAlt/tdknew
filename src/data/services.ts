@@ -13,6 +13,13 @@ export interface Service {
   faqs: { q: string; a: string }[];
   related: string[];
   hub?: { slug: string; label: string; desc: string }[];
+  // Jawaban langsung pembuka (AEO): satu paragraf yang menjawab
+  // pertanyaan inti halaman ini sebelum uraian panjang.
+  answer?: string;
+  // Uraian mendalam Putaran 18: bahan, ukuran, pemasangan, perawatan.
+  deep?: { heading: string; body: string[] }[];
+  // Contoh pengerjaan nyata dari galeri untuk layanan ini.
+  examples?: { label: string; href: string; note: string }[];
   subtopics?: { id: string; title: string; body: string[] }[];
 }
 
@@ -36,6 +43,8 @@ export const SERVICES: Service[] = [
     h1: 'Jasa Neon Box di Serang & Banten',
     intro:
       'Neon box adalah papan nama bercahaya dari dalam yang membuat toko, restoran, klinik, dan kantor mudah terlihat siang dan malam. Di Talenta, neon box dikelompokkan dalam tiga bentuk: Kotak yang klasik, Bulat yang menonjol dua sisi, dan Custom yang bebas bentuk mengikuti logo Anda. Setiap bentuk bisa memakai muka akrilik atau flexi/backlit. CV. Talenta Daya Kreasi (Talenta Neon Box) membuat dan memasang neon box dari workshop di Serang sejak 2008 untuk pelanggan di Banten, DKI Jakarta, dan Jawa Barat. Harga penawaran disampaikan langsung oleh owner melalui WhatsApp setelah ukuran, bahan, dan lokasi jelas.',
+    answer:
+      'Singkatnya: neon box adalah papan nama bercahaya dari dalam yang membuat usaha Anda terbaca siang dan malam. Talenta membuat tiga bentuk, Kotak, Bulat, dan Custom mengikuti logo, dengan muka akrilik atau flexi dan lampu LED di dalamnya. Harga tidak kami pajang per meter karena ditentukan ukuran, bahan, bentuk, dan lokasi pasang; penawaran tertulis disampaikan owner lewat WhatsApp setelah spesifikasi Anda jelas.',
     what: [
       'Neon box terdiri dari rangka, muka (akrilik atau flexi/backlit), lampu LED di dalam, dan tulisan atau logo usaha Anda.',
       'Klasifikasi bentuk Talenta ada tiga: Kotak berbentuk persegi atau persegi panjang yang klasik, Bulat berbentuk lingkaran dua sisi yang tegak lurus fasad, dan Custom yang bebas bentuk mengikuti logo atau karakter brand.',
@@ -63,6 +72,33 @@ export const SERVICES: Service[] = [
       { q: 'Apakah bisa pasang di luar Serang?', a: 'Bisa. Kami melayani seluruh Banten, DKI Jakarta, dan Jawa Barat. Penilaian awal untuk lokasi jauh bisa dari foto/video lokasi.' },
       { q: 'Apakah pengurusan pajak reklame dibantu?', a: 'Ya, pengurusan pajak reklame dikerjakan sendiri oleh Talenta dan bisa termasuk dalam lingkup pekerjaan sesuai kesepakatan penawaran.' },
     ],
+    deep: [
+      { heading: 'Bahan muka: akrilik atau flexi, dan kapan masing-masing menang', body: [
+        'Muka akrilik dibuat dari lembaran akrilik susu yang diberi tulisan cutting sticker atau print, lalu diterangi LED dari dalam. Karena permukaannya kaku dan rata, cahaya menyebar halus dan huruf kecil tetap tajam. Akrilik adalah pilihan utama untuk klinik, apotek, salon, kantor, dan outlet franchise yang mengutamakan kerapian dari jarak dekat. Kelemahannya muncul pada bidang sangat lebar: lembaran akrilik punya batas ukuran dan sambungan panel bisa terlihat bila dipaksakan.',
+        'Muka flexi memakai bahan flexi backlit yang dicetak digital lalu dibentangkan pada rangka dengan penarik. Keunggulannya adalah gambar full-color, foto produk, gradasi, dan bidang lebar tanpa sambungan mencolok. Untuk papan nama toko selebar fasad ruko, flexi umumnya lebih ekonomis per meter persegi. Kekurangannya, dari jarak sangat dekat tekstur bahan terasa, dan warna cetak bisa memudar lebih cepat di bawah matahari langsung dibanding akrilik berwarna.',
+        'Talenta tidak memaksa satu bahan untuk semua. Pada survei dan desain, kami menilai lebar fasad, jarak pandang utama, detail logo, dan rencana ganti desain. Banyak pengerjaan kami memadukan keduanya, misalnya box flexi besar dengan huruf timbul akrilik di atasnya agar nama brand tetap berdimensi. Perbandingan lengkapnya kami tulis di panduan memilih neon box akrilik vs flexi.',
+      ] },
+      { heading: 'Ukuran dan keterbacaan: aturan praktis sebelum memesan', body: [
+        'Kesalahan paling umum adalah memesan neon box terlalu kecil untuk jarak pandang jalannya. Sebagai patokan kasar, tinggi huruf sekitar 10 cm terbaca nyaman dari jarak kurang lebih 30 meter, dan kebutuhan tinggi huruf naik seiring jarak. Jalan dua arah dengan kendaraan bergerak cepat membutuhkan huruf lebih besar dan kontras lebih kuat dibanding gang perumahan.',
+        'Selain ukuran, kontras warna menentukan keterbacaan malam. Tulisan terang di atas latar gelap, atau sebaliknya, terbaca jauh lebih baik daripada kombinasi warna sebanding. Pada neon box menyala, pastikan cahaya merata: bintik lampu dan bayangan rangka yang terlihat dari luar adalah tanda jarak LED dan difusi muka tidak dihitung dengan benar.',
+        'Bentuk juga mengikuti konteks. Fasad lebar cocok dengan kotak penuh. Fasad sempit di deretan ruko lebih efektif memakai bulat atau kotak dua sisi yang menonjol tegak lurus, karena pengendara membaca dari samping sebelum tiba di depan toko. Custom dipilih bila bentuk logo Anda sendiri yang ingin menjadi penanda, seperti gelembung Duren Story atau mahkota Raja Photo Studio yang bisa Anda lihat di galeri pengerjaan kami.',
+      ] },
+      { heading: 'Rangka, lampu, dan pemasangan: bagian yang menentukan awet', body: [
+        'Neon box yang awet ditentukan tiga hal yang tidak terlihat dari foto jadi: rangka, kelistrikan, dan cara pasang. Rangka Talenta untuk bentuk kotak memakai profil aluminium silver dengan siku sudut, sehingga tepi box rapi dan tidak mudah melengkung. Untuk box besar dan dua sisi, struktur dalam diperkuat mengikuti bentang dan beban angin lokasi.',
+        'Lampu memakai modul LED dengan adaptor yang sesuai beban, disusun agar cahaya merata dan tidak ada titik gelap. Kelistrikan yang asal-asalan adalah penyebab neon box cepat redup sebelah atau mati total; karena itu penawaran kami menyebut spesifikasi lampu dan adaptornya, bukan sekadar "lampu LED".',
+        'Pemasangan mempertimbangkan permukaan dinding, ketinggian, akses scaffolding atau tangga, dan jalur kabel. Untuk lokasi di gedung dan kawasan industri, kami mengikuti ketentuan akses dan jam kerja lokasi. Pengurusan pajak reklame bisa termasuk dalam lingkup pekerjaan sesuai kesepakatan, dan ketentuan garansi pekerjaan disampaikan tertulis pada penawaran.',
+      ] },
+      { heading: 'Perawatan dan kesalahan yang sering kami temui', body: [
+        'Perawatan neon box sederhana: bersihkan muka dari debu dan lumut secara berkala, periksa adaptor dan sambungan kabel saat cahaya mulai tidak merata, dan jangan menunggu sampai mati total untuk servis. Muka flexi yang sudah memudar bisa diganti tanpa mengganti rangka, sedangkan akrilik yang retak sebaiknya diganti per panel.',
+        'Kesalahan yang sering kami temui di lapangan: ukuran huruf terlalu kecil untuk jalan raya, warna tulisan dan latar kurang kontras, box dua sisi dipasang tanpa perhitungan beban angin, dan adaptor diletakkan di tempat yang terkena air. Semua itu kami antisipasi sejak desain, dan itulah gunanya foto lokasi Anda kirimkan sebelum penawaran: kami bisa menilai titik pasang dan menyarankan ukuran serta bentuk yang benar sejak awal.',
+      ] },
+    ],
+    examples: [
+      { label: 'DAP: 237 foto pengerjaan jaringan toko HP', href: '/galeri/#brand-dap', note: 'Neon box tiang dan branding toko di puluhan gerai' },
+      { label: 'Es Teh Indonesia: neon box bulat dan branding gerai', href: '/galeri/#brand-es-teh-indonesia', note: 'Bentuk bulat dua sisi untuk outlet minuman' },
+      { label: 'Duren Story: neon box custom gelembung', href: '/proyek/#duren-story', note: 'Bentuk bebas mengikuti karakter brand' },
+      { label: 'Bank Woori Saudara: neon box fasad bank', href: '/galeri/#brand-bank-woori-saudara', note: 'Neon box kotak menyala malam hari' },
+    ],
     related: ['neon-box-kotak', 'neon-box-bulat', 'neon-box-custom', 'neon-box-akrilik', 'neon-box-flexi'],
     hub: [
       { slug: 'neon-box-kotak', label: 'Neon Box Kotak', desc: 'Bentuk klasik persegi dan persegi panjang dengan frame aluminium silver bersiku sudut.' },
@@ -82,6 +118,8 @@ export const SERVICES: Service[] = [
     h1: 'Neon Box Kotak',
     intro:
       'Neon box kotak adalah neon box berbentuk persegi atau persegi panjang, bentuk klasik yang paling umum dipakai sebagai papan nama toko. Talenta Neon Box membuatnya dengan frame profil aluminium silver standar kami yang dilengkapi siku di sudutnya, muka akrilik atau flexi/backlit, dan lampu LED di dalam. Bentuk kotak mengikuti lebar fasad sehingga nama usaha tampil penuh dan terbaca rapi dari jalan.',
+    answer:
+      'Singkatnya: neon box kotak adalah bentuk klasik persegi atau persegi panjang yang mengikuti lebar fasad, paling umum untuk papan nama toko. Talenta memakainya dengan frame profil aluminium silver bersiku sudut, muka akrilik atau flexi, satu atau dua sisi. Penawaran tertulis disampaikan owner lewat WhatsApp setelah ukuran dan lokasi jelas.',
     what: [
       'Bentuk persegi atau persegi panjang mengikuti lebar fasad ruko, toko, dan outlet, sehingga bidang tulisan bisa dimanfaatkan maksimal.',
       'Frame memakai profil aluminium silver standar Talenta dengan siku sudut, memberi tepi yang rapi dan tampilan bersih dari dekat maupun jauh.',
@@ -260,6 +298,8 @@ export const SERVICES: Service[] = [
     h1: 'Jasa Huruf Timbul (3D Letters)',
     intro:
       'Huruf timbul adalah huruf tiga dimensi yang dipasang menonjol dari dinding atau fasad, memberi kesan premium dan permanen pada nama usaha. Talenta Neon Box membuat huruf timbul stainless, kuningan, akrilik, dan versi ber-LED (backlit/frontlit) di workshop Serang, lalu memasangnya untuk pelanggan di Banten, Jakarta, dan Jawa Barat.',
+    answer:
+      'Singkatnya: huruf timbul adalah huruf tiga dimensi yang dipasang menonjol dari dinding atau fasad, memberi kesan kokoh dan premium yang tidak didapat dari papan datar. Talenta membuatnya dari stainless, akrilik, galvanis, dan versi menyala LED. Penawaran tertulis disampaikan owner lewat WhatsApp setelah teks, ukuran, dan bahan jelas.',
     what: [
       'Setiap huruf dibentuk mengikuti font/logo, lalu dipasang dengan jarak dari dinding sehingga timbul bayangan dan dimensi.',
       'Versi LED menyala dari belakang huruf (backlit, efek halo) atau dari muka huruf (frontlit), terbaca malam hari.',
@@ -284,6 +324,34 @@ export const SERVICES: Service[] = [
       { q: 'Stainless atau akrilik, mana yang lebih awet?', a: 'Stainless unggul untuk outdoor jangka panjang. Akrilik lebih ringan dan fleksibel warna, cocok indoor atau outdoor dengan spesifikasi yang tepat. Rekomendasi diberikan setelah tahu lokasi pasang.' },
       { q: 'Pemasangan di dinding tinggi bisa?', a: 'Bisa, pemasangan di fasad dan ketinggian adalah pekerjaan rutin kami. Kebutuhan akses (tangga, scaffolding, crane) dinilai saat survei dan masuk perhitungan penawaran.' },
     ],
+    deep: [
+      { heading: 'Memilih bahan huruf timbul: stainless, akrilik, galvanis, atau LED', body: [
+        'Stainless memberi kesan paling premium dan paling tahan korosi. Finishing mirror mengkilap seperti cermin, sedangkan hairline dan doff lebih tenang. Untuk fasad kantor, hotel, dan gedung di kawasan pesisir Cilegon, stainless adalah pilihan yang kami sarankan karena udara asin mempercepat karat pada bahan lain.',
+        'Akrilik unggul pada warna dan bentuk. Huruf bisa berwarna sesuai brand, dipotong mengikuti logo, dan dipadukan dengan LED di dalam huruf atau di belakangnya. Galvanis adalah pilihan kuat dan ekonomis untuk huruf besar: plat galvanis dibentuk lalu dicat, cocok untuk nama gedung, gerbang kawasan, dan huruf di ketinggian yang dibaca dari jauh.',
+        'Versi LED bukan bahan tersendiri, melainkan cara menyalakan huruf: cahaya bisa keluar dari muka huruf (frontlit), dari belakang membentuk halo di dinding (backlit), atau keduanya. Halo backlit seperti pada Sagara Lugina Function Hall memberi kesan elegan untuk lobi dan venue, sedangkan frontlit lebih tegas untuk fasad toko malam hari.',
+      ] },
+      { heading: 'Ukuran huruf, jarak antar huruf, dan ketebalan', body: [
+        'Huruf timbul yang bagus bukan hanya soal bahan, tetapi proporsi. Tinggi huruf menentukan jarak baca, ketebalan huruf (depth) menentukan seberapa kuat bayangan dan dimensi yang terbentuk, dan jarak antar huruf menentukan apakah nama brand terbaca sebagai satu kata atau tercerai. Huruf terlalu tipis di fasad besar akan terlihat hilang; huruf terlalu tebal di dinding sempit terasa sesak.',
+        'Kami menyesuaikan ketebalan dengan ukuran dan titik pasang: huruf interior lobi umumnya lebih tipis dan rapi, huruf fasad gedung lebih tebal agar dimensinya terbaca dari jalan. Logo pendamping huruf juga dihitung proporsinya terhadap teks, seperti logo D pada PT Deep Digital Development yang lebarnya sekitar 0,42 kali lebar teksnya mengikuti foto aslinya.',
+        'Untuk teks panjang seperti nama instansi, kami perhatikan pemenggalan baris dan ukuran huruf pendukung agar hierarki bacanya jelas: nama utama terbesar, keterangan di bawahnya lebih kecil, dan tidak ada teks yang keluar dari bidang papan atau dindingnya.',
+      ] },
+      { heading: 'Pemasangan huruf timbul dan hal yang memengaruhi hasil akhir', body: [
+        'Huruf timbul dipasang dengan dudukan dan jarak dari dinding yang dihitung: menempel rata untuk kesan bersih, atau diberi jarak (standoff) agar bayangan dan halo cahaya terbentuk. Permukaan dinding menentukan cara pasang: dinding beton, panel ACP, kaca, dan dinding slat kayu masing-masing butuh pengikat yang berbeda.',
+        'Untuk huruf menyala, jalur kabel dan posisi adaptor direncanakan agar tidak terlihat dan mudah diservis. Adaptor ditempatkan di titik yang terlindung air dan bisa dijangkau teknisi tanpa membongkar huruf. Hal-hal ini kami sebutkan di penawaran tertulis, termasuk bahan, ketebalan, jenis lampu, dan cara pasangnya.',
+        'Perawatannya ringan: lap huruf stainless dan akrilik secara berkala, periksa LED saat ada huruf yang redup, dan cat ulang huruf galvanis bila cat mulai pudar. Karena huruf timbul tidak punya muka besar yang menampung air, risiko kerusakan umumnya lebih kecil dibanding box, asalkan pemasangannya benar sejak awal.',
+      ] },
+      { heading: 'Huruf timbul untuk instansi, sekolah, dan gedung publik', body: [
+        'Instansi pemerintah, sekolah, dan fasilitas publik memakai huruf timbul untuk nama gedung dan penanda ruangan karena tampilannya resmi dan tahan lama. Talenta mengerjakan huruf timbul untuk kepolisian, PLN, BPJS Ketenagakerjaan, sekolah negeri, dan kantor pemerintahan, termasuk huruf menyala SPKT Polda Banten dan monumen PLN UPT Cilegon.',
+        'Untuk instansi, ketepatan lambang dan ejaan nama lembaga adalah hal utama. Kami mengikuti identitas resmi lembaga: lambang pada posisi yang benar, nama lembaga sebagai teks utama, dan keterangan pendukung yang tidak mengalahkan nama utamanya. Huruf stainless dan galvanis dicat adalah pilihan umum karena kuat di luar ruangan dan minim perawatan.',
+        'Pekerjaan instansi sering mengikuti jadwal dan ketentuan akses gedung. Kami menyesuaikan waktu pemasangan dengan jam operasional lokasi agar layanan publik tidak terganggu, dan ketentuan pekerjaannya disampaikan tertulis pada penawaran.',
+      ] },
+    ],
+    examples: [
+      { label: 'Sagara Lugina: huruf stainless halo backlit', href: '/proyek/#sagara-lugina-function-hall', note: 'Logo dan huruf stainless mirror dengan halo cahaya' },
+      { label: 'PT Deep Digital Development: logo dan huruf lobi', href: '/proyek/#pt-deep-digital-development', note: 'Huruf silver di dinding slat kayu' },
+      { label: 'Golden Break: huruf akrilik fasad', href: '/proyek/#golden-break-billiard-cafe', note: 'Huruf bulat gemuk dengan logo maskot' },
+      { label: 'Senayan Garden: huruf stainless kawasan', href: '/galeri/#brand-senayan-garden', note: 'Huruf stainless di dinding kawasan' },
+    ],
     related: ['huruf-timbul-stainless', 'huruf-timbul-akrilik', 'huruf-timbul-galvanis', 'huruf-timbul-led'],
   },
   {
@@ -296,6 +364,8 @@ export const SERVICES: Service[] = [
     h1: 'Huruf Timbul LED (Backlit & Frontlit)',
     intro:
       'Huruf timbul LED adalah huruf 3D bercahaya yang terbaca jelas di malam hari, backlit menyala dari belakang huruf membentuk halo di dinding, frontlit menyala dari muka huruf. Talenta Neon Box membuat huruf timbul LED dari akrilik dan stainless untuk usaha di Banten, Jakarta, dan Jawa Barat yang ingin fasadnya hidup setelah gelap.',
+    answer:
+      'Singkatnya: huruf timbul LED adalah huruf tiga dimensi yang menyala, baik dari muka huruf maupun sebagai halo cahaya di belakang huruf. Cocok untuk usaha yang buka malam dan ingin nama brand-nya menjadi titik cahaya di fasad. Penawaran tertulis disampaikan owner lewat WhatsApp setelah spesifikasi jelas.',
     what: [
       'Modul LED dipasang di dalam/behind huruf dengan adaptor dan kabel yang dirapikan tersembunyi.',
       'Backlit: muka huruf solid (stainless/akrilik warna), cahaya keluar ke dinding, kesan premium dan tenang.',
@@ -331,6 +401,8 @@ export const SERVICES: Service[] = [
     h1: 'Huruf Timbul Stainless',
     intro:
       'Huruf timbul stainless adalah huruf 3D dari plat stainless yang tahan karat dan tampil modern, pilihan utama untuk fasad kantor, klinik, dan gedung yang mengutamakan kesan profesional jangka panjang. Talenta Neon Box membentuk, memfinishing, dan memasang huruf stainless dengan pilihan permukaan hairline (dof) atau mirror (mengkilap).',
+    answer:
+      'Singkatnya: huruf timbul stainless adalah huruf timbul berbahan stainless steel dengan finishing mengkilap atau doff, kuat untuk outdoor dan berkesan mewah. Untuk kawasan pesisir dan industri, stainless lebih tahan korosi dibanding bahan lain. Penawaran tertulis disampaikan owner lewat WhatsApp setelah spesifikasi jelas.',
     what: [
       'Plat stainless dibentuk per huruf mengikuti font/logo, disambung dan difinishing agar tepi rapi.',
       'Finishing hairline memberi kesan elegan tidak silau; mirror memberi pantulan mewah.',
@@ -366,6 +438,8 @@ export const SERVICES: Service[] = [
     h1: 'Huruf Timbul Akrilik',
     intro:
       'Huruf timbul akrilik adalah huruf tiga dimensi dari bahan akrilik yang ringan dan fleksibel warna, cocok untuk logo yang ingin tampil persis warna brandnya. Talenta Neon Box membuat huruf timbul akrilik untuk toko, klinik, kafe, dan kantor di Serang, Banten, Jakarta, dan Jawa Barat, termasuk versi menyala dengan LED.',
+    answer:
+      'Singkatnya: huruf timbul akrilik adalah huruf tiga dimensi dari akrilik berwarna, ringan, rapi, dan fleksibel untuk logo berwarna dan bentuk custom. Sering dipadukan dengan lampu LED agar menyala di malam hari. Penawaran tertulis disampaikan owner lewat WhatsApp setelah spesifikasi jelas.',
     what: [
       'Akrilik dipotong mengikuti bentuk huruf dan logo, lalu dibentuk menjadi huruf timbul dengan kedalaman yang disesuaikan.',
       'Warna mengikuti identitas brand: akrilik warna solid, akrilik susu yang menyala merata, atau permukaan dicetak sesuai desain.',
@@ -402,6 +476,8 @@ export const SERVICES: Service[] = [
     h1: 'Huruf Timbul Galvanis',
     intro:
       'Huruf timbul galvanis adalah huruf tiga dimensi dari plat galvanis yang dibentuk mengikuti huruf dan logo, kemudian dicat sesuai warna brand. Talenta Neon Box membuat huruf timbul galvanis untuk fasad toko, ruko, dan gedung di Banten, Jakarta, dan Jawa Barat, termasuk huruf berukuran besar yang membutuhkan struktur plat yang kokoh.',
+    answer:
+      'Singkatnya: huruf timbul galvanis adalah huruf timbul dari plat galvanis yang dicat, kuat dan ekonomis untuk ukuran besar seperti nama gedung, gerbang, dan kawasan. Finishing catnya bisa mengikuti warna brand. Penawaran tertulis disampaikan owner lewat WhatsApp setelah spesifikasi jelas.',
     what: [
       'Plat galvanis dipotong dan dibentuk per huruf, disambung menjadi huruf timbul dengan kedalaman mengikuti ukuran dan kebutuhan tampilan.',
       'Permukaan dicat warna brand dengan finishing dof atau glossy, sehingga huruf besar tetap terbaca sebagai identitas usaha.',
@@ -438,6 +514,8 @@ export const SERVICES: Service[] = [
     h1: 'Jasa Reklame & Signage',
     intro:
       'Reklame adalah media promosi luar ruang, papan nama, billboard, baliho, plang, dan signage gedung, yang membuat usaha Anda terlihat oleh lalu lintas jalan. CV. Talenta Daya Kreasi mengerjakan reklame dari desain, produksi, pemasangan, sampai pengurusan pajak reklame, melayani Banten, DKI Jakarta, dan Jawa Barat sejak 2008.',
+    answer:
+      'Singkatnya: reklame adalah media promosi luar ruang seperti billboard, baliho, dan papan promosi di tepi jalan atau di atas gedung. Talenta mengerjakan struktur, muka, dan pemasangannya, termasuk pengurusan pajak reklame bila termasuk lingkup pekerjaan. Penawaran tertulis disampaikan owner lewat WhatsApp setelah ukuran dan lokasi jelas.',
     what: [
       'Papan nama dan plang toko untuk identitas usaha di lokasi.',
       'Billboard dan baliho untuk promosi berskala besar di titik strategis.',
@@ -474,6 +552,8 @@ export const SERVICES: Service[] = [
     h1: 'Papan Nama Toko & Kantor',
     intro:
       'Papan nama adalah identitas utama usaha Anda di mata pelanggan yang lewat, dan sering jadi kesan pertama yang menentukan mereka berhenti atau jalan terus. Talenta Neon Box membuat papan nama toko, kantor, klinik, dan instansi dalam model neon box bercahaya, huruf timbul, maupun papan datar, lengkap dengan pemasangan dan bantuan pengurusan pajak reklame.',
+    answer:
+      'Singkatnya: papan nama adalah penanda identitas usaha atau instansi, dari papan fasad toko sampai papan nama praktik dan papan instansi. Talenta membuatnya dengan bahan dan struktur mengikuti titik pasang, dengan atau tanpa lampu sorot. Penawaran tertulis disampaikan owner lewat WhatsApp setelah spesifikasi jelas.',
     what: [
       'Model bercahaya (neon box) untuk usaha yang buka sampai malam.',
       'Model huruf timbul untuk kesan premium dan permanen.',
@@ -502,6 +582,33 @@ export const SERVICES: Service[] = [
       { q: 'Ukuran papan nama yang ideal berapa?', a: 'Bergantung lebar fasad, jarak pandang jalan, dan aturan setempat. Saat survei kami bantu tentukan ukuran yang terbaca tanpa berlebihan.' },
       { q: 'Apakah termasuk izin/pajak reklame?', a: 'Pengurusan pajak reklame bisa termasuk dalam lingkup pekerjaan kami. Sampaikan lokasi pasangnya, kami jelaskan ketentuannya di penawaran.' },
     ],
+    deep: [
+      { heading: 'Jenis papan nama dan kapan memakainya', body: [
+        'Papan nama fasad adalah penanda utama toko dan kantor: bidang datar atau box tipis di atas pintu masuk yang memuat nama usaha. Untuk toko jaringan seperti DAP dan LUXCO, papan fasad dipadukan dengan neon box tiang atau neon box menjorok agar toko terbaca dari dua arah jalan sekaligus.',
+        'Papan nama praktik adalah papan tiang untuk dokter, bidan, dan klinik, memuat nama praktik, jadwal, dan penanda dari tepi jalan. Ukurannya lebih ringkas, tetapi keterbacaan nama dan jadwalnya harus jelas dari kendaraan yang melintas pelan.',
+        'Papan instansi dan sekolah memuat nama lembaga, lambang, alamat, dan keterangan resmi. Talenta mengerjakan papan seperti ini untuk sekolah negeri, kantor pemerintahan, dan instansi, dengan tata letak mengikuti ketentuan identitas lembaga: lambang di kiri, nama lembaga sebagai teks utama, dan alamat pendukung yang terbaca rapi.',
+      ] },
+      { heading: 'Bahan dan struktur papan nama yang awet', body: [
+        'Bahan muka papan nama dipilih mengikuti lokasi dan umur pakai yang diharapkan: ACP dan plat dengan finishing cat atau sticker untuk papan fasad, akrilik untuk papan interior dan praktik, serta bahan cetak outdoor untuk bidang promosi besar. Rangka memakai besi hollow atau aluminium mengikuti bentang dan titik pasang.',
+        'Untuk papan tiang, struktur bawah tanah dan ketinggian tiang dihitung mengikuti beban angin dan kondisi tanah. Papan yang dipasang asal-asalan akan miring atau roboh; karena itu survei titik pasang, termasuk melihat kabel dan utilitas di sekitar lokasi, adalah bagian dari proses kami sebelum produksi.',
+        'Pencahayaan papan nama bisa berupa lampu sorot dari atas atau bawah, atau tanpa lampu untuk papan yang dibaca siang hari. Papan fasad DAP yang kami kerjakan memakai lampu sorot agar terbaca malam tanpa membuat seluruh papan menyala dari dalam.',
+      ] },
+      { heading: 'Standing sign: penanda skala kecil yang bisa dipindah', body: [
+        'Tidak semua kebutuhan penanda harus permanen. Standing sign adalah papan berdiri berkaki yang bisa dipindah mengikuti kebutuhan: papan petunjuk hotel, papan menu kafe, papan promo UMKM, sampai papan larangan di area publik. Contohnya standing sign Le Semar Hotel Karawaci yang kami buat untuk area kolam dan pendopo.',
+        'Karena tidak dipasang permanen, standing sign cocok untuk usaha yang menyewa tempat, butuh penanda musiman, atau ingin menguji titik penanda sebelum memasang yang permanen. Bahannya ringan tetapi tetap kokoh, dan mukanya bisa diganti bila pesan promosi berubah.',
+      ] },
+      { heading: 'Perawatan papan nama dan kapan mukanya diganti', body: [
+        'Papan nama yang terawat menjaga kesan profesional usaha Anda. Bersihkan muka papan dari debu dan lumut secara berkala, terutama papan fasad yang menghadap jalan raya. Periksa rangka dan tiang dari karat, dan pastikan lampu sorot masih menyala merata.',
+        'Muka papan sebaiknya diganti bila warna sudah pudar jauh, huruf mulai mengelupas, atau identitas usaha berubah. Penggantian muka umumnya tidak memerlukan penggantian rangka selama strukturnya masih kuat, sehingga biayanya jauh lebih ringan daripada membuat baru. Talenta melayani penggantian muka dan servis papan nama, termasuk papan yang dibuat vendor lain, setelah kondisi rangkanya kami nilai dari foto atau survei.',
+        'Untuk jaringan toko, konsistensi tampilan antar gerai adalah bagian dari perawatan brand. Papan nama DAP, LUXCO, dan jaringan lain yang kami kerjakan mengikuti standar tampilan yang sama di setiap gerai, sehingga pelanggan mengenali brand Anda dari kejauhan di kota mana pun.',
+      ] },
+    ],
+    examples: [
+      { label: 'DAP Alunk Cell: papan nama fasad + neon box', href: '/galeri/#brand-dap', note: 'Dua pengerjaan dalam satu lokasi' },
+      { label: 'Artha Jaya: billboard dan papan tiang', href: '/galeri/#brand-artha-jaya', note: 'Papan promosi jaringan supermarket bahan bangunan' },
+      { label: 'SDN Kampung Baru: papan nama gerbang sekolah', href: '/proyek/#sdn-kampung-baru', note: 'Papan instansi dengan lambang daerah' },
+      { label: 'Le Semar Hotel: standing sign', href: '/proyek/#le-semar-hotel', note: 'Penanda skala kecil yang bisa dipindah' },
+    ],
     related: ['neon-box', 'reklame', 'totem', 'huruf-timbul'],
     subtopics: [
       {
@@ -525,6 +632,8 @@ export const SERVICES: Service[] = [
     h1: 'Branding Toko',
     intro:
       'Branding toko adalah penataan identitas visual seluruh fasad toko sebagai satu konsep desain: papan nama atas, rolling door, dinding samping, dan kaca etalase dikerjakan bersama agar toko terbaca sebagai satu brand dari jalan, bukan potongan signage yang berdiri sendiri. Talenta Neon Box mengerjakan branding toko untuk toko dan outlet di Serang, Banten, Jakarta, dan Jawa Barat, dari desain, produksi, sampai pemasangan, termasuk versi papan atas bercahaya untuk toko yang buka sampai malam.',
+    answer:
+      'Singkatnya: branding toko adalah penataan tampilan fasad toko secara menyeluruh, papan nama, neon box, stiker kaca, dan rolling door, agar toko terlihat satu kesatuan brand. Talenta mengerjakannya untuk toko tunggal sampai jaringan gerai. Penawaran tertulis disampaikan owner lewat WhatsApp setelah foto fasad dan kebutuhan jelas.',
     what: [
       'Papan atas menjadi penanda utama toko, umumnya bercahaya seperti neon box agar nama dan slogan brand terbaca siang dan malam.',
       'Rolling door diberi branding besar berisi nama brand, slogan, atau gambar produk, sehingga toko tetap berpromosi bahkan saat tutup.',
@@ -561,6 +670,8 @@ export const SERVICES: Service[] = [
     h1: 'Neon Flex Custom',
     intro:
       'Neon flex adalah tulisan dan logo menyala dari selang LED fleksibel yang dibentuk mengikuti desain, tampilan neon klasik dengan teknologi LED yang hemat dan aman. Talenta Neon Box membuat neon flex custom untuk kafe, toko, studio, dan dekorasi usaha di Banten, Jakarta, dan Jawa Barat.',
+    answer:
+      'Singkatnya: neon flex adalah selang LED fleksibel yang dibentuk menjadi tulisan atau garis cahaya, memberi kesan neon modern untuk kafe, studio, dan interior. Bentuknya mengikuti desain tulisan yang Anda inginkan. Penawaran tertulis disampaikan owner lewat WhatsApp setelah desain dan ukuran jelas.',
     what: [
       'Selang LED fleksibel dibentuk mengikuti huruf, logo, atau gambar di atas papan akrilik bening/berwarna.',
       'Warna cahaya bisa satu warna atau kombinasi sesuai identitas brand.',
@@ -596,6 +707,8 @@ export const SERVICES: Service[] = [
     h1: 'Totem Sign',
     intro:
       'Totem sign adalah panel vertikal yang berdiri sendiri di atas tanah, menjadi penanda kawasan yang terbaca dari jalan sebelum pengunjung tiba di gerbang atau area parkir. Talenta Neon Box membuat totem sign satu atau dua sisi untuk kawasan industri dan perumahan, SPBU, mal, kantor, dan area parkir di Banten, Jakarta, dan Jawa Barat, dengan struktur tiang dan panel yang disesuaikan dengan titik pasangnya, termasuk versi bercahaya.',
+    answer:
+      'Singkatnya: totem sign adalah papan nama tegak berdiri sendiri di area masuk gedung, kawasan, atau tepi jalan, berfungsi sebagai penanda dari kejauhan sekaligus penunjuk arah. Talenta membangun struktur dan mukanya mengikuti identitas lokasi Anda. Penawaran tertulis disampaikan owner lewat WhatsApp setelah lokasi dan ukuran jelas.',
     what: [
       'Panel vertikal berdiri sendiri dengan struktur tiang dan panel, dipasang di tepi jalan, gerbang masuk, atau area parkir.',
       'Bisa satu sisi menghadap arah datang utama, atau dua sisi agar terbaca dari dua arah jalan.',

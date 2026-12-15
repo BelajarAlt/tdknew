@@ -13,6 +13,7 @@
 // berlabel "Beberapa hasil pengerjaan kami" bila berisi 2 foto atau lebih.
 
 import { PHOTO_DIMS } from './photo-dims';
+import { CASE_EXTRA_PHOTOS } from './case-extra-photos';
 
 export interface CollagePhoto {
   // Kunci foto: nama berkas di src/data/photos/ tanpa ekstensi.
@@ -27,6 +28,9 @@ export interface CollagePhoto {
   // Putaran 17; kosong berarti tengah (0.5, 0.5).
   fx?: number;
   fy?: number;
+  // Wilayah pemasangan dari bukti foto (Putaran 18); kosong bila foto
+  // tidak memuat bukti lokasi.
+  region?: string;
 }
 
 // Bidang usaha klien, dipakai section sektor di beranda (Putaran 17).
@@ -594,3 +598,12 @@ export const CASE_STUDIES: CaseStudy[] = [
     photoAlt: 'Huruf timbul stainless mirror Sagara Lugina Function Hall dengan logo backlit menyala di dinding lobi',
   },
 ];
+
+// Putaran 18: gabungkan foto galeri Drive ke tiap studi kasus sebagai
+// extraPhotos (kunci slug sama dengan jangkar di /proyek/).
+const caseSlugOf = (client: string) =>
+  client.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+for (const cs of CASE_STUDIES) {
+  const extra = CASE_EXTRA_PHOTOS[caseSlugOf(cs.client)];
+  if (extra && extra.length > 0) cs.extraPhotos = extra;
+}

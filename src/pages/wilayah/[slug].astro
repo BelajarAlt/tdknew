@@ -3,12 +3,46 @@ import Layout from '../../layouts/Layout.astro';
 import { REGIONS } from '../../data/regions';
 import { SERVICES } from '../../data/services';
 import { waRegion } from '../../config';
+import { GALLERY } from '../../data/gallery';
+import { COUNTS } from '../../data/gallery-counts';
+import { photoFrameStyle } from '../../data/projects';
+
+// Putaran 18: foto pengerjaan yang wilayahnya terbukti dari foto itu
+// sendiri (alamat, nama cabang, penanda lokasi), dipetakan ke halaman
+// wilayah. Halaman Banten menampung bukti generik Banten serta
+// Pandeglang dan Lebak yang belum cukup kuat untuk halaman sendiri.
+const REGION_TAXONOMY: Record<string, string[]> = {
+  serang: ['Kota Serang', 'Kabupaten Serang'],
+  cilegon: ['Cilegon'],
+  tangerang: ['Kota Tangerang', 'Kabupaten Tangerang', 'Tangerang Selatan'],
+  jakarta: ['DKI Jakarta'],
+  banten: ['Banten', 'Pandeglang', 'Lebak (Rangkasbitung)'],
+};
 
 export function getStaticPaths() {
   return REGIONS.map((r) => ({ params: { slug: r.slug }, props: { region: r } }));
 }
 const { region } = Astro.props;
 const topServices = SERVICES.slice(0, 6);
+
+const taxonomy = REGION_TAXONOMY[region.slug] ?? [];
+const regionPhotos = GALLERY.flatMap((b) =>
+  b.jobs.flatMap((j) =>
+    j.photos
+      .filter((p) => p.region && taxonomy.includes(p.region))
+      .map((p) => ({ ...p, brand: b.name, brandSlug: b.slug, caseSlug: b.caseSlug, job: j.label })),
+  ),
+);
+// Tampilkan foto beragam brand lebih dulu agar grid mewakili wilayahnya.
+const seenBrands = new Set<string>();
+const diversePhotos = [
+  ...regionPhotos.filter((p) => (seenBrands.has(p.brand) ? false : (seenBrands.add(p.brand), true))),
+  ...regionPhotos.filter((p) => !seenBrands.has(p.brand)),
+];
+const shownPhotos = [...new Map(diversePhotos.map((p) => [p.k, p])).values()].slice(0, 12);
+const regionBrands = [...new Map(regionPhotos.map((p) => [p.brand, p])).values()]
+  .map((p) => ({ name: p.brand, slug: p.brandSlug, caseSlug: p.caseSlug, count: regionPhotos.filter((x) => x.brand === p.brand).length }))
+  .sort((a, b) => b.count - a.count);
 ---
 <Layout
   title={region.title}
@@ -54,6 +88,20 @@ const topServices = SERVICES.slice(0, 6);
     ) : (
       <p class="prose">Portofolio foto kami belum menampilkan proyek di {region.name}, dan kami tidak mengarangnya. Layanan untuk {region.name} tetap kami kerjakan dengan mobilisasi terjadwal dari workshop Serang: produksi di Serang, pemasangan oleh tim kami di lokasi Anda. Bukti pekerjaan kami di Banten bisa dilihat di halaman <a href="/proyek/">portofolio proyek</a>.</p>
     )}
+    {regionPhotos.length > 0 && (
+      <>
+        <p class="prose" style="margin-top:18px">Dari {COUNTS.photosText}, sebanyak {regionPhotos.length} foto terbukti berlokasi di {region.name} karena alamat atau penanda wilayahnya terbaca pada foto itu sendiri. Brand dengan foto terverifikasi di wilayah ini antara lain {regionBrands.slice(0, 6).map((b) => b.name).join(', ')}.</p>
+        <div class="gal-grid" style="margin-top:14px">
+          {shownPhotos.map((p) => (
+            <figure class="gal-item">
+              <img data-photo={p.k} alt={p.alt} width={p.w} height={p.h} loading="lazy" decoding="async" style={photoFrameStyle({ key: p.k, alt: p.alt, w: p.w, h: p.h, fx: p.fx, fy: p.fy })} />
+              <figcaption>{p.brand} · {p.region}{p.evidence ? ` · terbaca: ${p.evidence}` : ''}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <p style="margin-top:14px">Lihat seluruh foto per brand di <a href="/galeri/">galeri pengerjaan</a>{regionBrands.slice(0, 4).map((b) => <> · <a href={`/galeri/#brand-${b.slug}`}>{b.name}</a></>)}</p>
+      </>
+    )}
   </section>
 
   <section class="section wrap" aria-labelledby="catatan-judul">
@@ -92,4 +140,7 @@ const topServices = SERVICES.slice(0, 6);
       ))}
     </div>
   </section>
+  <script>
+    import '../../lib/gallery-loader.ts';
+  </script>
 </Layout>

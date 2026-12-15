@@ -3,11 +3,27 @@ import Layout from '../layouts/Layout.astro';
 import { WA_DEFAULT, CLIENTS, OTHER_CLIENTS, MAPS_URL, GOOGLE_RATING } from '../config';
 
 import { CASE_STUDIES, caseStudyPhotos, photoFrameStyle, singleSlotStyle, singleImgStyle } from '../data/projects';
+import { COUNTS } from '../data/gallery-counts';
+import { GALLERY } from '../data/gallery';
+
+const brandSlugByCase = new Map(
+  GALLERY.filter((b) => b.caseSlug).map((b) => [b.caseSlug as string, b.slug]),
+);
+const EXTRA_FIRST = 12;
 
 // Jangkar per studi kasus agar section sektor di beranda bisa menaut
 // langsung ke kasus terkait: id dari nama klien.
 const caseSlug = (client: string) =>
   client.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+const extraRest = Object.fromEntries(
+  CASE_STUDIES.filter((cs) => (cs.extraPhotos?.length ?? 0) > EXTRA_FIRST).map((cs) => [
+    caseSlug(cs.client),
+    (cs.extraPhotos ?? []).slice(EXTRA_FIRST).map((p) => ({
+      k: p.key, alt: p.alt, w: p.w, h: p.h, fx: p.fx ?? 0.5, fy: p.fy ?? 0.5, region: p.region ?? '',
+    })),
+  ]),
+);
 ---
 <Layout
   title="Portofolio dan Proyek Signage | Talenta Neon Box Serang"
@@ -18,7 +34,7 @@ const caseSlug = (client: string) =>
   <section class="wrap page-head">
     <h1>Portofolio dan klien yang pernah kami layani</h1>
     <div class="ruler" aria-hidden="true"></div>
-    <p class="lead prose">Sejak 2008, CV. Talenta Daya Kreasi telah melayani 1.000+ klien, dari UMKM sampai brand besar dan instansi, dan menjadi vendor signage berulang untuk jaringan F&amp;B, perusahaan, dan instansi di Banten. Di Google Maps, pelanggan memberi kami rating {GOOGLE_RATING}. <a href={MAPS_URL} target="_blank" rel="noopener">Baca ulasannya di Google Maps</a>.</p>
+    <p class="lead prose">Sejak 2008, CV. Talenta Daya Kreasi telah melayani 1.000+ klien, dari UMKM sampai brand besar dan instansi, dan menjadi vendor signage berulang untuk jaringan F&amp;B, perusahaan, dan instansi di Banten. Dokumentasi pengerjaan kami memuat {COUNTS.photosText} dari {COUNTS.brandsText}. Di Google Maps, pelanggan memberi kami rating {GOOGLE_RATING}. <a href={MAPS_URL} target="_blank" rel="noopener">Baca ulasannya di Google Maps</a>.</p>
     <p class="name-list">{CLIENTS.join(' · ')}</p>
   </section>
 
@@ -27,7 +43,7 @@ const caseSlug = (client: string) =>
       <h2 id="studi-judul">Studi kasus proyek</h2>
       <div class="ruler" aria-hidden="true"></div>
     </div>
-    <p class="prose">Berikut pekerjaan nyata dari portofolio foto kami. Setiap studi kasus di bawah menampilkan foto asli pekerjaannya, dan brand dengan pengerjaan lebih dari satu ditampilkan sebagian pengerjaannya dalam kolase foto. Kami tidak memakai foto stok yang seolah-olah proyek kami.</p>
+    <p class="prose">Berikut pekerjaan nyata dari portofolio foto kami. Setiap studi kasus di bawah menampilkan foto asli pekerjaannya, dan brand dengan pengerjaan lebih dari satu ditampilkan sebagian pengerjaannya dalam kolase foto. Kami tidak memakai foto stok yang seolah-olah proyek kami. Seluruh {COUNTS.photosText} dapat Anda jelajahi per kategori, brand, dan wilayah di <a href="/galeri/">galeri pengerjaan</a>.</p>
     <p class="pdf-download">
       <button type="button" class="btn" data-portofolio-pdf>Unduh portofolio (PDF)</button>
       <span class="pdf-note">Seluruh {CASE_STUDIES.length} studi kasus dalam satu berkas PDF untuk disimpan atau dibagikan.</span>
@@ -64,6 +80,23 @@ const caseSlug = (client: string) =>
               </div>
             )}
           </div>
+          {cs.extraPhotos && cs.extraPhotos.length > 0 && (
+            <div class="case-extra" data-extra={caseSlug(cs.client)}>
+              <h4>Beberapa hasil pengerjaan kami untuk {cs.client}</h4>
+              <p class="gal-brand-meta">{cs.extraPhotos.length} foto pengerjaan terdokumentasi{brandSlugByCase.get(caseSlug(cs.client)) && <> · <a href={`/galeri/#brand-${brandSlugByCase.get(caseSlug(cs.client))}`}>Lihat semua di galeri</a></>}</p>
+              <div class="gal-grid" data-extra-grid>
+                {cs.extraPhotos.slice(0, EXTRA_FIRST).map((p) => (
+                  <figure class="gal-item">
+                    <img data-photo={p.key} alt={p.alt} width={p.w} height={p.h} loading="lazy" decoding="async" style={photoFrameStyle(p)} />
+                    <figcaption>{p.alt}{p.region ? ` · ${p.region}` : ''}</figcaption>
+                  </figure>
+                ))}
+              </div>
+              {cs.extraPhotos.length > EXTRA_FIRST && (
+                <p><button type="button" class="btn btn-more" data-extra-more>Muat lebih banyak foto {cs.client}</button></p>
+              )}
+            </div>
+          )}
         </article>
       ))}
     </div>
@@ -76,6 +109,7 @@ const caseSlug = (client: string) =>
     </div>
     <p>Selain studi kasus di atas, portofolio foto kami juga memuat pekerjaan untuk:</p>
     <p class="name-list">{OTHER_CLIENTS.join(' · ')}</p>
+    <p class="prose">Seluruhnya, dokumentasi pengerjaan kami mencakup {COUNTS.photosText} dari {COUNTS.brandsText}. Jelajahi semuanya per kategori usaha, brand, dan wilayah pemasangan di <a href="/galeri/">galeri pengerjaan</a>.</p>
 
     <div class="contact-block">
       <div class="ruler" aria-hidden="true"></div>
@@ -141,12 +175,34 @@ const caseSlug = (client: string) =>
       letter-spacing: 0.04em;
     }
   </style>
+<script type="application/json" id="extra-data" set:html={JSON.stringify(extraRest)}></script>
 <script>
-    import '../lib/photo-loader.ts';
+    import '../lib/gallery-loader.ts';
     import { downloadPortofolioPdf } from '../lib/portofolio-download.ts';
 
     document.querySelectorAll('[data-portofolio-pdf]').forEach((btn) => {
       btn.addEventListener('click', () => downloadPortofolioPdf(btn));
+    });
+
+    const STEP = 24;
+    const extraData = JSON.parse(document.getElementById('extra-data').textContent);
+    const frameStyle = (p) => {
+      const asp = Math.min(2, Math.max(0.75, p.w / p.h));
+      return `aspect-ratio:${asp.toFixed(3)};object-position:${Math.round((p.fx ?? 0.5) * 100)}% ${Math.round((p.fy ?? 0.5) * 100)}%`;
+    };
+    document.querySelectorAll('[data-extra-more]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const wrap = btn.closest('[data-extra]');
+        const rest = extraData[wrap.dataset.extra] || [];
+        const grid = wrap.querySelector('[data-extra-grid]');
+        const batch = rest.splice(0, STEP);
+        grid.insertAdjacentHTML('beforeend', batch.map((p) => `
+          <figure class="gal-item">
+            <img data-photo="${p.k}" alt="${p.alt.replace(/"/g, '&quot;')}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" style="${frameStyle(p)}" />
+            <figcaption>${p.alt}${p.region ? ' · ' + p.region : ''}</figcaption>
+          </figure>`).join(''));
+        if (rest.length === 0) btn.style.display = 'none';
+      });
     });
   </script>
 </Layout>

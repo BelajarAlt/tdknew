@@ -6,6 +6,7 @@ import ProductGrid from '../components/ProductGrid.astro';
 import { SERVICE_GROUPS, SERVICE_MAP } from '../data/services';
 import { REGIONS } from '../data/regions';
 import { CASE_STUDIES, caseStudyPhotos, photoFrameStyle, singleSlotStyle, singleImgStyle } from '../data/projects';
+import { COUNTS } from '../data/gallery-counts';
 import { REVIEWS } from '../data/reviews';
 import { waLink, MAPS_URL, GOOGLE_RATING, FOUNDED, BRAND_CLIENTS, INSTITUTION_CLIENTS } from '../config';
 const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jenis [neon box/huruf timbul/reklame], ukuran perkiraan [ ], lokasi [ ], target terpasang [ ]. Terima kasih.');
@@ -89,6 +90,7 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
       <h2 id="proyek-judul">Pekerjaan terpasang</h2>
       <div class="ruler" aria-hidden="true"></div>
     </div>
+    <p class="prose">Dokumentasi pengerjaan kami memuat {COUNTS.photosText} dari {COUNTS.brandsText}. Berikut studi kasus pilihannya; seluruh foto dapat Anda jelajahi per kategori, brand, dan wilayah di <a href="/galeri/">galeri pengerjaan</a>.</p>
     <div class="carousel" data-carousel>
       <div class="carousel-viewport">
         <div class="carousel-track">
@@ -131,14 +133,14 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
         <button class="carousel-btn" type="button" data-carousel-prev>Sebelumnya</button>
         <span class="carousel-count" data-carousel-count aria-live="polite">1 / {CASE_STUDIES.length}</span>
         <button class="carousel-btn" type="button" data-carousel-next>Berikutnya</button>
-        <div class="carousel-dots" role="tablist" aria-label="Pilih studi kasus">
+        <div class="carousel-dots" role="group" aria-label="Pilih studi kasus">
           {CASE_STUDIES.map((cs, i) => (
             <button class="carousel-dot" type="button" data-carousel-dot={i} aria-label={`Studi kasus ${i + 1}: ${cs.client}`} aria-current={i === 0 ? 'true' : 'false'}><span aria-hidden="true"></span></button>
           ))}
         </div>
       </div>
     </div>
-    <p style="margin-top:18px"><a class="text-link" href="/proyek/">Baca {CASE_STUDIES.length} studi kasus proyek</a></p>
+    <p style="margin-top:18px"><a class="text-link" href="/proyek/">Baca {CASE_STUDIES.length} studi kasus proyek</a> · <a class="text-link" href="/galeri/">Buka galeri pengerjaan</a></p>
   </section>
 
   <SectorSection />

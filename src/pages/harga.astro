@@ -36,6 +36,47 @@ import { WA_NUMBER } from '../config';
     </div>
   </section>
 
+  <section class="section wrap" aria-labelledby="struktur-judul">
+    <div class="section-head">
+      <h2 id="struktur-judul">Struktur penawaran tertulis Talenta</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
+    <p class="prose">Kami tidak memajang harga per meter, tetapi kami membuka struktur penawarannya. Setiap penawaran tertulis Talenta menyebut komponen berikut secara terbuka, sehingga Anda bisa membandingkan isi penawaran kami dengan vendor lain secara setara, bukan sekadar membandingkan angka akhir.</p>
+    <ol class="index-list">
+      <li class="index-row"><span class="index-num" aria-hidden="true">01</span><div class="index-main"><h3>Desain</h3><p>Penataan teks, logo, warna, dan proporsi terhadap fasad atau titik pasang Anda.</p></div></li>
+      <li class="index-row"><span class="index-num" aria-hidden="true">02</span><div class="index-main"><h3>Bahan dan spesifikasi</h3><p>Jenis muka (akrilik, flexi, ACP, plat), bahan huruf (stainless, akrilik, galvanis), lampu LED dan adaptornya, serta rangka yang dipakai.</p></div></li>
+      <li class="index-row"><span class="index-num" aria-hidden="true">03</span><div class="index-main"><h3>Produksi</h3><p>Pemotongan, pembentukan, perakitan, dan pengujian cahaya di workshop kami di Serang.</p></div></li>
+      <li class="index-row"><span class="index-num" aria-hidden="true">04</span><div class="index-main"><h3>Pemasangan dan mobilisasi</h3><p>Pengantaran ke lokasi, pemasangan di titik pasang, dan penyesuaian dengan akses serta jam kerja lokasi.</p></div></li>
+      <li class="index-row"><span class="index-num" aria-hidden="true">05</span><div class="index-main"><h3>Pajak reklame bila termasuk</h3><p>Bila lokasi Anda memerlukan pengurusan pajak reklame dan termasuk lingkup pekerjaan, komponen ini disebut tersendiri.</p></div></li>
+      <li class="index-row"><span class="index-num" aria-hidden="true">06</span><div class="index-main"><h3>Jadwal dan ketentuan garansi</h3><p>Jadwal pengerjaan dan ketentuan garansi pekerjaan disampaikan tertulis pada penawaran sesuai jenis pekerjaannya.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="section wrap" aria-labelledby="checklist-judul">
+    <div class="section-head">
+      <h2 id="checklist-judul">Checklist membandingkan penawaran signage</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
+    <p class="prose">Penawaran termurah sering menghemat di komponen yang tidak terlihat. Gunakan checklist ini untuk membandingkan penawaran dari vendor mana pun, termasuk kami:</p>
+    <div class="table-wrap">
+      <table>
+        <caption class="spec-label">Delapan hal yang perlu Anda periksa</caption>
+        <thead><tr><th scope="col">Periksa</th><th scope="col">Kenapa penting</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Bahan muka dan ketebalannya</th><td>Menentukan kerapian, ketahanan warna, dan umur pakai outdoor.</td></tr>
+          <tr><th scope="row">Jenis lampu dan adaptor</th><td>Menentukan kerataan cahaya dan risiko redup atau mati sebelah.</td></tr>
+          <tr><th scope="row">Rangka dan cara pasang</th><td>Menentukan kekuatan terhadap angin dan keamanan di ketinggian.</td></tr>
+          <tr><th scope="row">Cakupan pemasangan dan mobilisasi</th><td>Pastikan termasuk atau dihitung terpisah, terutama untuk lokasi jauh.</td></tr>
+          <tr><th scope="row">Desain termasuk atau tidak</th><td>Vendor bisa meminta file siap cetak dari Anda.</td></tr>
+          <tr><th scope="row">Pengurusan pajak reklame</th><td>Relevan untuk reklame dan papan di ruang publik.</td></tr>
+          <tr><th scope="row">Jadwal pengerjaan tertulis</th><td>Menghindari janji lisan yang berubah di tengah jalan.</td></tr>
+          <tr><th scope="row">Ketentuan garansi tertulis</th><td>Pastikan tertulis pada penawaran, bukan sekadar janji.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose" style="margin-top:14px">Panduan lengkapnya, termasuk informasi yang perlu Anda siapkan dan kesalahan yang membuat biaya membengkak, ada di <a href="/panduan/cara-menghitung-neon-box/">panduan cara menghitung kebutuhan neon box</a>.</p>
+  </section>
+
   <section class="section wrap" aria-labelledby="lembar-judul">
     <div class="section-head">
       <h2 id="lembar-judul">Lembar ukur spesifikasi</h2>
@@ -97,6 +138,10 @@ import { WA_NUMBER } from '../config';
       <label for="catatan"><span class="field-num">08</span><span class="spec-label">Catatan tambahan</span></label>
       <textarea id="catatan" name="catatan" rows="3" placeholder="Tulisan/logo yang mau ditampilkan, tinggi pemasangan, kebutuhan khusus"></textarea>
       <p class="form-note">Setelah menekan tombol, WhatsApp akan terbuka dengan pesan terisi. Lampirkan foto lokasi di chat tersebut agar penawaran lebih akurat. Data Anda hanya dipakai untuk penawaran.</p>
+      <div class="spec-preview" aria-live="polite">
+        <p class="spec-label">Ringkasan spesifikasi Anda</p>
+        <p id="spec-summary">Pilih jenis signage untuk melihat ringkasan spesifikasi yang akan terkirim.</p>
+      </div>
       <button class="btn btn-wa" type="submit"><svg class="wa-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1 2.9 1.2 3.1c.1.2 2 3.2 5 4.4.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.4M12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.8 9.8 0 1 1 8.3 4.6m0-21.6C5.5.2.2 5.5.2 12c0 2.1.6 4.1 1.6 5.9L.1 24l6.3-1.7A11.8 11.8 0 1 0 12 .2"/></svg>Kirim spesifikasi ke WhatsApp owner</button>
     </form>
   </section>
@@ -110,13 +155,29 @@ import { WA_NUMBER } from '../config';
       <div class="faq-item"><h3>Bagaimana cara mendapatkan detail harga dari kebutuhan saya?</h3><p>Hubungi WhatsApp owner di 0818-767-999, lalu sebutkan jenis signage yang dibutuhkan, ukuran perkiraan, bahan atau tampilan yang diinginkan, dan lokasi pemasangan. Foto lokasi akan sangat membantu. Owner akan membalas dengan detail harga dan penawaran terbaik untuk kebutuhan Anda. Anda juga bisa memakai lembar ukur spesifikasi di atas agar pesannya tersusun rapi.</p></div>
       <div class="faq-item"><h3>Apakah konsultasi dan survei awal berbayar?</h3><p>Konsultasi lewat WhatsApp dan penilaian awal dari foto lokasi tidak dipungut biaya. Survei tatap muka dijadwalkan mengikuti kebutuhan dan lokasi.</p></div>
       <div class="faq-item"><h3>Apakah harga sudah termasuk pemasangan?</h3><p>Penawaran kami jelaskan rinciannya: produksi, pemasangan, dan mobilisasi ke lokasi Anda. Tidak ada biaya tersembunyi, semua disepakati sebelum produksi dimulai.</p></div>
+      <div class="faq-item"><h3>Kenapa harga tidak dipajang di website?</h3><p>Karena biaya signage ditentukan ukuran, bahan, lampu, struktur, dan kondisi pemasangan. Harga per meter tanpa melihat lokasi akan meleset dari kebutuhan sebenarnya. Kami membuka struktur penawarannya di halaman ini, dan angka pastinya disampaikan owner lewat WhatsApp setelah spesifikasi Anda jelas.</p></div>
+      <div class="faq-item"><h3>Informasi apa yang membuat penawaran akurat?</h3><p>Foto lokasi, perkiraan ukuran bidang, teks atau logo yang akan dipasang, dan titik pasang. Isi lembar ukur spesifikasi di atas dan kirim ke WhatsApp owner; ringkasannya tersusun otomatis.</p></div>
+      <div class="faq-item"><h3>Bagaimana membandingkan penawaran Talenta dengan vendor lain?</h3><p>Bandingkan spesifikasinya dengan checklist di halaman ini: bahan, lampu dan adaptor, rangka, cakupan pemasangan, desain, pajak reklame, jadwal, dan garansi tertulis. Kami membuka komponen penawaran kami agar perbandingannya setara.</p></div>
     </div>
   </section>
   <script define:vars={{ WA_NUMBER }}>
     const form = document.getElementById('estimator');
+    const summaryEl = document.getElementById('spec-summary');
+    const v = (id) => document.getElementById(id).value.trim();
+    const renderSummary = () => {
+      const parts = [v('jenis')];
+      if (v('ukuran')) parts.push('ukuran ' + v('ukuran'));
+      if (v('bahan')) parts.push(v('bahan'));
+      parts.push(v('posisi').toLowerCase());
+      parts.push('wilayah ' + v('wilayah') + (v('lokasi') ? ' (' + v('lokasi') + ')' : ''));
+      if (v('target')) parts.push('target ' + v('target'));
+      summaryEl.textContent = 'Kebutuhan Anda: ' + parts.join(', ') + '. Ringkasan ini terkirim ke WhatsApp owner; penawaran tertulis disampaikan setelah owner menilai spesifikasi dan foto lokasi Anda.';
+    };
+    form.addEventListener('input', renderSummary);
+    form.addEventListener('change', renderSummary);
+    renderSummary();
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const v = (id) => document.getElementById(id).value.trim();
       const lines = [
         'Halo Talenta Neon Box, saya mau minta penawaran.',
         `Jenis: ${v('jenis')}`,

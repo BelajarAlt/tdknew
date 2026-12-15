@@ -1,0 +1,205 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { GALLERY, GALLERY_CATEGORIES } from '../data/gallery';
+import { COUNTS, CATEGORY_COUNTS, REGION_COUNTS } from '../data/gallery-counts';
+import { photoFrameStyle } from '../data/projects';
+
+const FIRST = 12;
+const byCat = GALLERY_CATEGORIES.map((cat) => ({
+  cat,
+  brands: GALLERY.filter((b) => b.cat === cat),
+}));
+const catAnchor = (cat: string) =>
+  'kategori-' + cat.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Data lengkap per brand untuk tombol "Muat lebih banyak" dan filter wilayah.
+const brandData = Object.fromEntries(
+  GALLERY.map((b) => [
+    b.slug,
+    b.jobs.map((j) => ({
+      label: j.label,
+      photos: j.photos.map((p) => ({
+        k: p.k, alt: p.alt, w: p.w, h: p.h, fx: p.fx, fy: p.fy,
+        region: p.region ?? '', evidence: p.evidence ?? '',
+      })),
+    })),
+  ]),
+);
+---
+<Layout
+  title="Galeri Pengerjaan Signage | Talenta Neon Box Serang"
+  description={`Galeri pengerjaan CV. Talenta Daya Kreasi: ${COUNTS.photosText} dari ${COUNTS.brandsText}, per kategori, brand, dan wilayah.`}
+  path="/galeri/"
+  breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Proyek', path: '/proyek/' }, { name: 'Galeri Pengerjaan', path: '/galeri/' }]}
+>
+  <section class="wrap page-head">
+    <h1>Galeri pengerjaan Talenta</h1>
+    <div class="ruler" aria-hidden="true"></div>
+    <p class="lead prose">Seluruh dokumentasi pengerjaan kami sejak 2008: {COUNTS.photosText} dari {COUNTS.brandsText}, tersusun per kategori usaha, brand, dan pekerjaan. Setiap foto adalah hasil kerja asli yang terpasang di lokasi klien, bukan foto stok.</p>
+    <p class="prose">Wilayah pemasangan hanya ditandai bila terbaca dari foto itu sendiri, misalnya alamat pada papan nama atau nama cabang. Dari {COUNTS.photos.toLocaleString('id-ID')} foto, {COUNTS.located} foto memuat bukti wilayah yang jelas; foto lainnya tetap kami tampilkan tanpa menebak lokasinya.</p>
+  </section>
+
+  <section class="section-tight wrap" aria-label="Filter galeri">
+    <div class="filter-block">
+      <p class="spec-label" id="filter-kategori-label">Kategori usaha</p>
+      <div class="chip-row" role="group" aria-labelledby="filter-kategori-label" id="cat-chips">
+        <button type="button" class="chip is-active" data-cat="semua">Semua kategori</button>
+        {GALLERY_CATEGORIES.map((cat) => (
+          <button type="button" class="chip" data-cat={cat}>{cat} ({CATEGORY_COUNTS[cat].photos})</button>
+        ))}
+      </div>
+    </div>
+    <div class="filter-block">
+      <p class="spec-label" id="filter-wilayah-label">Wilayah pemasangan (dari bukti foto)</p>
+      <div class="chip-row" role="group" aria-labelledby="filter-wilayah-label" id="region-chips">
+        <button type="button" class="chip is-active" data-region="semua">Semua wilayah</button>
+        {REGION_COUNTS.map((r) => (
+          <button type="button" class="chip" data-region={r.name}>{r.name} ({r.photos})</button>
+        ))}
+      </div>
+    </div>
+    <p class="prose" id="filter-status" aria-live="polite">Menampilkan {COUNTS.photos.toLocaleString('id-ID')} foto dari {COUNTS.brands} brand dan instansi.</p>
+  </section>
+
+  {byCat.map(({ cat, brands }) => (
+    <section class="section wrap gal-cat" data-cat-section={cat} aria-labelledby={catAnchor(cat)}>
+      <div class="section-head">
+        <h2 id={catAnchor(cat)}>{cat}</h2>
+        <div class="ruler" aria-hidden="true"></div>
+      </div>
+      <p class="prose">{CATEGORY_COUNTS[cat].photos.toLocaleString('id-ID')} foto pengerjaan dari {CATEGORY_COUNTS[cat].brands} brand dan instansi pada kategori ini.</p>
+      {brands.map((b) => {
+        const firstPhotos = b.jobs.flatMap((j) => j.photos.map((p) => ({ ...p, job: j.label }))).slice(0, FIRST);
+        return (
+          <article class="gal-brand" id={`brand-${b.slug}`} data-brand={b.slug} data-cat={b.cat} data-regions={b.regions.join('|')}>
+            <div class="gal-brand-head">
+              <h3>{b.name}</h3>
+              <p class="gal-brand-meta">
+                <span data-count-line>{b.photoCount} foto · {b.jobCount} pengerjaan</span>
+                {b.regions.length > 0 && <span> · Wilayah terbaca: {b.regions.join(', ')}</span>}
+                {b.caseSlug && <> · <a href={`/proyek/#${b.caseSlug}`}>Lihat studi kasus</a></>}
+              </p>
+            </div>
+            <div class="gal-grid" data-grid>
+              {firstPhotos.map((p) => (
+                <figure class="gal-item">
+                  <img data-photo={p.k} alt={p.alt} width={p.w} height={p.h} loading="lazy" style={photoFrameStyle({ key: p.k, alt: p.alt, w: p.w, h: p.h, fx: p.fx, fy: p.fy })} />
+                  <figcaption>{p.job}{p.region ? ` · ${p.region}` : ''}</figcaption>
+                </figure>
+              ))}
+            </div>
+            {b.photoCount > FIRST && (
+              <p><button type="button" class="btn btn-more" data-more>Muat lebih banyak foto {b.name}</button></p>
+            )}
+          </article>
+        );
+      })}
+    </section>
+  ))}
+
+  <section class="section wrap" aria-labelledby="gal-cta-judul">
+    <div class="section-head">
+      <h2 id="gal-cta-judul">Usaha Anda berikutnya?</h2>
+      <div class="ruler" aria-hidden="true"></div>
+    </div>
+    <p class="prose">Kirim foto lokasi Anda ke owner lewat WhatsApp. Kami bantu menilai bentuk, ukuran, dan bahan signage yang tepat, lalu menyampaikan penawaran tertulis dengan komponen yang terbuka. Lihat juga <a href="/proyek/">studi kasus proyek</a> dan <a href="/panduan/cara-menghitung-neon-box/">panduan menghitung kebutuhan signage</a>.</p>
+  </section>
+
+  <script type="application/json" id="gal-data" set:html={JSON.stringify(brandData)}></script>
+  <script>
+    import '../lib/gallery-loader.ts';
+
+    const FIRST = 12;
+    const STEP = 24;
+    const data = JSON.parse(document.getElementById('gal-data').textContent);
+    const state = { cat: 'semua', region: 'semua' };
+    const shown = new Map();
+
+    const frameStyle = (p) => {
+      const asp = Math.min(2, Math.max(0.75, p.w / p.h));
+      return `aspect-ratio:${asp.toFixed(3)};object-position:${Math.round((p.fx ?? 0.5) * 100)}% ${Math.round((p.fy ?? 0.5) * 100)}%`;
+    };
+
+    function brandPhotos(slug) {
+      const jobs = data[slug] || [];
+      const out = [];
+      for (const j of jobs) {
+        for (const p of j.photos) {
+          if (state.region === 'semua' || p.region === state.region) out.push({ ...p, job: j.label });
+        }
+      }
+      return out;
+    }
+
+    function renderBrand(article) {
+      const slug = article.dataset.brand;
+      const photos = brandPhotos(slug);
+      const n = shown.get(slug) ?? FIRST;
+      const grid = article.querySelector('[data-grid]');
+      grid.innerHTML = photos.slice(0, n).map((p) => `
+        <figure class="gal-item">
+          <img data-photo="${p.k}" alt="${p.alt.replace(/"/g, '&quot;')}" width="${p.w}" height="${p.h}" loading="lazy" style="${frameStyle(p)}" />
+          <figcaption>${p.job}${p.region ? ' · ' + p.region : ''}</figcaption>
+        </figure>`).join('');
+      const more = article.querySelector('[data-more]');
+      if (more) more.style.display = photos.length > n ? '' : 'none';
+      const line = article.querySelector('[data-count-line]');
+      if (line) {
+        line.textContent = state.region === 'semua'
+          ? `${photos.length} foto · ${(data[slug] || []).length} pengerjaan`
+          : `${photos.length} foto di ${state.region}`;
+      }
+      article.style.display = photos.length === 0 ? 'none' : '';
+      return photos.length;
+    }
+
+    function applyFilters() {
+      let totalPhotos = 0;
+      let totalBrands = 0;
+      document.querySelectorAll('[data-cat-section]').forEach((sec) => {
+        const catOk = state.cat === 'semua' || sec.dataset.catSection === state.cat;
+        let catBrands = 0;
+        sec.querySelectorAll('.gal-brand').forEach((article) => {
+          if (!catOk) { article.style.display = 'none'; return; }
+          const n = renderBrand(article);
+          if (n > 0) { catBrands++; totalBrands++; totalPhotos += n; }
+        });
+        sec.style.display = catOk && catBrands > 0 ? '' : 'none';
+      });
+      const status = document.getElementById('filter-status');
+      status.textContent = `Menampilkan ${totalPhotos.toLocaleString('id-ID')} foto dari ${totalBrands} brand dan instansi` +
+        (state.region !== 'semua' ? ` di wilayah ${state.region} (berdasarkan bukti foto)` : '') + '.';
+    }
+
+    document.querySelectorAll('#cat-chips .chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#cat-chips .chip').forEach((c) => c.classList.remove('is-active'));
+        chip.classList.add('is-active');
+        state.cat = chip.dataset.cat;
+        applyFilters();
+      });
+    });
+    document.querySelectorAll('#region-chips .chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#region-chips .chip').forEach((c) => c.classList.remove('is-active'));
+        chip.classList.add('is-active');
+        state.region = chip.dataset.region;
+        shown.clear();
+        applyFilters();
+      });
+    });
+    document.querySelectorAll('[data-more]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const article = btn.closest('.gal-brand');
+        const slug = article.dataset.brand;
+        shown.set(slug, (shown.get(slug) ?? FIRST) + STEP);
+        renderBrand(article);
+      });
+    });
+
+    // Jangkar brand dari halaman lain: buka grup dan gulir ke sana.
+    if (location.hash.startsWith('#brand-')) {
+      const target = document.querySelector(location.hash);
+      if (target) setTimeout(() => target.scrollIntoView({ block: 'start' }), 60);
+    }
+  </script>
+</Layout>
