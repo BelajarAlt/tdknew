@@ -41,7 +41,14 @@ const localBusiness = {
     },
   ],
   areaServed: AREAS.map((a) => ({ '@type': 'AdministrativeArea', name: a })),
-  sameAs: [MAPS_URL],
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: -6.1186077,
+    longitude: 106.1733951,
+  },
+  image: new URL('/og-image.jpg', SITE_URL).toString(),
+  logo: new URL('/favicon.svg', SITE_URL).toString(),
+  sameAs: [MAPS_URL, 'https://www.instagram.com/neonboxserangbanten'],
   hasMap: MAPS_URL,
 };
 
@@ -73,10 +80,16 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/favicon.svg', SITE_URL).toString()} />
+    <meta property="og:image" content={new URL('/og-image.jpg', SITE_URL).toString()} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Huruf timbul stainless dan logo backlit Sagara Lugina, pengerjaan Talenta Neon Box Serang" />
     <meta property="og:site_name" content={`${BRAND_NAME}, ${BUSINESS_NAME}`} />
     <meta property="og:locale" content="id_ID" />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL('/og-image.jpg', SITE_URL).toString()} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -86,8 +99,8 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" href="/" aria-label="Talenta Neon Box, beranda">
-          <img class="brand-logo" src={LOGO_TDK} alt="" width="73" height="34" />
-          <span class="brand-text">
+          <img class="brand-logo" src={LOGO_TDK} alt="Logo TDK Talenta Neon Box" width="73" height="34" />
+          <span class="brand-text" aria-hidden="true">
             <span class="brand-word">TALENTA NEON BOX</span>
             <span class="brand-sub">SERANG · BANTEN</span>
           </span>
@@ -122,7 +135,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
 
     <footer class="site-footer">
       <div class="wrap">
-        <p class="footer-brand"><img class="footer-logo" src={LOGO_TDK} alt="" width="95" height="44" /><span class="footer-sign">TALENTA NEON BOX</span></p>
+        <p class="footer-brand"><img class="footer-logo" src={LOGO_TDK} alt="Logo TDK Talenta Neon Box" width="95" height="44" /><span class="footer-sign" aria-hidden="true">TALENTA NEON BOX</span></p>
         <p class="footer-legal">{BUSINESS_NAME}. Jasa pembuatan dan pemasangan neon box, huruf timbul, dan reklame sejak {FOUNDED}.</p>
         <div class="footer-facts">
           <p><span class="spec-label on-dark">Workshop</span><br />{ADDRESS}</p>

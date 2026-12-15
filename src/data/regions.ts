@@ -19,9 +19,9 @@ export const REGIONS: Region[] = [
   {
     slug: 'serang',
     name: 'Serang',
-    title: 'Neon Box & Reklame Serang: Workshop Lokal Sejak 2008 | Talenta',
+    title: 'Neon Box & Reklame Serang Sejak 2008 | Talenta',
     description:
-      'Jasa neon box, huruf timbul, dan reklame di Kota & Kabupaten Serang dari workshop lokal di Sumurpecung sejak 2008. Survei cepat, pemasangan rapi, pajak reklame dibantu. Chat WhatsApp.',
+      'Jasa neon box, huruf timbul, dan reklame di Kota dan Kabupaten Serang dari workshop lokal Sumurpecung sejak 2008. Survei cepat, pemasangan rapi.',
     h1: 'Neon Box & Reklame di Serang',
     intro:
       'Talenta Neon Box berbasis di Sumurpecung, Serang, jadi untuk Kota dan Kabupaten Serang, Anda berurusan langsung dengan workshop lokal yang bisa survei cepat dan menangani pemasangan tanpa perantara. Sejak 2008 kami membuat neon box, huruf timbul, dan reklame untuk toko, restoran, klinik, kantor, dan instansi di Serang dan sekitarnya.',
@@ -55,7 +55,7 @@ export const REGIONS: Region[] = [
     name: 'Cilegon',
     title: 'Neon Box & Huruf Timbul Cilegon: Pasang dari Serang | Talenta',
     description:
-      'Pembuatan dan pemasangan neon box, huruf timbul stainless, dan reklame di Cilegon. Workshop Serang sejak 2008, material tahan korosi untuk area pesisir-industri. Minta penawaran via WhatsApp.',
+      'Pembuatan dan pemasangan neon box, huruf timbul stainless, dan reklame di Cilegon. Workshop Serang sejak 2008, material tahan korosi pesisir.',
     h1: 'Neon Box & Huruf Timbul di Cilegon',
     intro:
       'Untuk Cilegon, Talenta Neon Box mengerjakan neon box, huruf timbul, dan reklame dari workshop Serang dengan perhatian khusus pada material tahan korosi, penting untuk kota pesisir dan kawasan industri. Pemasangan dilakukan tim kami sendiri, dan pengurusan pajak reklame bisa termasuk dalam lingkup pekerjaan.',
@@ -83,9 +83,9 @@ export const REGIONS: Region[] = [
   {
     slug: 'tangerang',
     name: 'Tangerang',
-    title: 'Neon Box Tangerang & Tangsel: Pembuatan & Pemasangan | Talenta',
+    title: 'Neon Box Tangerang & Tangsel | Talenta Serang',
     description:
-      'Jasa neon box, huruf timbul, dan reklame untuk Kota/Kabupaten Tangerang dan Tangerang Selatan. Produksi di Serang, pemasangan oleh tim Talenta. Penawaran via WhatsApp owner.',
+      'Jasa neon box, huruf timbul, dan reklame untuk Tangerang dan Tangerang Selatan. Produksi di Serang, pemasangan oleh tim Talenta sejak 2008.',
     h1: 'Neon Box & Reklame di Tangerang',
     intro:
       'Talenta Neon Box melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame untuk Kota Tangerang, Kabupaten Tangerang, dan Tangerang Selatan. Produksi dikerjakan di workshop Serang, pemasangan dilakukan tim kami di lokasi Anda. Layanan ini cocok untuk ruko, outlet franchise, klinik, dan kantor yang butuh signage rapi tanpa mengurus banyak vendor.',
@@ -113,7 +113,7 @@ export const REGIONS: Region[] = [
     name: 'Jakarta',
     title: 'Vendor Signage Jakarta: Neon Box & Huruf Timbul | Talenta',
     description:
-      'Pembuatan dan pemasangan neon box, huruf timbul, dan signage gedung di DKI Jakarta oleh Talenta Neon Box (Serang, sejak 2008). Untuk outlet, kantor, dan proyek berskala. Chat WhatsApp.',
+      'Pembuatan dan pemasangan neon box, huruf timbul, dan signage gedung di DKI Jakarta oleh Talenta Neon Box dari Serang sejak 2008. Chat WhatsApp.',
     h1: 'Neon Box & Signage di Jakarta',
     intro:
       'Untuk DKI Jakarta, Talenta Neon Box berperan sebagai vendor signage yang mengerjakan produksi di workshop Serang dan pemasangan di lokasi Anda: neon box, huruf timbul, papan nama, dan signage gedung untuk outlet, kantor, dan proyek berskala. Satu pintu dari desain sampai terpasang, termasuk bantuan pengurusan pajak reklame.',
@@ -137,9 +137,9 @@ export const REGIONS: Region[] = [
   {
     slug: 'banten',
     name: 'Banten',
-    title: 'Neon Box Banten: Serang, Cilegon, Tangerang, Pandeglang, Lebak | Talenta',
+    title: 'Neon Box Banten: Serang, Cilegon, Tangerang | Talenta',
     description:
-      'Jasa neon box, huruf timbul, dan reklame untuk seluruh Banten: Serang, Cilegon, Tangerang, Tangerang Selatan, Rangkasbitung, Pandeglang, Malingping, Tanjung Lesung, dan Panimbang. Talenta sejak 2008.',
+      'Jasa neon box, huruf timbul, dan reklame untuk seluruh Banten: Serang, Cilegon, Tangerang, Pandeglang, Lebak, dan sekitarnya. Talenta sejak 2008.',
     h1: 'Neon Box & Reklame di Banten',
     intro:
       'Talenta Neon Box melayani seluruh Banten sebagai satu kesatuan wilayah: dari Serang, Cilegon, Tangerang, dan Tangerang Selatan di utara, sampai Rangkasbitung, Pandeglang, Malingping, Tanjung Lesung, dan Panimbang di selatan. Produksi dikerjakan di workshop Serang, pemasangan oleh tim kami sampai lokasi Anda, dengan biaya pemasangan yang dihitung terbuka di penawaran.',

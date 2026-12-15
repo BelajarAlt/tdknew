@@ -14,7 +14,7 @@ export const GUIDES: Guide[] = [
     slug: 'memilih-neon-box-akrilik-vs-flexi',
     title: 'Neon Box Akrilik vs Flexi: Cara Memilih yang Tepat | Talenta',
     description:
-      'Perbandingan neon box akrilik dan flexi/backlit: tampilan, ukuran ideal, ketahanan, dan biaya relatif. Panduan dari Talenta Neon Box, workshop signage Serang sejak 2008.',
+      'Perbandingan neon box akrilik dan flexi/backlit: tampilan, ukuran ideal, ketahanan, dan biaya relatif. Panduan Talenta Neon Box Serang.',
     h1: 'Neon Box Akrilik vs Flexi: Cara Memilih',
     intro:
       'Jawaban singkatnya: pilih akrilik untuk tampilan rapi dan premium pada ukuran kecil–menengah, pilih flexi/backlit untuk bidang besar dan desain full-color yang ekonomis. Keduanya sama-sama bercahaya dari dalam; yang membedakan adalah bahan muka, karakter tampilan, dan cara perawatannya.',
@@ -63,9 +63,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'izin-pajak-reklame',
-    title: 'Izin & Pajak Reklame: yang Perlu Diketahui Pemilik Usaha | Talenta',
+    title: 'Izin & Pajak Reklame: Panduan Pemilik Usaha | Talenta',
     description:
-      'Panduan izin dan pajak reklame untuk papan nama dan signage usaha: mengapa perlu diurus, faktor penentu, dan bagaimana Talenta membantu pengurusan pajak reklame di Banten dan Jakarta.',
+      'Panduan izin dan pajak reklame untuk papan nama usaha: mengapa perlu diurus, faktor penentu, dan bantuan pengurusan dari Talenta di Banten.',
     h1: 'Izin & Pajak Reklame untuk Pemilik Usaha',
     intro:
       'Papan nama dan reklame usaha umumnya dikenai pajak reklame daerah, dan pemasangannya mengikuti ketentuan pemerintah daerah setempat. Mengurusnya sejak awal membuat usaha Anda tenang beroperasi dan terhindar dari penertiban. Talenta Neon Box mengerjakan pengurusan pajak reklame sendiri sebagai bagian dari layanan, agar Anda cukup satu pintu.',
@@ -114,7 +114,7 @@ export const GUIDES: Guide[] = [
     slug: 'merawat-neon-box-umur-led',
     title: 'Merawat Neon Box & Umur Lampu LED: Panduan Praktis | Talenta',
     description:
-      'Cara merawat neon box agar awet dan menyala merata, umur lampu LED signage, tanda-tanda perlu servis, dan layanan perbaikan neon box dari Talenta di Serang dan Banten.',
+      'Cara merawat neon box agar awet dan menyala merata, umur lampu LED signage, tanda perlu servis, dan layanan perbaikan Talenta di Serang.',
     h1: 'Merawat Neon Box & Umur Lampu LED',
     intro:
       'Neon box yang dirawat sederhana bisa menyala merata bertahun-tahun: bersihkan muka dari debu, pastikan tidak ada air masuk, dan ganti modul LED yang mulai redup sebelum merembet. Lampu LED signage modern berumur puluhan ribu jam, yang lebih dulu menua biasanya adaptor dan sambungan kabel, bukan LED-nya sendiri.',

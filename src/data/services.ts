@@ -30,9 +30,9 @@ export const SERVICES: Service[] = [
     slug: 'neon-box',
     name: 'Neon Box',
     short: 'Tiga bentuk: kotak klasik, bulat, custom bebas bentuk. Muka akrilik atau flexi',
-    title: 'Jasa Neon Box Serang: Kotak, Bulat, Custom, Akrilik & Flexi | Talenta',
+    title: 'Jasa Neon Box Serang: Kotak, Bulat, Custom | Talenta',
     description:
-      'Jasa pembuatan dan pemasangan neon box di Serang, Banten, Jakarta, dan Jawa Barat sejak 2008. Tiga bentuk: kotak klasik, bulat dua sisi, dan custom bebas bentuk, dengan muka akrilik atau flexi/backlit. Minta penawaran via WhatsApp.',
+      'Jasa pembuatan dan pemasangan neon box di Serang, Banten, Jakarta, dan Jawa Barat sejak 2008. Bentuk kotak, bulat, dan custom. Via WhatsApp.',
     h1: 'Jasa Neon Box di Serang & Banten',
     intro:
       'Neon box adalah papan nama bercahaya dari dalam yang membuat toko, restoran, klinik, dan kantor mudah terlihat siang dan malam. Di Talenta, neon box dikelompokkan dalam tiga bentuk: Kotak yang klasik, Bulat yang menonjol dua sisi, dan Custom yang bebas bentuk mengikuti logo Anda. Setiap bentuk bisa memakai muka akrilik atau flexi/backlit. CV. Talenta Daya Kreasi (Talenta Neon Box) membuat dan memasang neon box dari workshop di Serang sejak 2008 untuk pelanggan di Banten, DKI Jakarta, dan Jawa Barat. Harga penawaran disampaikan langsung oleh owner melalui WhatsApp setelah ukuran, bahan, dan lokasi jelas.',
@@ -78,7 +78,7 @@ export const SERVICES: Service[] = [
     short: 'Bentuk klasik persegi dan persegi panjang, frame aluminium silver bersiku sudut',
     title: 'Neon Box Kotak Serang: Bentuk Klasik untuk Fasad Toko | Talenta',
     description:
-      'Pembuatan neon box kotak di Serang dan Banten: bentuk klasik persegi dan persegi panjang dengan frame profil aluminium silver bersiku sudut, muka akrilik atau flexi, satu atau dua sisi. Minta penawaran via WhatsApp.',
+      'Pembuatan neon box kotak di Serang dan Banten: bentuk klasik persegi dengan frame aluminium silver bersiku, muka akrilik atau flexi, satu-dua sisi.',
     h1: 'Neon Box Kotak',
     intro:
       'Neon box kotak adalah neon box berbentuk persegi atau persegi panjang, bentuk klasik yang paling umum dipakai sebagai papan nama toko. Talenta Neon Box membuatnya dengan frame profil aluminium silver standar kami yang dilengkapi siku di sudutnya, muka akrilik atau flexi/backlit, dan lampu LED di dalam. Bentuk kotak mengikuti lebar fasad sehingga nama usaha tampil penuh dan terbaca rapi dari jalan.',
@@ -114,7 +114,7 @@ export const SERVICES: Service[] = [
     short: 'Lingkaran dua sisi tegak lurus fasad, terbaca dari dua arah jalan',
     title: 'Neon Box Bulat Serang: Dua Sisi Terbaca Dua Arah Jalan | Talenta',
     description:
-      'Pembuatan neon box bulat di Serang dan Banten: bentuk lingkaran dua sisi yang menonjol tegak lurus fasad sehingga terbaca dari dua arah jalan, dengan frame ring mengikuti lingkaran. Minta penawaran via WhatsApp.',
+      'Pembuatan neon box bulat di Serang dan Banten: lingkaran dua sisi menonjol tegak lurus fasad, terbaca dari dua arah jalan. Penawaran via WhatsApp.',
     h1: 'Neon Box Bulat',
     intro:
       'Neon box bulat adalah neon box berbentuk lingkaran yang dipasang menonjol tegak lurus fasad, sehingga terbaca dari dua arah jalan sekaligus. Talenta Neon Box membuatnya dengan frame ring yang mengikuti bentuk lingkaran dan dua muka bercahaya. Model ini menjadi penanda yang kuat untuk toko di fasad sempit, gang, dan ruas jalan yang dilalui kendaraan dari dua arah.',
@@ -150,7 +150,7 @@ export const SERVICES: Service[] = [
     short: 'Bebas bentuk mengikuti logo dan karakter brand, tepi mengikuti kontur',
     title: 'Neon Box Custom Serang: Bentuk Mengikuti Logo Brand | Talenta',
     description:
-      'Pembuatan neon box custom di Serang dan Banten: bebas bentuk mengikuti logo dan karakter brand, tepi box mengikuti kontur desain, bercahaya dari dalam. Dibuat dan dipasang Talenta Neon Box. Minta penawaran via WhatsApp.',
+      'Pembuatan neon box custom di Serang dan Banten: bebas bentuk mengikuti logo brand, tepi box mengikuti kontur desain, bercahaya dari dalam.',
     h1: 'Neon Box Custom',
     intro:
       'Neon box custom adalah neon box bebas bentuk yang mengikuti logo dan karakter brand Anda, bukan sekadar persegi atau lingkaran. Talenta Neon Box membentuk box mengikuti kontur desain, misalnya siluet logo, huruf khas, atau ikon brand, lalu memasang lampu LED di dalamnya. Hasilnya papan nama yang dikenali sebagai brand Anda bahkan sebelum tulisannya terbaca.',
@@ -186,7 +186,7 @@ export const SERVICES: Service[] = [
     short: 'Muka akrilik rapi & premium untuk logo detail',
     title: 'Neon Box Akrilik Serang: Rapi, Premium, Tahan Lama | Talenta',
     description:
-      'Pembuatan neon box akrilik di Serang dan Banten: muka akrilik dengan cutting sticker atau print, lampu LED hemat, pemasangan rapi. Konsultasi dan penawaran via WhatsApp owner.',
+      'Pembuatan neon box akrilik di Serang dan Banten: muka akrilik cutting sticker atau print, lampu LED hemat, pemasangan rapi. Via WhatsApp owner.',
     h1: 'Neon Box Akrilik',
     intro:
       'Neon box akrilik adalah neon box bermuka akrilik yang tampil rapi dan premium, cocok untuk logo dengan detail huruf kecil dan usaha yang ingin kesan bersih. Talenta Neon Box membuatnya di workshop Serang dengan pilihan akrilik susu (putih menyala merata) atau akrilik warna, dipadukan cutting sticker atau print sesuai desain Anda.',
@@ -221,7 +221,7 @@ export const SERVICES: Service[] = [
     short: 'Ekonomis untuk bidang besar & desain full-color',
     title: 'Neon Box Flexi Backlit Serang: Ukuran Besar, Full-Color | Talenta',
     description:
-      'Neon box flexi/backlit untuk papan nama besar di Serang, Banten, dan Jakarta. Cetak full-color, cahaya merata, pemasangan oleh tim Talenta sejak 2008. Minta penawaran via WhatsApp.',
+      'Neon box flexi/backlit untuk papan nama besar di Serang, Banten, dan Jakarta. Cetak full-color, cahaya merata. Oleh Talenta sejak 2008.',
     h1: 'Neon Box Flexi / Backlit',
     intro:
       'Neon box flexi adalah neon box bermuka bahan flexi backlit yang dicetak full-color, pilihan ekonomis untuk papan nama berukuran besar. Talenta Neon Box mencetak dan memasang neon box flexi untuk toko, restoran, dan outlet di Banten, Jakarta, dan Jawa Barat, dengan rangka dan lampu LED yang disesuaikan agar cahaya merata.',
@@ -254,9 +254,9 @@ export const SERVICES: Service[] = [
     slug: 'huruf-timbul',
     name: 'Huruf Timbul',
     short: 'Stainless, akrilik, galvanis, kuningan & LED backlit/frontlit',
-    title: 'Jasa Huruf Timbul Serang: Stainless, Kuningan, Akrilik, LED | Talenta',
+    title: 'Jasa Huruf Timbul Serang: Stainless, Akrilik, LED | Talenta',
     description:
-      'Pembuatan huruf timbul (3D letters) di Serang dan Banten: stainless, kuningan, akrilik, dan LED backlit/frontlit untuk toko, kantor, dan gedung. Penawaran via WhatsApp owner Talenta.',
+      'Pembuatan huruf timbul (3D letters) di Serang dan Banten: stainless, kuningan, akrilik, dan LED untuk toko, kantor, dan gedung. Via WhatsApp.',
     h1: 'Jasa Huruf Timbul (3D Letters)',
     intro:
       'Huruf timbul adalah huruf tiga dimensi yang dipasang menonjol dari dinding atau fasad, memberi kesan premium dan permanen pada nama usaha. Talenta Neon Box membuat huruf timbul stainless, kuningan, akrilik, dan versi ber-LED (backlit/frontlit) di workshop Serang, lalu memasangnya untuk pelanggan di Banten, Jakarta, dan Jawa Barat.',
@@ -292,7 +292,7 @@ export const SERVICES: Service[] = [
     short: 'Backlit halo & frontlit menyala malam hari',
     title: 'Huruf Timbul LED Backlit/Frontlit Serang | Talenta Neon Box',
     description:
-      'Huruf timbul LED backlit dan frontlit di Serang dan Banten: huruf menyala malam hari dengan efek halo premium. Pembuatan dan pemasangan oleh Talenta Neon Box. Minta penawaran via WhatsApp.',
+      'Huruf timbul LED backlit dan frontlit di Serang dan Banten: huruf menyala malam hari dengan efek halo premium. Penawaran via WhatsApp Talenta.',
     h1: 'Huruf Timbul LED (Backlit & Frontlit)',
     intro:
       'Huruf timbul LED adalah huruf 3D bercahaya yang terbaca jelas di malam hari, backlit menyala dari belakang huruf membentuk halo di dinding, frontlit menyala dari muka huruf. Talenta Neon Box membuat huruf timbul LED dari akrilik dan stainless untuk usaha di Banten, Jakarta, dan Jawa Barat yang ingin fasadnya hidup setelah gelap.',
@@ -327,7 +327,7 @@ export const SERVICES: Service[] = [
     short: 'Anti karat, modern, untuk fasad premium',
     title: 'Huruf Timbul Stainless Serang: Anti Karat & Premium | Talenta',
     description:
-      'Huruf timbul stainless hairline dan mirror di Serang, Banten, dan Jakarta. Tahan karat untuk fasad kantor, klinik, dan gedung. Dibuat dan dipasang Talenta Neon Box sejak 2008.',
+      'Huruf timbul stainless hairline dan mirror di Serang, Banten, dan Jakarta. Tahan karat untuk fasad kantor dan klinik. Oleh Talenta sejak 2008.',
     h1: 'Huruf Timbul Stainless',
     intro:
       'Huruf timbul stainless adalah huruf 3D dari plat stainless yang tahan karat dan tampil modern, pilihan utama untuk fasad kantor, klinik, dan gedung yang mengutamakan kesan profesional jangka panjang. Talenta Neon Box membentuk, memfinishing, dan memasang huruf stainless dengan pilihan permukaan hairline (dof) atau mirror (mengkilap).',
@@ -362,7 +362,7 @@ export const SERVICES: Service[] = [
     short: 'Ringan, warna fleksibel, bisa menyala LED',
     title: 'Huruf Timbul Akrilik Serang: Warna Brand dan LED | Talenta',
     description:
-      'Pembuatan huruf timbul akrilik di Serang dan Banten: huruf 3D ringan dengan warna mengikuti brand, bisa dipadukan LED backlit/frontlit. Dibuat dan dipasang Talenta Neon Box sejak 2008.',
+      'Pembuatan huruf timbul akrilik di Serang dan Banten: huruf 3D ringan warna brand, bisa LED backlit/frontlit. Dibuat dan dipasang Talenta sejak 2008.',
     h1: 'Huruf Timbul Akrilik',
     intro:
       'Huruf timbul akrilik adalah huruf tiga dimensi dari bahan akrilik yang ringan dan fleksibel warna, cocok untuk logo yang ingin tampil persis warna brandnya. Talenta Neon Box membuat huruf timbul akrilik untuk toko, klinik, kafe, dan kantor di Serang, Banten, Jakarta, dan Jawa Barat, termasuk versi menyala dengan LED.',
@@ -398,7 +398,7 @@ export const SERVICES: Service[] = [
     short: 'Plat galvanis dicat warna brand, kuat dan ekonomis',
     title: 'Huruf Timbul Galvanis Serang: Kuat, Dicat Warna Brand | Talenta',
     description:
-      'Pembuatan huruf timbul galvanis di Serang dan Banten: plat galvanis dibentuk per huruf lalu dicat warna brand, kuat untuk fasad outdoor. Dibuat dan dipasang Talenta Neon Box.',
+      'Pembuatan huruf timbul galvanis di Serang dan Banten: plat galvanis dibentuk per huruf, dicat warna brand, kuat untuk fasad outdoor. Oleh Talenta.',
     h1: 'Huruf Timbul Galvanis',
     intro:
       'Huruf timbul galvanis adalah huruf tiga dimensi dari plat galvanis yang dibentuk mengikuti huruf dan logo, kemudian dicat sesuai warna brand. Talenta Neon Box membuat huruf timbul galvanis untuk fasad toko, ruko, dan gedung di Banten, Jakarta, dan Jawa Barat, termasuk huruf berukuran besar yang membutuhkan struktur plat yang kokoh.',
@@ -432,9 +432,9 @@ export const SERVICES: Service[] = [
     slug: 'reklame',
     name: 'Reklame & Signage',
     short: 'Papan nama, billboard, baliho, plang & signage gedung',
-    title: 'Jasa Reklame Serang Banten: Papan Nama, Billboard, Signage | Talenta',
+    title: 'Jasa Reklame Serang: Papan Nama & Billboard | Talenta',
     description:
-      'Jasa reklame dan signage di Serang, Banten, Jakarta: papan nama, billboard/baliho, plang toko, signage gedung, termasuk pengurusan pajak reklame. Talenta Neon Box sejak 2008.',
+      'Jasa reklame dan signage di Serang, Banten, Jakarta: papan nama, billboard, plang toko, signage gedung, termasuk pajak reklame. Sejak 2008.',
     h1: 'Jasa Reklame & Signage',
     intro:
       'Reklame adalah media promosi luar ruang, papan nama, billboard, baliho, plang, dan signage gedung, yang membuat usaha Anda terlihat oleh lalu lintas jalan. CV. Talenta Daya Kreasi mengerjakan reklame dari desain, produksi, pemasangan, sampai pengurusan pajak reklame, melayani Banten, DKI Jakarta, dan Jawa Barat sejak 2008.',
@@ -470,7 +470,7 @@ export const SERVICES: Service[] = [
     short: 'Papan nama toko, kantor & instansi, bercahaya/tidak',
     title: 'Papan Nama Toko Serang: Pembuatan & Pemasangan | Talenta',
     description:
-      'Pembuatan papan nama toko, kantor, dan instansi di Serang dan Banten: model neon box bercahaya, huruf timbul, atau papan datar. Pemasangan dan pajak reklame dibantu Talenta.',
+      'Pembuatan papan nama toko, kantor, dan instansi di Serang dan Banten: neon box bercahaya, huruf timbul, atau papan datar. Pajak reklame dibantu.',
     h1: 'Papan Nama Toko & Kantor',
     intro:
       'Papan nama adalah identitas utama usaha Anda di mata pelanggan yang lewat, dan sering jadi kesan pertama yang menentukan mereka berhenti atau jalan terus. Talenta Neon Box membuat papan nama toko, kantor, klinik, dan instansi dalam model neon box bercahaya, huruf timbul, maupun papan datar, lengkap dengan pemasangan dan bantuan pengurusan pajak reklame.',
@@ -521,7 +521,7 @@ export const SERVICES: Service[] = [
     short: 'Branding fasad toko menyeluruh: papan atas, rolling door, dinding, dan kaca etalase dalam satu konsep',
     title: 'Branding Toko Serang: Fasad Toko Menyeluruh Satu Konsep | Talenta',
     description:
-      'Jasa branding toko di Serang dan Banten: papan atas menyala, branding rolling door, dinding, dan kaca etalase dirancang sebagai satu konsep desain fasad. Dibuat dan dipasang Talenta Neon Box. Minta penawaran via WhatsApp.',
+      'Jasa branding toko di Serang dan Banten: papan atas menyala, rolling door, dinding, dan kaca etalase dalam satu konsep fasad. Penawaran via WhatsApp.',
     h1: 'Branding Toko',
     intro:
       'Branding toko adalah penataan identitas visual seluruh fasad toko sebagai satu konsep desain: papan nama atas, rolling door, dinding samping, dan kaca etalase dikerjakan bersama agar toko terbaca sebagai satu brand dari jalan, bukan potongan signage yang berdiri sendiri. Talenta Neon Box mengerjakan branding toko untuk toko dan outlet di Serang, Banten, Jakarta, dan Jawa Barat, dari desain, produksi, sampai pemasangan, termasuk versi papan atas bercahaya untuk toko yang buka sampai malam.',
@@ -557,7 +557,7 @@ export const SERVICES: Service[] = [
     short: 'Tulisan & logo menyala gaya neon, fleksibel bentuk',
     title: 'Neon Flex Serang: Tulisan Menyala Custom untuk Usaha | Talenta',
     description:
-      'Pembuatan neon flex custom di Serang dan Banten: tulisan, logo, dan dekorasi menyala gaya neon untuk kafe, toko, dan acara. Dibuat dan dipasang Talenta Neon Box.',
+      'Pembuatan neon flex custom di Serang dan Banten: tulisan, logo, dan dekorasi menyala gaya neon untuk kafe, toko, dan acara. Oleh Talenta.',
     h1: 'Neon Flex Custom',
     intro:
       'Neon flex adalah tulisan dan logo menyala dari selang LED fleksibel yang dibentuk mengikuti desain, tampilan neon klasik dengan teknologi LED yang hemat dan aman. Talenta Neon Box membuat neon flex custom untuk kafe, toko, studio, dan dekorasi usaha di Banten, Jakarta, dan Jawa Barat.',
@@ -590,9 +590,9 @@ export const SERVICES: Service[] = [
     slug: 'totem',
     name: 'Totem Sign',
     short: 'Panel vertikal berdiri sendiri untuk penanda kawasan, SPBU, mal, dan area parkir',
-    title: 'Totem Sign Serang: Penanda Kawasan, SPBU, Mal & Kantor | Talenta',
+    title: 'Totem Sign Serang: Penanda Kawasan & Kantor | Talenta',
     description:
-      'Pembuatan totem sign di Serang dan Banten: panel vertikal berdiri sendiri satu atau dua sisi untuk penanda kawasan, SPBU, mal, kantor, dan area parkir, bisa bercahaya. Dibuat dan dipasang Talenta Neon Box.',
+      'Pembuatan totem sign di Serang dan Banten: panel vertikal berdiri sendiri untuk penanda kawasan, SPBU, mal, dan kantor, bisa bercahaya.',
     h1: 'Totem Sign',
     intro:
       'Totem sign adalah panel vertikal yang berdiri sendiri di atas tanah, menjadi penanda kawasan yang terbaca dari jalan sebelum pengunjung tiba di gerbang atau area parkir. Talenta Neon Box membuat totem sign satu atau dua sisi untuk kawasan industri dan perumahan, SPBU, mal, kantor, dan area parkir di Banten, Jakarta, dan Jawa Barat, dengan struktur tiang dan panel yang disesuaikan dengan titik pasangnya, termasuk versi bercahaya.',
