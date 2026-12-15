@@ -160,6 +160,9 @@ export interface SignSceneOptions {
   onFirstDrag: () => void;
   onFail: () => void;
   onSwitchPress?: () => void;
+  // Dipanggil dengan progres ter-render (sesudah peredaman) agar
+  // panel caption DOM mengikuti kamera, bukan posisi scroll mentah.
+  onRenderProgress?: (progress: number) => void;
 }
 
 export async function createSignScene(opts: SignSceneOptions): Promise<SignSceneApi> {
@@ -1036,10 +1039,26 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // dengan t yang sama; radius selalu dihitung dari box hasil
   // interpolasi, jadi kamera tidak pernah memotong subjek fokus.
   let scrollMode = false;
+  // scrollTarget adalah progres dari posisi scroll sebenarnya;
+  // scrollP adalah progres ter-render yang mengejar target dengan
+  // peredaman eksponensial bebas laju frame (konstanta waktu
+  // sekitar 150ms). Kamera mengikuti scrollP, sehingga jitter
+  // event scroll dan frame yang terlewat tidak lagi diteruskan
+  // mentah ke gerakan kamera: gerakan meluncur lalu menetap.
+  let scrollTarget = 0;
   let scrollP = 0;
+  let lastReportedP = -1;
+  const SCROLL_DAMP_LAMBDA = 6.5;
   function smooth01(t: number): number {
     const c = THREE.MathUtils.clamp(t, 0, 1);
     return c * c * (3 - 2 * c);
+  }
+  // Smootherstep (kuintik): turunan pertama dan kedua nol di kedua
+  // ujung, sehingga sambungan antar segmen kunci kamera tidak
+  // menyentak. Dipakai untuk interpolasi segmen kamera.
+  function smoother01(t: number): number {
+    const c = THREE.MathUtils.clamp(t, 0, 1);
+    return c * c * c * (c * (c * 6 - 15) + 10);
   }
   function litFromProgress(p: number): number {
     return smooth01((p - 0.3) / 0.25);
@@ -1055,12 +1074,23 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     pol: number;
     bg: InstanceType<typeof THREE.Color>;
   }
+  // Kunci toko digeser lebih renggang dan ayunan azimut close-up
+  // dikecilkan (0,95 ke 0,74): dorongan zoom pembuka menempuh
+  // jarak yang sama dalam rentang scroll yang lebih panjang,
+  // sehingga terasa meluncur, bukan terburu-buru.
   const camKeys: CamKey[] = [
     { u: 0, box: wideBox, az: 0.16, pol: 1.32, bg: SHOP_BG },
-    { u: 1.2, box: wideBox, az: 0.2, pol: 1.32, bg: SHOP_BG },
-    { u: 2.2, box: zoomBox, az: 0.3, pol: 1.3, bg: SHOP_BG },
-    { u: 3.2, box: closeBox, az: 0.95, pol: 1.32, bg: SHOP_BG },
-    { u: 4.0, box: wideBox, az: 0.16, pol: 1.32, bg: SHOP_BG },
+    { u: 1.35, box: wideBox, az: 0.2, pol: 1.32, bg: SHOP_BG },
+    { u: 2.4, box: zoomBox, az: 0.3, pol: 1.3, bg: SHOP_BG },
+    { u: 3.35, box: closeBox, az: 0.74, pol: 1.32, bg: SHOP_BG },
+    { u: 3.98, box: wideBox, az: 0.16, pol: 1.32, bg: SHOP_BG },
+    // Kunci dwell produk di c+/-0,15 (sebelumnya 0,3): segmen
+    // penerbangan antar adegan menjadi 0,7 unit (sebelumnya 0,4)
+    // dan penerbangan toko ke produk pertama 0,37 unit
+    // (sebelumnya 0,15), sehingga pelebaran gabungan dan ayunan
+    // pusat kamera tersebar pada rentang scroll yang lebih
+    // panjang dan jarak kamera tidak lagi melonjak 30 ke 124
+    // lalu runtuh dalam sekejap.
     ...deck.scenes.flatMap((s, i) => {
       const c = 4.5 + i;
       const box: FocusBox = {
@@ -1068,13 +1098,13 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
         half: s.focusHalf,
       };
       return [
-        { u: c - 0.3, box, az: s.az + 0.18, pol: s.pol, bg: s.bg },
-        { u: c + 0.3, box, az: s.az - 0.05, pol: s.pol, bg: s.bg },
+        { u: c - 0.15, box, az: s.az + 0.18, pol: s.pol, bg: s.bg },
+        { u: c + 0.15, box, az: s.az - 0.05, pol: s.pol, bg: s.bg },
       ];
     }),
   ];
   const bgScratch = new THREE.Color();
-  function scrollCameraParams(): { box: FocusBox; az: number; pol: number; bg: InstanceType<typeof THREE.Color>; flight: number; endBoxes: FocusBox[] } {
+  function scrollCameraParams(): { box: FocusBox; az: number; pol: number; bg: InstanceType<typeof THREE.Color>; flight: number; flightT: number; endBoxes: FocusBox[] } {
     const unit = scrollP * 13;
     // Segmen kunci dipilih dengan penjepit ujung: unit di luar
     // kunci pertama/terakhir memakai kunci ujung itu sendiri,
@@ -1094,7 +1124,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
         }
       }
     }
-    const t = smooth01((unit - a.u) / Math.max(b.u - a.u, 0.0001));
+    const t = smoother01((unit - a.u) / Math.max(b.u - a.u, 0.0001));
     bgScratch.lerpColors(a.bg, b.bg, t);
     const box = lerpBox(a.box, b.box, t);
     // Pusat box dibiaskan ke adegan terdekat (transisi pusat
@@ -1103,7 +1133,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     // titik tengah penerbangan yang pusat bingkainya kosong
     // (langit dan tanah di antara dua adegan) dilewati cepat dan
     // adegan terdekat selalu mengisi bingkai.
-    const tb = smooth01(THREE.MathUtils.clamp(0.5 + (t - 0.5) * 1.8, 0, 1));
+    const tb = smoother01(THREE.MathUtils.clamp(0.5 + (t - 0.5) * 1.45, 0, 1));
     box.center.x = a.box.center.x + (b.box.center.x - a.box.center.x) * tb;
     box.center.y = a.box.center.y + (b.box.center.y - a.box.center.y) * tb;
     box.center.z = a.box.center.z + (b.box.center.z - a.box.center.z) * tb;
@@ -1119,7 +1149,11 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     // di awal penerbangan dan turun di akhir (jendela smoothstep
     // 12 persen), sehingga di titik tahan box kembali persis box
     // kunci.
-    const w = smooth01(t / 0.12) * smooth01((1 - t) / 0.12);
+    // Jendela gabungan berbentuk lonceng halus sepanjang segmen
+    // (naik pada separuh pertama, turun pada separuh kedua):
+    // jarak kamera mengikuti penerbangan secara bertahap, bukan
+    // melonjak di awal segmen.
+    const w = smoother01(t / 0.5) * smoother01((1 - t) / 0.5);
     if (w > 0.001) {
       const azT = a.az + (b.az - a.az) * t;
       const polT = a.pol + (b.pol - a.pol) * t;
@@ -1165,7 +1199,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       const needX = (camExtent(a.box, right) + camExtent(b.box, right)) / 2;
       const halfXNeed =
         (needX - (ownExtent(right) - box.half.x * Math.abs(right.x))) / Math.max(Math.abs(right.x), 0.2);
-      const unionFactor = camera.aspect < 1 ? 1 : 0.65;
+      const unionFactor = camera.aspect < 1 ? 0.55 : 0.65;
       box.half.x += w * unionFactor * Math.max(halfXNeed - box.half.x, 0);
     }
     return {
@@ -1174,6 +1208,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       pol: a.pol + (b.pol - a.pol) * t,
       bg: bgScratch,
       flight: w,
+      flightT: t,
       endBoxes: [a.box, b.box],
     };
   }
@@ -1286,7 +1321,21 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     return { minX, maxX, minY, maxY, centerX, centerY };
   }
 
-  function placeCamera(boxIn: FocusBox, effAz: number, effPol: number, band: Band, endBoxes?: FocusBox[]): void {
+  // Jarak kamera ter-render dihaluskan dengan peredaman: jarak
+  // hasil perhitungan (framing + pengaman) adalah fungsi curam
+  // dari unit selama penerbangan antar adegan, dan langkah
+  // pelebaran pengaman bersifat diskret. Peredaman jarak dan
+  // shiftY membuat perubahan per frame kontinu (tanpa undakan),
+  // sementara nilai akhirnya tetap persis hasil perhitungan.
+  // snapCamera memaksa lompat langsung pada jalur pemulihan dan
+  // reduced-motion agar canvas tidak membeku di jarak lama.
+  let frameDt = 1 / 60;
+  let smoothR = 0;
+  let smoothShiftY = 0;
+  let smoothInit = false;
+  let snapCamera = true;
+
+  function placeCamera(boxIn: FocusBox, effAz: number, effPol: number, band: Band, endBoxes?: FocusBox[], flightT = 0): void {
     const box: FocusBox = {
       center: { ...boxIn.center },
       half: { ...boxIn.half },
@@ -1308,22 +1357,65 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       // kedua adegan mungil di tepi bingkai.
       const nearest = subjectBoxForUnit(scrollP * 13);
       const ends = endBoxes ?? [];
-      for (let iter = 0; iter < 8; iter += 1) {
+      // Pelebaran pengaman dibuat lebih halus (x1,18, maks 16
+      // iterasi): langkah kasar x1,45 membuat jarak kamera berubah
+      // berundak-undak antar frame saat pengaman aktif.
+      for (let iter = 0; iter < 16; iter += 1) {
         const pn = projectBoxNdc(nearest, box, effAz, effPol, r, shiftY);
+        // Di tengah penerbangan (flightT 0,3-0,7) pusat kamera
+        // memang sedang berayun antar adegan; memaksa subjek
+        // terdekat tetap berpusat di fase itu membuat pengaman
+        // melebarkan box mendadak dan jarak kamera melonjak.
+        // Di fase tengah cukup subjek beririsan dengan layar;
+        // syarat berpusat berlaku lagi menjelang tiba.
+        const midFlight = flightT > 0.3 && flightT < 0.7;
         const nearestOk =
           pn.maxX >= -1 && pn.minX <= 1 && pn.maxY >= -1 && pn.minY <= 1 &&
-          Math.abs(pn.centerX) <= 0.9 && pn.centerY >= -1.05 && pn.centerY <= 1.05;
-        const endsOk = ends.every((subject) => {
+          (midFlight ||
+            (Math.abs(pn.centerX) <= 0.9 && pn.centerY >= -1.05 && pn.centerY <= 1.05));
+        // Syarat irisan box ujung difasekan mengikuti kemajuan
+        // penerbangan dengan margin frustum yang menyusut
+        // bertahap: adegan tujuan belum wajib terlihat di awal
+        // penerbangan dan adegan asal tidak lagi wajib di akhir,
+        // dan peralihannya kontinu (margin menyusut dari 2,5 ke 0
+        // sepanjang flightT 0,3-0,6 untuk ujung tujuan, membesar
+        // lagi untuk ujung asal sesudah 0,4). Tanpa pemfasean ini
+        // pengaman memaksa kamera mundur sangat jauh tepat di
+        // awal segmen (jarak melonjak dari sekitar 30 ke 170
+        // dalam satu frame).
+        const endsOk = ends.every((subject, idx) => {
+          const margin =
+            idx === 0
+              ? smooth01((flightT - 0.4) / 0.3) * 2.5
+              : (1 - smooth01((flightT - 0.3) / 0.3)) * 2.5;
           const p = projectBoxNdc(subject, box, effAz, effPol, r, shiftY);
-          return p.maxX >= -1 && p.minX <= 1 && p.maxY >= -1 && p.minY <= 1;
+          return (
+            p.maxX >= -1 - margin && p.minX <= 1 + margin &&
+            p.maxY >= -1 - margin && p.minY <= 1 + margin
+          );
         });
         if (nearestOk && endsOk) break;
-        box.half.x *= 1.45;
-        box.half.y *= 1.45;
+        box.half.x *= 1.18;
+        box.half.y *= 1.18;
         const next = framingFor(box, effAz, effPol, band);
         r = next.distance;
         shiftY = next.shiftY;
       }
+    }
+    if (scrollMode) {
+      if (!smoothInit || snapCamera || reduced) {
+        smoothR = r;
+        smoothShiftY = shiftY;
+        smoothInit = true;
+        snapCamera = false;
+      } else {
+        smoothR = THREE.MathUtils.damp(smoothR, r, 12, frameDt);
+        smoothShiftY = THREE.MathUtils.damp(smoothShiftY, shiftY, 12, frameDt);
+        if (Math.abs(r - smoothR) < 0.01) smoothR = r;
+        if (Math.abs(shiftY - smoothShiftY) < 0.005) smoothShiftY = shiftY;
+      }
+      r = smoothR;
+      shiftY = smoothShiftY;
     }
     // Kabut mengikuti jarak kamera agar fasad tidak tenggelam kabut
     // saat radius portrait menjauh.
@@ -1361,7 +1453,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       // Offset drag/parallax kecil di sekitar keyframe.
       const effAz = k.az + (baseAz - 0.16) + parAz * 0.5;
       const effPol = THREE.MathUtils.clamp(k.pol + (basePol - 1.32) + parPol * 0.5, 1.05, 1.52);
-      placeCamera(k.box, effAz, effPol, bandFor(scrollP * 13, k.flight), k.endBoxes);
+      placeCamera(k.box, effAz, effPol, bandFor(scrollP * 13, k.flight), k.endBoxes, k.flightT);
       return;
     }
     const e = easeInOutCubic(zoomT);
@@ -1529,8 +1621,26 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   }
 
   function frameBody(now: number): void {
-    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    // dt memakai waktu nyata dengan batas 250ms: batas lama 50ms
+    // membuat peredaman progres berjalan jauh lebih lambat dari
+    // waktu nyata pada perangkat ber-frame-rate rendah, sehingga
+    // kamera tertinggal berdetik-detik di belakang scroll.
+    // Peredaman eksponensial stabil pada dt berapa pun.
+    const dt = Math.min((now - lastTime) / 1000, 0.25);
+    frameDt = dt;
     lastTime = now;
+    if (scrollMode) {
+      // Progres ter-render mengejar target scroll dengan peredaman
+      // eksponensial: bebas laju frame, meluncur halus, dan tetap
+      // menetap sesudah scroll berhenti karena loop terus berjalan
+      // selama stage terlihat.
+      scrollP = THREE.MathUtils.damp(scrollP, scrollTarget, SCROLL_DAMP_LAMBDA, dt);
+      if (Math.abs(scrollTarget - scrollP) < 0.00005) scrollP = scrollTarget;
+      if (Math.abs(scrollP - lastReportedP) > 0.0002) {
+        lastReportedP = scrollP;
+        opts.onRenderProgress?.(scrollP);
+      }
+    }
     if (scrollMode) litTarget = litFromProgress(shopProgress(scrollP * 13));
     lit = THREE.MathUtils.damp(lit, litTarget, 5, dt);
     let v = lit;
@@ -1593,13 +1703,19 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     },
     setScrollProgress(progress: number): void {
       scrollMode = true;
-      scrollP = THREE.MathUtils.clamp(progress, 0, 1);
+      scrollTarget = THREE.MathUtils.clamp(progress, 0, 1);
       // Render langsung bila loop tidak berjalan ATAU frame terakhir
       // sudah basi (>300ms): scroll tidak boleh bergantung pada loop
       // yang mungkin berhenti tanpa terdeteksi (exception lama,
-      // rAF tercekik, atau setVisible(false) keliru dari IO).
+      // rAF tercekik, atau setVisible(false) keliru dari IO). Pada
+      // jalur pemulihan ini progres ter-render dilompatkan ke target
+      // agar canvas tidak membeku di posisi lama.
       const stale = performance.now() - lastFrameAt > 300;
       if (reduced || !running || stale) {
+        scrollP = scrollTarget;
+        snapCamera = true;
+        lastReportedP = scrollP;
+        opts.onRenderProgress?.(scrollP);
         litTarget = litFromProgress(shopProgress(scrollP * 13));
         lit = litTarget;
         applyLit(lit);

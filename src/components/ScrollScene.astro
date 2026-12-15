@@ -141,8 +141,11 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     background: radial-gradient(ellipse at 50% 38%, #14333f 0%, #0a2129 62%);
   }
   .scroll-scene.is-live {
-    height: 1500vh;
-    height: 1500svh;
+    /* Landasan scroll diperpanjang dari 1500svh: setiap unit fase
+       menempuh jarak scroll lebih jauh, sehingga gerakan kamera
+       (terutama zoom pembuka) terasa lebih pelan dan mengalir. */
+    height: 1850vh;
+    height: 1850svh;
   }
   .scroll-scene.is-live .ss-stage {
     position: sticky;
@@ -800,7 +803,10 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     function updateProgress(): void {
       const rect = root.getBoundingClientRect();
       progress = Math.min(Math.max(-rect.top / scrollable(), 0), 1);
-      applyPanels(progress);
+      // Panel mengikuti progres ter-render dari adegan (teredam),
+      // agar caption dan kamera bergerak bersama. Sebelum adegan
+      // siap, panel mengikuti progres scroll langsung.
+      if (!api) applyPanels(progress);
       updatePinFallback();
       // Self-heal visibilitas: bila stage benar-benar beririsan
       // dengan viewport menurut rect, pastikan loop render hidup
@@ -841,6 +847,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
             root.classList.add('is-failed');
           },
           onSwitchPress: () => scrollToUnit(2.2),
+          onRenderProgress: (p) => applyPanels(p),
         });
         if (failed) return;
         root.dataset.ready = 'true';

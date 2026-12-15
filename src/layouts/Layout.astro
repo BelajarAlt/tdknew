@@ -306,6 +306,12 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   .ledger-meta p { margin: 0; }
   .ledger-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; align-items: start; }
   .photo-slot { background: var(--tan); border-radius: var(--radius); aspect-ratio: 16 / 10; display: flex; flex-direction: column; }
+  /* Foto portofolio dimuat malas dari chunk terpisah: sebelum tiba,
+     gambar tampil sebagai bidang tan seukuran slot (width/height
+     asli mencegah pergeseran tata letak), lalu memudar masuk. */
+  img[data-photo] { background: linear-gradient(150deg, var(--tan), var(--tan-soft, #f3e3cd)); opacity: 0; transition: opacity .35s ease; }
+  img[data-photo].is-loaded { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { img[data-photo] { transition: none; } }
   .photo-slot .ruler { margin: 0; }
   .photo-slot-body { flex: 1; display: grid; place-items: center; text-align: center; padding: 18px; color: var(--teal-deep); }
   .photo-slot-body strong { display: block; font-family: var(--font-display); font-size: 1.4rem; text-transform: uppercase; letter-spacing: .03em; }

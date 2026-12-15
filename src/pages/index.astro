@@ -105,13 +105,13 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
                 {caseStudyPhotos(cs).length >= 2 ? (
                   <div class="photo-slot has-photo collage" data-count={caseStudyPhotos(cs).length}>
                     {caseStudyPhotos(cs).map((p) => (
-                      <img src={p.src} alt={p.alt} loading="lazy" />
+                      <img data-photo={p.key} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" />
                     ))}
                     <span class="collage-tag">Kolase {caseStudyPhotos(cs).length} pengerjaan</span>
                   </div>
                 ) : caseStudyPhotos(cs).length === 1 ? (
                   <div class="photo-slot has-photo">
-                    <img src={caseStudyPhotos(cs)[0].src} alt={caseStudyPhotos(cs)[0].alt} loading="lazy" />
+                    <img data-photo={caseStudyPhotos(cs)[0].key} width={caseStudyPhotos(cs)[0].w} height={caseStudyPhotos(cs)[0].h} alt={caseStudyPhotos(cs)[0].alt} loading="lazy" decoding="async" />
                   </div>
                 ) : (
                   <div class="photo-slot" role="img" aria-label={`Foto proyek ${cs.client}, foto proyek menyusul`}>
@@ -377,5 +377,8 @@ const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get
         startX = null;
       }, { passive: true });
     });
+  </script>
+<script>
+    import '../lib/photo-loader.ts';
   </script>
 </Layout>
