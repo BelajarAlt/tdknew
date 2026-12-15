@@ -343,7 +343,11 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
      asli mencegah pergeseran tata letak), lalu memudar masuk. */
   img[data-photo] { background: linear-gradient(150deg, var(--tan), var(--tan-soft, #f3e3cd)); opacity: 0; transition: opacity .35s ease; }
   img[data-photo].is-loaded { opacity: 1; }
-  @media (prefers-reduced-motion: reduce) { img[data-photo] { transition: none; } }
+  /* Kerangka pemuatan: bidang tan berdenyut halus pada slot yang
+     fotonya belum tiba, agar slot kosong tidak tampak rusak. */
+  .gal-item img[data-photo]:not(.is-loaded), .case-photo img[data-photo]:not(.is-loaded) { animation: photo-skeleton 1.6s ease-in-out infinite; }
+  @keyframes photo-skeleton { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.07); } }
+  @media (prefers-reduced-motion: reduce) { img[data-photo] { transition: none; } .gal-item img[data-photo]:not(.is-loaded), .case-photo img[data-photo]:not(.is-loaded) { animation: none; } }
   .photo-slot .ruler { margin: 0; }
   .photo-slot-body { flex: 1; display: grid; place-items: center; text-align: center; padding: 18px; color: var(--teal-deep); }
   .photo-slot-body strong { display: block; font-family: var(--font-display); font-size: 1.4rem; text-transform: uppercase; letter-spacing: .03em; }
@@ -404,12 +408,16 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   .gal-brand { margin: 28px 0 8px; scroll-margin-top: 90px; }
   .gal-brand-head h3 { margin: 0 0 2px; }
   .gal-brand-meta { margin: 0 0 10px; color: var(--muted, #4c5a5e); font-size: .95rem; }
-  .gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
-  .gal-item { margin: 0; }
+  /* Masonry responsif (kurasi 2026-12-16): kolom CSS mengemas foto
+     mengikuti aspek aslinya tanpa celah kosong antarbaris, di desktop,
+     tablet, dan HP. Titik fokus object-position tetap dari data foto. */
+  .gal-grid { columns: 4 230px; column-gap: 14px; }
+  .gal-item { margin: 0 0 14px; break-inside: avoid; }
   .gal-item img { width: 100%; height: auto; display: block; border-radius: 10px; object-fit: cover; background: var(--tan, #E9C5A2); }
   .gal-item figcaption { font-size: .85rem; color: var(--muted, #4c5a5e); margin-top: 5px; }
   .btn-more { margin-top: 12px; }
-  @media (max-width: 560px) { .gal-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } }
+  @media (max-width: 900px) { .gal-grid { columns: 3 190px; } }
+  @media (max-width: 560px) { .gal-grid { columns: 2 140px; column-gap: 10px; } .gal-item { margin-bottom: 10px; } }
   form.worksheet label { display: block; margin: 18px 0 6px; }
   form.worksheet input, form.worksheet select, form.worksheet textarea {
     width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--teal); border-radius: var(--radius);

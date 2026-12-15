@@ -196,7 +196,6 @@ export const CASE_EXTRA_PHOTOS: Record<string, ExtraPhoto[]> = {
     { key: 'g0296', alt: 'Logo dinding BCA Finance, logo dinding interior', w: 800, h: 450, fx: 0.577, fy: 0.523 },
     { key: 'g0298', alt: 'Logo dinding BCA Finance, logo dinding interior', w: 450, h: 800, fx: 0.496, fy: 0.601 },
     { key: 'g0248', alt: 'Huruf timbul akrilik BCA Finance, fascia kantor', w: 800, h: 450, fx: 0.619, fy: 0.428 },
-    { key: 'g0294', alt: 'Huruf timbul akrilik BCA Finance, fascia kantor', w: 800, h: 450, fx: 0.488, fy: 0.446 },
     { key: 'g0295', alt: 'Huruf timbul akrilik BCA Finance, fascia kantor', w: 800, h: 450, fx: 0.459, fy: 0.464 },
     { key: 'g0297', alt: 'Huruf timbul akrilik BCA Finance, fascia kantor', w: 800, h: 450, fx: 0.467, fy: 0.479 },
     { key: 'g0365', alt: 'Neon box kotak BCA Finance, Neon box logo Grup BCA', w: 450, h: 800, fx: 0.457, fy: 0.502 },
@@ -477,8 +476,6 @@ export const CASE_EXTRA_PHOTOS: Record<string, ExtraPhoto[]> = {
     { key: 'g0461', alt: 'Totem Duren Story', w: 375, h: 800, fx: 0.457, fy: 0.508 },
   ],
   'eiger': [
-    { key: 'g0570', alt: 'Branding toko Eiger, Branding gedung toko Eiger', w: 450, h: 800, fx: 0.507, fy: 0.445 },
-    { key: 'g0571', alt: 'Branding toko Eiger, Branding gedung toko Eiger sudut lain', w: 450, h: 800, fx: 0.442, fy: 0.46 },
   ],
   'es-teh-indonesia': [
     { key: 'g1582', alt: 'Neon box bulat Es Teh Indonesia', w: 600, h: 800, fx: 0.615, fy: 0.395 },
@@ -492,7 +489,6 @@ export const CASE_EXTRA_PHOTOS: Record<string, ExtraPhoto[]> = {
     { key: 'g1650', alt: 'Branding toko Es Teh Indonesia, storefront malam', w: 800, h: 600, fx: 0.497, fy: 0.584 },
     { key: 'g1657', alt: 'Branding toko Es Teh Indonesia, storefront malam', w: 600, h: 800, fx: 0.701, fy: 0.516 },
     { key: 'g1669', alt: 'Neon box bulat Es Teh Indonesia, storefront malam', w: 800, h: 600, fx: 0.558, fy: 0.472 },
-    { key: 'g1413', alt: 'Neon box bulat Es Teh Indonesia, neonbox bulat es.teh', w: 600, h: 800, fx: 0.471, fy: 0.516 },
     { key: 'g1414', alt: 'Neon box bulat Es Teh Indonesia, neonbox bulat es.teh', w: 600, h: 800, fx: 0.483, fy: 0.484 },
     { key: 'g1412', alt: 'Neon box bulat Es Teh Indonesia, neonbox bulat es.teh', w: 800, h: 600, fx: 0.491, fy: 0.346 },
     { key: 'g1416', alt: 'Neon box bulat Es Teh Indonesia, neonbox bulat es.teh', w: 600, h: 800, fx: 0.545, fy: 0.51 },
@@ -676,9 +672,6 @@ export const CASE_EXTRA_PHOTOS: Record<string, ExtraPhoto[]> = {
   'polda-banten-polres-cilegon': [
     { key: 'g1193', alt: 'Huruf timbul Polda Banten, Polres Cilegon, Pusat Pelayanan Terpadu Polres Cilegon', w: 800, h: 600, fx: 0.408, fy: 0.446, region: 'Cilegon' },
     { key: 'g1194', alt: 'Huruf timbul Polda Banten, Polres Cilegon, Pusat Pelayanan Terpadu Polres Cilegon', w: 800, h: 600, fx: 0.434, fy: 0.447, region: 'Cilegon' },
-    { key: 'g1447', alt: 'Huruf timbul led Polda Banten, Polres Cilegon, Pusat Pelayanan Terpadu Polres Cilegon', w: 800, h: 600, fx: 0.484, fy: 0.406, region: 'Cilegon' },
-    { key: 'g1448', alt: 'Huruf timbul led Polda Banten, Polres Cilegon, Pusat Pelayanan Terpadu Polres Cilegon', w: 800, h: 600, fx: 0.498, fy: 0.443, region: 'Cilegon' },
-    { key: 'g1450', alt: 'Huruf timbul led Polda Banten, Polres Cilegon, Pusat Pelayanan Terpadu Polres Cilegon', w: 800, h: 600, fx: 0.508, fy: 0.406, region: 'Cilegon' },
     { key: 'g1449', alt: 'Huruf timbul led Polda Banten, Polres Cilegon, Pusat Pelayanan Terpadu Polres Cilegon', w: 800, h: 600, fx: 0.511, fy: 0.354, region: 'Cilegon' },
     { key: 'g1490', alt: 'Logo dinding Polda Banten, Polres Cilegon, lambang Reskrim fasad gedung', w: 360, h: 800, fx: 0.443, fy: 0.559 },
     { key: 'g1491', alt: 'Logo dinding Polda Banten, Polres Cilegon, lambang Reskrim fasad gedung', w: 360, h: 800, fx: 0.537, fy: 0.47 },
@@ -744,7 +737,6 @@ export const CASE_EXTRA_PHOTOS: Record<string, ExtraPhoto[]> = {
   'xie-boba-absolutea-ela-greek-doughnuts': [
     { key: 'g1505', alt: 'Huruf timbul led Xie Boba, Absolutea, ELA! Greek Doughnuts, huruf LED interior absolutea', w: 800, h: 360, fx: 0.531, fy: 0.541 },
     { key: 'g1506', alt: 'Huruf timbul led Xie Boba, Absolutea, ELA! Greek Doughnuts, huruf LED interior absolutea', w: 800, h: 600, fx: 0.536, fy: 0.503 },
-    { key: 'g1029', alt: 'Neon box bulat Xie Boba, Absolutea, ELA! Greek Doughnuts, neon box Ela dan Xieboba malam', w: 600, h: 800, fx: 0.432, fy: 0.594 },
     { key: 'g1044', alt: 'Neon box bulat Xie Boba, Absolutea, ELA! Greek Doughnuts, neon box bulat Xieboba', w: 450, h: 800, fx: 0.434, fy: 0.424 },
     { key: 'g1497', alt: 'Neon box bulat Xie Boba, Absolutea, ELA! Greek Doughnuts, sign ELA dan absolutea', w: 800, h: 360, fx: 0.376, fy: 0.493 },
     { key: 'g1498', alt: 'Huruf timbul led Xie Boba, Absolutea, ELA! Greek Doughnuts, huruf LED fasad ELA x absolutea', w: 800, h: 360, fx: 0.586, fy: 0.437 },

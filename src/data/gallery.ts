@@ -1,5 +1,6 @@
 // Putaran 18: galeri pengerjaan lengkap dari inventaris Drive.
 // Kategori -> brand -> pekerjaan -> foto. Wilayah hanya dari bukti foto.
+// Kurasi 2026-12-16: foto yang dilingkari Ma dihapus dari galeri (29 foto, 5 brand utuh); Bridgestone Gentong Emas menjadi Gentong Emas.
 export interface GalleryPhoto { k: string; alt: string; w: number; h: number; fx: number; fy: number; region?: string; evidence?: string }
 export interface GalleryJob { label: string; photos: GalleryPhoto[]; regions: string[] }
 export interface GalleryBrand { slug: string; name: string; cat: string; caseSlug?: string; photoCount: number; jobCount: number; regions: string[]; jobs: GalleryJob[] }
@@ -8,7 +9,7 @@ export const GALLERY_CATEGORIES = ['F&B & Franchise', 'Retail & Jaringan Toko', 
 
 export const GALLERY: GalleryBrand[] = [
   {
-    slug: 'es-teh-indonesia', name: 'Es Teh Indonesia', cat: 'F&B & Franchise', caseSlug: 'es-teh-indonesia', photoCount: 45, jobCount: 25, regions: [],
+    slug: 'es-teh-indonesia', name: 'Es Teh Indonesia', cat: 'F&B & Franchise', caseSlug: 'es-teh-indonesia', photoCount: 44, jobCount: 25, regions: [],
     jobs: [
       { label: 'neon box bulat es teh', regions: [], photos: [
         { k: 'g1582', alt: 'Neon box bulat Es Teh Indonesia', w: 600, h: 800, fx: 0.615, fy: 0.395 },
@@ -26,7 +27,6 @@ export const GALLERY: GalleryBrand[] = [
         { k: 'g1669', alt: 'Neon box bulat Es Teh Indonesia, storefront malam', w: 800, h: 600, fx: 0.558, fy: 0.472 },
       ] },
       { label: 'neonbox bulat es.teh', regions: [], photos: [
-        { k: 'g1413', alt: 'Neon box bulat Es Teh Indonesia, neonbox bulat es.teh', w: 600, h: 800, fx: 0.471, fy: 0.516 },
         { k: 'g1414', alt: 'Neon box bulat Es Teh Indonesia, neonbox bulat es.teh', w: 600, h: 800, fx: 0.483, fy: 0.484 },
         { k: 'g1412', alt: 'Neon box bulat Es Teh Indonesia, neonbox bulat es.teh', w: 800, h: 600, fx: 0.491, fy: 0.346 },
         { k: 'g1416', alt: 'Neon box bulat Es Teh Indonesia, neonbox bulat es.teh', w: 600, h: 800, fx: 0.545, fy: 0.51 },
@@ -205,14 +205,12 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'almaz', name: 'ALMAZ', cat: 'F&B & Franchise', photoCount: 6, jobCount: 2, regions: [],
+    slug: 'almaz', name: 'ALMAZ', cat: 'F&B & Franchise', photoCount: 4, jobCount: 2, regions: [],
     jobs: [
       { label: 'Totem Almaz Fried Chicken', regions: [], photos: [
-        { k: 'g0384', alt: 'Neon box custom ALMAZ, Totem Almaz Fried Chicken', w: 600, h: 800, fx: 0.495, fy: 0.638 },
         { k: 'g0388', alt: 'Neon box custom ALMAZ, Totem Almaz Fried Chicken', w: 600, h: 800, fx: 0.507, fy: 0.516 },
         { k: 'g0385', alt: 'Neon box custom ALMAZ, Totem Almaz Fried Chicken', w: 600, h: 800, fx: 0.499, fy: 0.66 },
         { k: 'g0387', alt: 'Neon box custom ALMAZ, Totem Almaz Fried Chicken', w: 600, h: 800, fx: 0.471, fy: 0.51 },
-        { k: 'g0389', alt: 'Neon box custom ALMAZ, Totem Almaz Fried Chicken', w: 600, h: 800, fx: 0.508, fy: 0.499 },
       ] },
       { label: 'Fasad Almaz', regions: [], photos: [
         { k: 'g0386', alt: 'Papan nama ALMAZ, Fasad Almaz', w: 600, h: 800, fx: 0.464, fy: 0.479 },
@@ -273,14 +271,11 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'xie-boba-absolutea-ela-greek-doughnuts', name: 'Xie Boba, Absolutea, ELA! Greek Doughnuts', cat: 'F&B & Franchise', caseSlug: 'xie-boba-absolutea-ela-greek-doughnuts', photoCount: 6, jobCount: 5, regions: [],
+    slug: 'xie-boba-absolutea-ela-greek-doughnuts', name: 'Xie Boba, Absolutea, ELA! Greek Doughnuts', cat: 'F&B & Franchise', caseSlug: 'xie-boba-absolutea-ela-greek-doughnuts', photoCount: 5, jobCount: 4, regions: [],
     jobs: [
       { label: 'huruf LED interior absolutea', regions: [], photos: [
         { k: 'g1505', alt: 'Huruf timbul led Xie Boba, Absolutea, ELA! Greek Doughnuts, huruf LED interior absolutea', w: 800, h: 360, fx: 0.531, fy: 0.541 },
         { k: 'g1506', alt: 'Huruf timbul led Xie Boba, Absolutea, ELA! Greek Doughnuts, huruf LED interior absolutea', w: 800, h: 600, fx: 0.536, fy: 0.503 },
-      ] },
-      { label: 'neon box Ela dan Xieboba malam', regions: [], photos: [
-        { k: 'g1029', alt: 'Neon box bulat Xie Boba, Absolutea, ELA! Greek Doughnuts, neon box Ela dan Xieboba malam', w: 600, h: 800, fx: 0.432, fy: 0.594 },
       ] },
       { label: 'neon box bulat Xieboba', regions: [], photos: [
         { k: 'g1044', alt: 'Neon box bulat Xie Boba, Absolutea, ELA! Greek Doughnuts, neon box bulat Xieboba', w: 450, h: 800, fx: 0.434, fy: 0.424 },
@@ -501,31 +496,26 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'jelly-potter', name: 'Jelly Potter', cat: 'F&B & Franchise', photoCount: 2, jobCount: 1, regions: [],
+    slug: 'jelly-potter', name: 'Jelly Potter', cat: 'F&B & Franchise', photoCount: 1, jobCount: 1, regions: [],
     jobs: [
       { label: 'neon box bulat Jelly Potter', regions: [], photos: [
-        { k: 'g1124', alt: 'Neon box bulat Jelly Potter', w: 600, h: 800, fx: 0.384, fy: 0.328 },
         { k: 'g1003', alt: 'Neon box bulat Jelly Potter', w: 450, h: 800, fx: 0.582, fy: 0.5 },
       ] },
     ],
   },
   {
-    slug: 'kebuli-abuya', name: 'Kebuli Abuya', cat: 'F&B & Franchise', photoCount: 2, jobCount: 2, regions: [],
+    slug: 'kebuli-abuya', name: 'Kebuli Abuya', cat: 'F&B & Franchise', photoCount: 1, jobCount: 1, regions: [],
     jobs: [
       { label: 'Papan Kebuli Abuya 18.000', regions: [], photos: [
         { k: 'g0634', alt: 'Papan nama Kebuli Abuya, Papan Kebuli Abuya 18.000', w: 800, h: 451, fx: 0.509, fy: 0.462 },
       ] },
-      { label: 'Standing sign Kebuli Abuya 18.000', regions: [], photos: [
-        { k: 'g0635', alt: 'Standing sign Kebuli Abuya, Standing sign Kebuli Abuya 18.000', w: 800, h: 451, fx: 0.435, fy: 0.526 },
-      ] },
     ],
   },
   {
-    slug: 'kukicips', name: 'Kukicips', cat: 'F&B & Franchise', photoCount: 2, jobCount: 1, regions: [],
+    slug: 'kukicips', name: 'Kukicips', cat: 'F&B & Franchise', photoCount: 1, jobCount: 1, regions: [],
     jobs: [
       { label: 'neonbox bulat Kukicips', regions: [], photos: [
         { k: 'g1289', alt: 'Neon box bulat Kukicips, neonbox bulat Kukicips', w: 800, h: 600, fx: 0.574, fy: 0.436 },
-        { k: 'g1290', alt: 'Neon box bulat Kukicips, neonbox bulat Kukicips', w: 800, h: 600, fx: 0.621, fy: 0.448 },
       ] },
     ],
   },
@@ -731,14 +721,6 @@ export const GALLERY: GalleryBrand[] = [
     jobs: [
       { label: 'neon box Sky Garden caffe', regions: [], photos: [
         { k: 'g1239', alt: 'Neon box kotak Sky Garden, neon box Sky Garden caffe', w: 800, h: 600, fx: 0.551, fy: 0.544 },
-      ] },
-    ],
-  },
-  {
-    slug: 'susu-kita', name: 'Susu Kita', cat: 'F&B & Franchise', photoCount: 1, jobCount: 1, regions: [],
-    jobs: [
-      { label: 'signage Susu Kita biru', regions: [], photos: [
-        { k: 'g1012', alt: 'Huruf timbul Susu Kita, signage Susu Kita biru', w: 800, h: 450, fx: 0.424, fy: 0.434 },
       ] },
     ],
   },
@@ -1585,14 +1567,8 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'oi', name: 'Oi!', cat: 'Retail & Jaringan Toko', photoCount: 6, jobCount: 6, regions: [],
+    slug: 'oi', name: 'Oi!', cat: 'Retail & Jaringan Toko', photoCount: 4, jobCount: 4, regions: [],
     jobs: [
-      { label: 'huruf Oi! di meja bengkel', regions: [], photos: [
-        { k: 'g1169', alt: 'Huruf timbul akrilik Oi!, huruf Oi! di meja bengkel', w: 800, h: 600, fx: 0.504, fy: 0.329 },
-      ] },
-      { label: 'huruf Oi! di bengkel', regions: [], photos: [
-        { k: 'g1170', alt: 'Huruf timbul akrilik Oi!, huruf Oi! di bengkel', w: 800, h: 600, fx: 0.423, fy: 0.401 },
-      ] },
       { label: 'pemasangan sign Oi! fasad', regions: [], photos: [
         { k: 'g1183', alt: 'Huruf timbul led Oi!, pemasangan sign Oi! fasad', w: 600, h: 800, fx: 0.587, fy: 0.503 },
       ] },
@@ -1621,7 +1597,7 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'avant', name: 'AVANT', cat: 'Retail & Jaringan Toko', photoCount: 5, jobCount: 3, regions: [],
+    slug: 'avant', name: 'AVANT', cat: 'Retail & Jaringan Toko', photoCount: 4, jobCount: 2, regions: [],
     jobs: [
       { label: 'Royal King Mebel malam', regions: [], photos: [
         { k: 'g0746', alt: 'Neon box kotak AVANT, Royal King Mebel malam', w: 600, h: 800, fx: 0.391, fy: 0.528 },
@@ -1630,9 +1606,6 @@ export const GALLERY: GalleryBrand[] = [
       { label: 'Royal King Mebel siang', regions: [], photos: [
         { k: 'g0748', alt: 'Neon box kotak AVANT, Royal King Mebel siang', w: 600, h: 800, fx: 0.373, fy: 0.427 },
         { k: 'g0749', alt: 'Neon box kotak AVANT, Royal King Mebel siang', w: 600, h: 800, fx: 0.407, fy: 0.428 },
-      ] },
-      { label: 'Royal King Mebel', regions: [], photos: [
-        { k: 'g0735', alt: 'Neon box kotak AVANT, Royal King Mebel', w: 800, h: 600, fx: 0.538, fy: 0.52 },
       ] },
     ],
   },
@@ -1830,14 +1803,14 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'bridgestone-gentong-emas', name: 'Bridgestone Gentong Emas', cat: 'Retail & Jaringan Toko', photoCount: 3, jobCount: 2, regions: ['Kota Serang'],
+    slug: 'gentong-emas', name: 'Gentong Emas', cat: 'Retail & Jaringan Toko', photoCount: 3, jobCount: 2, regions: ['Kota Serang'],
     jobs: [
       { label: 'deretan billboard toko ban', regions: ['Kota Serang'], photos: [
-        { k: 'g1059', alt: 'Papan nama Bridgestone Gentong Emas, deretan billboard toko ban', w: 602, h: 800, fx: 0.468, fy: 0.603, region: 'Kota Serang', evidence: 'TOKO GENTONG MAS Jl. Maulana Hasanudin; Serang - Banten' },
-        { k: 'g1061', alt: 'Papan nama Bridgestone Gentong Emas, deretan billboard toko ban', w: 602, h: 800, fx: 0.52, fy: 0.645, region: 'Kota Serang', evidence: 'Jl. Maulana Hasanudin No. 54; Serang - Banten' },
+        { k: 'g1059', alt: 'Papan nama Toko Gentong Emas, deretan billboard toko ban', w: 602, h: 800, fx: 0.468, fy: 0.603, region: 'Kota Serang', evidence: 'TOKO GENTONG MAS Jl. Maulana Hasanudin; Serang - Banten' },
+        { k: 'g1061', alt: 'Papan nama Toko Gentong Emas, deretan billboard toko ban', w: 602, h: 800, fx: 0.52, fy: 0.645, region: 'Kota Serang', evidence: 'Jl. Maulana Hasanudin No. 54; Serang - Banten' },
       ] },
       { label: 'billboard ban Bridgestone', regions: [], photos: [
-        { k: 'g1060', alt: 'Papan nama Bridgestone Gentong Emas, billboard ban Bridgestone', w: 602, h: 800, fx: 0.465, fy: 0.641 },
+        { k: 'g1060', alt: 'Billboard ban Bridgestone di Toko Gentong Emas', w: 602, h: 800, fx: 0.465, fy: 0.641 },
       ] },
     ],
   },
@@ -1864,20 +1837,6 @@ export const GALLERY: GalleryBrand[] = [
       ] },
       { label: 'Huruf timbul HF Collection', regions: [], photos: [
         { k: 'g0428', alt: 'Huruf timbul akrilik HF COLLECTION, Huruf timbul HF Collection', w: 800, h: 450, fx: 0.451, fy: 0.555 },
-      ] },
-    ],
-  },
-  {
-    slug: 'meena-bazaar', name: 'Meena Bazaar', cat: 'Retail & Jaringan Toko', photoCount: 3, jobCount: 3, regions: [],
-    jobs: [
-      { label: 'Etalase Meena Bazaar', regions: [], photos: [
-        { k: 'g0533', alt: 'Huruf timbul led Meena Bazaar, Etalase Meena Bazaar', w: 800, h: 642, fx: 0.39, fy: 0.405 },
-      ] },
-      { label: 'Signage Meena Bazaar', regions: [], photos: [
-        { k: 'g0534', alt: 'Huruf timbul led Meena Bazaar, Signage Meena Bazaar', w: 500, h: 333, fx: 0.604, fy: 0.397 },
-      ] },
-      { label: 'Pintu Meena Bazaar', regions: [], photos: [
-        { k: 'g0535', alt: 'Huruf timbul led Meena Bazaar, Pintu Meena Bazaar', w: 500, h: 375, fx: 0.51, fy: 0.439 },
       ] },
     ],
   },
@@ -1940,17 +1899,6 @@ export const GALLERY: GalleryBrand[] = [
       { label: 'Doi Kerudung & Batik', regions: [], photos: [
         { k: 'g0793', alt: 'Neon box kotak Doi, Doi Kerudung & Batik', w: 600, h: 800, fx: 0.597, fy: 0.617 },
         { k: 'g0794', alt: 'Neon box kotak Doi, Doi Kerudung & Batik', w: 600, h: 800, fx: 0.613, fy: 0.594 },
-      ] },
-    ],
-  },
-  {
-    slug: 'eiger', name: 'Eiger', cat: 'Retail & Jaringan Toko', caseSlug: 'eiger', photoCount: 2, jobCount: 2, regions: [],
-    jobs: [
-      { label: 'Branding gedung toko Eiger', regions: [], photos: [
-        { k: 'g0570', alt: 'Branding toko Eiger, Branding gedung toko Eiger', w: 450, h: 800, fx: 0.507, fy: 0.445 },
-      ] },
-      { label: 'Branding gedung toko Eiger sudut lain', regions: [], photos: [
-        { k: 'g0571', alt: 'Branding toko Eiger, Branding gedung toko Eiger sudut lain', w: 450, h: 800, fx: 0.442, fy: 0.46 },
       ] },
     ],
   },
@@ -2245,7 +2193,7 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'bca-finance', name: 'BCA Finance', cat: 'Perkantoran & Perusahaan', caseSlug: 'bca-finance', photoCount: 14, jobCount: 3, regions: [],
+    slug: 'bca-finance', name: 'BCA Finance', cat: 'Perkantoran & Perusahaan', caseSlug: 'bca-finance', photoCount: 13, jobCount: 3, regions: [],
     jobs: [
       { label: 'logo dinding interior', regions: [], photos: [
         { k: 'g0249', alt: 'Logo dinding BCA Finance, logo dinding interior', w: 800, h: 600, fx: 0.447, fy: 0.575 },
@@ -2260,7 +2208,6 @@ export const GALLERY: GalleryBrand[] = [
       ] },
       { label: 'fascia kantor', regions: [], photos: [
         { k: 'g0248', alt: 'Huruf timbul akrilik BCA Finance, fascia kantor', w: 800, h: 450, fx: 0.619, fy: 0.428 },
-        { k: 'g0294', alt: 'Huruf timbul akrilik BCA Finance, fascia kantor', w: 800, h: 450, fx: 0.488, fy: 0.446 },
         { k: 'g0295', alt: 'Huruf timbul akrilik BCA Finance, fascia kantor', w: 800, h: 450, fx: 0.459, fy: 0.464 },
         { k: 'g0297', alt: 'Huruf timbul akrilik BCA Finance, fascia kantor', w: 800, h: 450, fx: 0.467, fy: 0.479 },
       ] },
@@ -2483,13 +2430,10 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'abadi-land', name: 'ABADI LAND', cat: 'Perkantoran & Perusahaan', photoCount: 3, jobCount: 3, regions: [],
+    slug: 'abadi-land', name: 'ABADI LAND', cat: 'Perkantoran & Perusahaan', photoCount: 2, jobCount: 2, regions: [],
     jobs: [
       { label: 'Papan Abadi Land', regions: [], photos: [
         { k: 'g0467', alt: 'Papan nama ABADI LAND, Papan Abadi Land', w: 800, h: 450, fx: 0.533, fy: 0.611 },
-      ] },
-      { label: 'Gerbang Abadi Land', regions: [], photos: [
-        { k: 'g0468', alt: 'Papan nama ABADI LAND, Gerbang Abadi Land', w: 800, h: 450, fx: 0.533, fy: 0.604 },
       ] },
       { label: 'Logo Abadi Land malam', regions: [], photos: [
         { k: 'g0469', alt: 'Huruf timbul led ABADI LAND, Logo Abadi Land malam', w: 800, h: 450, fx: 0.419, fy: 0.587 },
@@ -2826,14 +2770,11 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'polda-banten-polres-cilegon', name: 'Polda Banten, Polres Cilegon', cat: 'Instansi & Pemerintahan', caseSlug: 'polda-banten-polres-cilegon', photoCount: 21, jobCount: 10, regions: ['Cilegon'],
+    slug: 'polda-banten-polres-cilegon', name: 'Polda Banten, Polres Cilegon', cat: 'Instansi & Pemerintahan', caseSlug: 'polda-banten-polres-cilegon', photoCount: 18, jobCount: 10, regions: ['Cilegon'],
     jobs: [
       { label: 'Pusat Pelayanan Terpadu Polres Cilegon', regions: ['Cilegon'], photos: [
         { k: 'g1193', alt: 'Huruf timbul Polda Banten, Polres Cilegon, Pusat Pelayanan Terpadu Polres Cilegon', w: 800, h: 600, fx: 0.408, fy: 0.446, region: 'Cilegon', evidence: 'teks foto: "...Polres Cilegon | Pusat Pelayanan Terpadu Pol..."' },
         { k: 'g1194', alt: 'Huruf timbul Polda Banten, Polres Cilegon, Pusat Pelayanan Terpadu Polres Cilegon', w: 800, h: 600, fx: 0.434, fy: 0.447, region: 'Cilegon', evidence: 'teks foto: "...Polres Cilegon | Pusat Pelayanan Terpadu Pol..."' },
-        { k: 'g1447', alt: 'Huruf timbul led Polda Banten, Polres Cilegon, Pusat Pelayanan Terpadu Polres Cilegon', w: 800, h: 600, fx: 0.484, fy: 0.406, region: 'Cilegon', evidence: 'teks foto: "...Polres Cilegon | Pusat Pelayanan Terpadu Pol..."' },
-        { k: 'g1448', alt: 'Huruf timbul led Polda Banten, Polres Cilegon, Pusat Pelayanan Terpadu Polres Cilegon', w: 800, h: 600, fx: 0.498, fy: 0.443, region: 'Cilegon', evidence: 'teks foto: "...Polres Cilegon | Pusat Pelayanan Terpadu Pol..."' },
-        { k: 'g1450', alt: 'Huruf timbul led Polda Banten, Polres Cilegon, Pusat Pelayanan Terpadu Polres Cilegon', w: 800, h: 600, fx: 0.508, fy: 0.406, region: 'Cilegon', evidence: 'teks foto: "...Polres Cilegon | Pusat Pelayanan Terpadu Pol..."' },
         { k: 'g1449', alt: 'Huruf timbul led Polda Banten, Polres Cilegon, Pusat Pelayanan Terpadu Polres Cilegon', w: 800, h: 600, fx: 0.511, fy: 0.354, region: 'Cilegon', evidence: 'teks foto: "...Polres Cilegon | Pusat Pelayanan Terpadu Pol..."' },
       ] },
       { label: 'lambang Reskrim fasad gedung', regions: [], photos: [
@@ -3223,11 +3164,8 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'pt-banten-lintas-samudera', name: 'PT. Banten Lintas Samudera', cat: 'Instansi & Pemerintahan', photoCount: 2, jobCount: 2, regions: ['Banten'],
+    slug: 'pt-banten-lintas-samudera', name: 'PT. Banten Lintas Samudera', cat: 'Instansi & Pemerintahan', photoCount: 1, jobCount: 1, regions: ['Banten'],
     jobs: [
-      { label: 'huruf timbul atap PT. Banten Lintas Samudera', regions: ['Banten'], photos: [
-        { k: 'g1362', alt: 'Huruf timbul PT. Banten Lintas Samudera, huruf timbul atap PT. Banten Lintas Samudera', w: 800, h: 600, fx: 0.468, fy: 0.431, region: 'Banten', evidence: 'teks foto menyebut Banten (kota tidak tertera)' },
-      ] },
       { label: 'huruf timbul PT. Banten Lintas Samudera', regions: ['Banten'], photos: [
         { k: 'g1363', alt: 'Huruf timbul PT. Banten Lintas Samudera', w: 800, h: 600, fx: 0.512, fy: 0.38, region: 'Banten', evidence: 'teks foto menyebut Banten (kota tidak tertera)' },
       ] },
@@ -3239,14 +3177,6 @@ export const GALLERY: GalleryBrand[] = [
       { label: 'huruf neon taman malam', regions: [], photos: [
         { k: 'g1724', alt: 'Huruf timbul led Taman Lansia, huruf neon taman malam', w: 800, h: 600, fx: 0.507, fy: 0.492 },
         { k: 'g1725', alt: 'Huruf timbul led Taman Lansia, huruf neon taman malam', w: 800, h: 600, fx: 0.566, fy: 0.58 },
-      ] },
-    ],
-  },
-  {
-    slug: 'alun-alun-kota-serang', name: 'Alun-Alun Kota Serang', cat: 'Instansi & Pemerintahan', photoCount: 1, jobCount: 1, regions: ['Kota Serang'],
-    jobs: [
-      { label: 'huruf timbul Alun-Alun Kota Serang', regions: ['Kota Serang'], photos: [
-        { k: 'g1000', alt: 'Huruf timbul Alun-Alun Kota Serang', w: 800, h: 450, fx: 0.454, fy: 0.306, region: 'Kota Serang', evidence: 'teks foto: "...Alun-Alun Kota Serang | huruf timbul Alun-Alun Kota..."' },
       ] },
     ],
   },
@@ -4114,11 +4044,10 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'syahla-studio', name: 'SYAHLA STUDIO', cat: 'UMKM & Jasa', photoCount: 5, jobCount: 4, regions: [],
+    slug: 'syahla-studio', name: 'SYAHLA STUDIO', cat: 'UMKM & Jasa', photoCount: 4, jobCount: 4, regions: [],
     jobs: [
       { label: 'Fasad Syahla Studio', regions: [], photos: [
         { k: 'g0492', alt: 'Huruf timbul led SYAHLA STUDIO, Fasad Syahla Studio', w: 600, h: 800, fx: 0.44, fy: 0.75 },
-        { k: 'g0486', alt: 'Huruf timbul led SYAHLA STUDIO, Fasad Syahla Studio', w: 450, h: 800, fx: 0.427, fy: 0.68 },
       ] },
       { label: 'Syahla Studio Make up & Attire', regions: [], photos: [
         { k: 'g0491', alt: 'Huruf timbul led SYAHLA STUDIO, Syahla Studio Make up & Attire', w: 800, h: 375, fx: 0.378, fy: 0.462 },
@@ -4306,14 +4235,6 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'purnama', name: 'Purnama', cat: 'UMKM & Jasa', photoCount: 1, jobCount: 1, regions: [],
-    jobs: [
-      { label: 'neon box bulat Purnama', regions: [], photos: [
-        { k: 'g1076', alt: 'Neon box bulat Purnama', w: 800, h: 450, fx: 0.591, fy: 0.496 },
-      ] },
-    ],
-  },
-  {
     slug: 'raden-photo', name: 'RADEN PHOTO', cat: 'UMKM & Jasa', photoCount: 1, jobCount: 1, regions: [],
     jobs: [
       { label: 'Papan tiang Raden Photo', regions: [], photos: [
@@ -4362,7 +4283,7 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'pengerjaan-lain-lainnya', name: 'Pengerjaan lain', cat: 'Lainnya', photoCount: 100, jobCount: 86, regions: ['Banten', 'Cilegon', 'Kabupaten Serang', 'Kota Serang', 'Kota Tangerang'],
+    slug: 'pengerjaan-lain-lainnya', name: 'Pengerjaan lain', cat: 'Lainnya', photoCount: 96, jobCount: 84, regions: ['Banten', 'Cilegon', 'Kabupaten Serang', 'Kota Serang', 'Kota Tangerang'],
     jobs: [
       { label: 'gerbang Selamat Jalan', regions: [], photos: [
         { k: 'g1109', alt: 'Papan nama, gerbang Selamat Jalan', w: 800, h: 600, fx: 0.621, fy: 0.519 },
@@ -4373,14 +4294,6 @@ export const GALLERY: GalleryBrand[] = [
         { k: 'g1346', alt: 'Totem, totem malam hari', w: 600, h: 800, fx: 0.282, fy: 0.356 },
         { k: 'g1350', alt: 'Totem, totem malam hari', w: 600, h: 800, fx: 0.376, fy: 0.314 },
         { k: 'g1351', alt: 'Totem, totem malam hari', w: 600, h: 800, fx: 0.362, fy: 0.701 },
-      ] },
-      { label: 'pengangkutan tiang neon box', regions: [], photos: [
-        { k: 'g0150', alt: 'Neon box kotak, pengangkutan tiang neon box', w: 450, h: 800, fx: 0.482, fy: 0.42 },
-        { k: 'g0151', alt: 'Neon box kotak, pengangkutan tiang neon box', w: 800, h: 450, fx: 0.452, fy: 0.381 },
-      ] },
-      { label: 'Rangka billboard', regions: [], photos: [
-        { k: 'g0373', alt: 'Papan nama, Rangka billboard', w: 800, h: 450, fx: 0.57, fy: 0.379 },
-        { k: 'g0374', alt: 'Papan nama, Rangka billboard', w: 800, h: 450, fx: 0.608, fy: 0.357 },
       ] },
       { label: 'Rambu Keluar Parkir', regions: [], photos: [
         { k: 'g0437', alt: 'Wayfinding, Rambu Keluar Parkir', w: 800, h: 450, fx: 0.556, fy: 0.458 },
