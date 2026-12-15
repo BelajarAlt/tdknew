@@ -6,7 +6,41 @@
 // tidak bergeser saat foto tiba (CLS nol).
 // Diperkuat 2026-12-16: rootMargin lebih besar, coba ulang saat
 // unduh gagal, dan sapuan pengaman saat scroll cepat.
-const modules = import.meta.glob('../data/photos/*.ts') as Record<
+// Chunk foto yang dihapus dari galeri pada kurasi 2026-12-16
+// (29 foto yang dilingkari Ma) dikeluarkan dari build lewat pola
+// glob negatif, sehingga berkasnya tidak ikut terbit sama sekali.
+const modules = import.meta.glob([
+  '../data/photos/*.ts',
+  '!../data/photos/g0150.ts',
+  '!../data/photos/g0151.ts',
+  '!../data/photos/g0294.ts',
+  '!../data/photos/g0373.ts',
+  '!../data/photos/g0374.ts',
+  '!../data/photos/g0384.ts',
+  '!../data/photos/g0389.ts',
+  '!../data/photos/g0468.ts',
+  '!../data/photos/g0486.ts',
+  '!../data/photos/g0533.ts',
+  '!../data/photos/g0534.ts',
+  '!../data/photos/g0535.ts',
+  '!../data/photos/g0570.ts',
+  '!../data/photos/g0571.ts',
+  '!../data/photos/g0635.ts',
+  '!../data/photos/g0735.ts',
+  '!../data/photos/g1000.ts',
+  '!../data/photos/g1012.ts',
+  '!../data/photos/g1029.ts',
+  '!../data/photos/g1076.ts',
+  '!../data/photos/g1124.ts',
+  '!../data/photos/g1169.ts',
+  '!../data/photos/g1170.ts',
+  '!../data/photos/g1290.ts',
+  '!../data/photos/g1362.ts',
+  '!../data/photos/g1413.ts',
+  '!../data/photos/g1447.ts',
+  '!../data/photos/g1448.ts',
+  '!../data/photos/g1450.ts',
+]) as Record<
   string,
   () => Promise<Record<string, string>>
 >;
