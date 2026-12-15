@@ -227,9 +227,20 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     running = false;
     cancelAnimationFrame(rafId);
     window.clearTimeout(restoreTimer);
+    // Minta pemulihan konteks secara aktif: sebagian browser HP
+    // tidak memulihkan konteks sendiri sesudah tekanan memori GPU.
+    window.setTimeout(() => {
+      if (!contextLost) return;
+      try {
+        const gl = renderer.getContext();
+        gl.getExtension('WEBGL_lose_context')?.restoreContext();
+      } catch {
+        // Pemulihan pasif tetap ditunggu di bawah.
+      }
+    }, 800);
     restoreTimer = window.setTimeout(() => {
       if (contextLost) opts.onFail();
-    }, 5000);
+    }, 9000);
   });
   canvas.addEventListener('webglcontextrestored', () => {
     window.clearTimeout(restoreTimer);
@@ -596,110 +607,145 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     shopGroup.add(rod);
   });
 
-  // Font 3D dimuat sekali di awal dan dipakai bersama oleh huruf toko
-  // serta pembangun adegan produk; null bila gagal dimuat.
-  let font: Awaited<ReturnType<InstanceType<typeof FontLoader>['loadAsync']>> | null = null;
-  try {
-    // Batas waktu muat font: jaringan lambat tidak boleh menggantung
-    // start() dan menahan canvas pada keadaan loading; sesudah 4
-    // detik huruf cadangan canvas dipakai.
-    font = await Promise.race([
-      new FontLoader().loadAsync(fontUrl),
-      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Font 3D timeout')), 4000)),
-    ]);
-  } catch {
-    font = null;
+  // Font 3D dimuat malas: huruf toko pertama dibangun dari canvas
+  // texture agar frame pertama tidak menunggu unduhan JSON font
+  // (rantai kritis PSI 2026-12-15 berakhir di berkas ini). Font
+  // dimuat pada irisan idle; begitu tiba, huruf dibangun ulang
+  // sebagai geometri 3D dan konteks dek diperbarui, sehingga
+  // adegan produk yang dibangun sesudahnya memakai font asli.
+  type LoadedFont = Awaited<ReturnType<InstanceType<typeof FontLoader>['loadAsync']>>;
+  let font: LoadedFont | null = null;
+  // Konteks dek dideklarasikan di sini (sebelum pemuatan font
+  // malas terjadwal) agar callback font tidak menyentuh zona TDZ;
+  // field font diperbarui saat font tiba dan dibaca pembangun
+  // adegan pada waktu bangun.
+  const deckCtx = { font: null as LoadedFont | null, radialTex, buildRectFrame, makeRibbedFrameMaterial };
+  const clearGroup = (g: InstanceType<typeof THREE.Group>): void => {
+    while (g.children.length > 0) {
+      const child = g.children[0] as InstanceType<typeof THREE.Mesh>;
+      g.remove(child);
+      child.geometry?.dispose();
+    }
+    delete g.userData.fallbackMat;
+  };
+  function buildShopText(f: LoadedFont | null): void {
+    clearGroup(lettersGroup);
+    clearGroup(openGroup);
+    try {
+      if (!f) throw new Error('Font 3D belum tersedia');
+      const geo = new TextGeometry('TOKO ANDA', {
+        font: f,
+        size: 0.62,
+        depth: 0.17,
+        curveSegments: 6,
+        bevelEnabled: true,
+        bevelThickness: 0.015,
+        bevelSize: 0.012,
+        bevelSegments: 2,
+      });
+      geo.computeBoundingBox();
+      const bb = geo.boundingBox;
+      if (!bb) throw new Error('Bounding box huruf kosong');
+      const gw = bb.max.x - bb.min.x;
+      const gh = bb.max.y - bb.min.y;
+      geo.translate(-(bb.min.x + gw / 2), -(bb.min.y + gh / 2), 0);
+      const letters = new THREE.Mesh(geo, [letterFaceMat, letterSideMat]);
+      letters.scale.setScalar(THREE.MathUtils.clamp(5.5 / gw, 0.7, 1.2));
+      lettersGroup.add(letters);
+
+      const openGeo = new TextGeometry('OPEN', {
+        font: f,
+        size: 0.24,
+        depth: 0.05,
+        curveSegments: 6,
+        bevelEnabled: true,
+        bevelThickness: 0.006,
+        bevelSize: 0.005,
+        bevelSegments: 2,
+      });
+      openGeo.computeBoundingBox();
+      const obb = openGeo.boundingBox;
+      if (!obb) throw new Error('Bounding box huruf OPEN kosong');
+      openGeo.translate(-(obb.min.x + (obb.max.x - obb.min.x) / 2), -(obb.min.y + (obb.max.y - obb.min.y) / 2), 0);
+      openGroup.add(new THREE.Mesh(openGeo, [openFaceMat, openSideMat]));
+    } catch {
+      // Cadangan canvas texture: huruf tetap menyala dan meredup
+      // mengikuti toggle selama font 3D belum tiba/gagal dimuat.
+      const lettersTex = canvasTexture(1024, 200, (ctx, w, h) => {
+        ctx.clearRect(0, 0, w, h);
+        ctx.textAlign = 'center';
+        ctx.font = '700 148px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+        ctx.shadowColor = 'rgba(255,190,110,0.95)';
+        ctx.shadowBlur = 26;
+        ctx.fillStyle = '#fff3dd';
+        ctx.fillText('TOKO ANDA', w / 2, 142);
+        ctx.shadowBlur = 8;
+        ctx.fillText('TOKO ANDA', w / 2, 142);
+      });
+      const fallbackMat = new THREE.MeshStandardMaterial({
+        map: lettersTex,
+        emissiveMap: lettersTex,
+        emissive: new THREE.Color(0xffdca6),
+        emissiveIntensity: 0,
+        transparent: true,
+        alphaTest: 0.08,
+        roughness: 0.4,
+      });
+      letterFaceMat.emissiveIntensity = 0;
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.1), fallbackMat);
+      plane.position.z = 0.06;
+      lettersGroup.add(plane);
+      lettersGroup.userData.fallbackMat = fallbackMat;
+
+      const openTex = canvasTexture(512, 160, (ctx, w, h) => {
+        ctx.clearRect(0, 0, w, h);
+        ctx.textAlign = 'center';
+        ctx.font = '700 104px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+        ctx.shadowColor = 'rgba(255,190,110,0.95)';
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = '#ffe9c4';
+        ctx.fillText('OPEN', w / 2, 112);
+      });
+      const openFallbackMat = new THREE.MeshStandardMaterial({
+        map: openTex,
+        emissiveMap: openTex,
+        emissive: new THREE.Color(0xffc98a),
+        emissiveIntensity: 0,
+        transparent: true,
+        alphaTest: 0.08,
+        roughness: 0.4,
+      });
+      const openPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.3), openFallbackMat);
+      openPlane.position.z = 0.03;
+      openGroup.add(openPlane);
+      openGroup.userData.fallbackMat = openFallbackMat;
+    }
   }
-  try {
-    if (!font) throw new Error('Font 3D tidak tersedia');
-    const geo = new TextGeometry('TOKO ANDA', {
-      font,
-      size: 0.62,
-      depth: 0.17,
-      curveSegments: 6,
-      bevelEnabled: true,
-      bevelThickness: 0.015,
-      bevelSize: 0.012,
-      bevelSegments: 2,
-    });
-    geo.computeBoundingBox();
-    const bb = geo.boundingBox;
-    if (!bb) throw new Error('Bounding box huruf kosong');
-    const gw = bb.max.x - bb.min.x;
-    const gh = bb.max.y - bb.min.y;
-    geo.translate(-(bb.min.x + gw / 2), -(bb.min.y + gh / 2), 0);
-    const letters = new THREE.Mesh(geo, [letterFaceMat, letterSideMat]);
-    letters.scale.setScalar(THREE.MathUtils.clamp(5.5 / gw, 0.7, 1.2));
-    lettersGroup.add(letters);
-
-    const openGeo = new TextGeometry('OPEN', {
-      font,
-      size: 0.24,
-      depth: 0.05,
-      curveSegments: 6,
-      bevelEnabled: true,
-      bevelThickness: 0.006,
-      bevelSize: 0.005,
-      bevelSegments: 2,
-    });
-    openGeo.computeBoundingBox();
-    const obb = openGeo.boundingBox;
-    if (!obb) throw new Error('Bounding box huruf OPEN kosong');
-    openGeo.translate(-(obb.min.x + (obb.max.x - obb.min.x) / 2), -(obb.min.y + (obb.max.y - obb.min.y) / 2), 0);
-    openGroup.add(new THREE.Mesh(openGeo, [openFaceMat, openSideMat]));
-  } catch {
-    // Cadangan bila font 3D gagal dimuat: huruf dari canvas texture
-    // tetap menyala dan meredup mengikuti toggle.
-    const lettersTex = canvasTexture(1024, 200, (ctx, w, h) => {
-      ctx.clearRect(0, 0, w, h);
-      ctx.textAlign = 'center';
-      ctx.font = '700 148px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
-      ctx.shadowColor = 'rgba(255,190,110,0.95)';
-      ctx.shadowBlur = 26;
-      ctx.fillStyle = '#fff3dd';
-      ctx.fillText('TOKO ANDA', w / 2, 142);
-      ctx.shadowBlur = 8;
-      ctx.fillText('TOKO ANDA', w / 2, 142);
-    });
-    const fallbackMat = new THREE.MeshStandardMaterial({
-      map: lettersTex,
-      emissiveMap: lettersTex,
-      emissive: new THREE.Color(0xffdca6),
-      emissiveIntensity: 0,
-      transparent: true,
-      alphaTest: 0.08,
-      roughness: 0.4,
-    });
-    letterFaceMat.emissiveIntensity = 0;
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.1), fallbackMat);
-    plane.position.z = 0.06;
-    lettersGroup.add(plane);
-    // Samakan perilaku nyala cadangan dengan material huruf utama.
-    fallbackMat.emissiveIntensity = 0;
-    lettersGroup.userData.fallbackMat = fallbackMat;
-
-    const openTex = canvasTexture(512, 160, (ctx, w, h) => {
-      ctx.clearRect(0, 0, w, h);
-      ctx.textAlign = 'center';
-      ctx.font = '700 104px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
-      ctx.shadowColor = 'rgba(255,190,110,0.95)';
-      ctx.shadowBlur = 18;
-      ctx.fillStyle = '#ffe9c4';
-      ctx.fillText('OPEN', w / 2, 112);
-    });
-    const openFallbackMat = new THREE.MeshStandardMaterial({
-      map: openTex,
-      emissiveMap: openTex,
-      emissive: new THREE.Color(0xffc98a),
-      emissiveIntensity: 0,
-      transparent: true,
-      alphaTest: 0.08,
-      roughness: 0.4,
-    });
-    const openPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.3), openFallbackMat);
-    openPlane.position.z = 0.03;
-    openGroup.add(openPlane);
-    openGroup.userData.fallbackMat = openFallbackMat;
+  buildShopText(null);
+  // Muat font 3D pada irisan idle; kegagalan/timeout membiarkan
+  // cadangan canvas tetap dipakai.
+  const loadFontLater = (): void => {
+    void (async () => {
+      try {
+        const loaded = await Promise.race([
+          new FontLoader().loadAsync(fontUrl),
+          new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Font 3D timeout')), 8000)),
+        ]);
+        font = loaded;
+        deckCtx.font = loaded;
+        buildShopText(loaded);
+        applyLit(lit);
+        needsRender = true;
+        startLoop();
+      } catch {
+        font = null;
+      }
+    })();
+  };
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(loadFontLater, { timeout: 3000 });
+  } else {
+    setTimeout(loadFontLater, 800);
   }
 
   // Halo cahaya di papan nama, di belakang huruf.
@@ -917,7 +963,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
 
   // Dek sebelas adegan produk: dibangun malas per adegan saat kamera
   // mendekat, tersembunyi pada mode non-scroll.
-  const deck = createStageDeck(THREE, { font, radialTex, buildRectFrame, makeRibbedFrameMaterial });
+  const deck = createStageDeck(THREE, deckCtx);
   scene.add(deck.group);
 
   // --- Keadaan nyala ---
@@ -927,14 +973,15 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   let flickerStart = 0;
   let flickerDone = false;
 
-  const fallbackLettersMat = lettersGroup.userData.fallbackMat as
-    | InstanceType<typeof THREE.MeshStandardMaterial>
-    | undefined;
-  const fallbackOpenMat = openGroup.userData.fallbackMat as
-    | InstanceType<typeof THREE.MeshStandardMaterial>
-    | undefined;
-
+  // Material cadangan dibaca dari userData pada setiap pemanggilan:
+  // pembangunan ulang huruf sesudah font 3D tiba mengganti isinya.
   function applyLit(v: number): void {
+    const fallbackLettersMat = lettersGroup.userData.fallbackMat as
+      | InstanceType<typeof THREE.MeshStandardMaterial>
+      | undefined;
+    const fallbackOpenMat = openGroup.userData.fallbackMat as
+      | InstanceType<typeof THREE.MeshStandardMaterial>
+      | undefined;
     letterFaceMat.emissiveIntensity = 1.9 * v;
     letterSideMat.emissiveIntensity = 0.5 * v;
     if (fallbackLettersMat) fallbackLettersMat.emissiveIntensity = 1.9 * v;
@@ -1862,14 +1909,23 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   positionCamera();
   resize();
   // Kompilasi shader secara paralel bila didukung GPU agar frame
-  // pertama tidak memblokir main thread; renderOnce di bawah tetap
-  // menggambar segera sesudahnya.
+  // pertama tidak memblokir main thread. Render pertama ditunda
+  // sampai kompilasi selesai (renderOnce langsung sesudah
+  // compileAsync akan memaksa kompilasi sinkron dalam satu tugas
+  // panjang); fallback render sesudah 2,5 detik bila kompilasi
+  // tidak kunjung selesai.
   if (typeof renderer.compileAsync === 'function') {
-    void renderer.compileAsync(scene, camera).then(() => {
-      needsRender = true;
-    }).catch(() => undefined);
+    let firstRendered = false;
+    const firstRender = (): void => {
+      if (firstRendered) return;
+      firstRendered = true;
+      renderOnce();
+    };
+    void renderer.compileAsync(scene, camera).then(firstRender).catch(firstRender);
+    window.setTimeout(firstRender, 2500);
+  } else {
+    renderOnce();
   }
-  renderOnce();
   // Watchdog canvas: bila stage seharusnya terlihat tetapi tidak
   // ada frame berhasil digambar lebih dari 600ms (rAF kelaparan
   // tugas panjang, loop mati, atau buffer terhapus resize tanpa

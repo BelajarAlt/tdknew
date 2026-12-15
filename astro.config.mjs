@@ -23,4 +23,16 @@ export default defineConfig({
       },
     }),
   ],
+  vite: {
+    build: {
+      rollupOptions: {
+        output: {
+          // Three.js sebagai chunk tersendiri: parse-nya menjadi
+          // tugas terpisah yang hanya berjalan saat modul adegan
+          // diimpor dinamis, bukan menyatu dengan kode halaman.
+          manualChunks: (id) => (id.includes('node_modules/three/') ? 'three' : undefined),
+        },
+      },
+    },
+  },
 });

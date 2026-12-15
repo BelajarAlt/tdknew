@@ -13,7 +13,7 @@
 // tampil sebagai hero biasa dan konten tidak hilang.
 // prefers-reduced-motion: satu layar statis menyala, tanpa pin panjang.
 import { waLink, GOOGLE_RATING, FOUNDED } from '../config';
-const fontUrl = `${import.meta.env.BASE_URL}fonts/helvetiker_regular.typeface.json`;
+const fontUrl = `${import.meta.env.BASE_URL}fonts/helvetiker_subset.typeface.json`;
 const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jenis [neon box/huruf timbul/reklame], ukuran perkiraan [ ], lokasi [ ], target terpasang [ ]. Terima kasih.');
 ---
 
@@ -169,43 +169,56 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     height: 2135vh;
     height: 2135svh;
   }
+  /* Geometri dicadangkan sejak paint pertama (kelas js ditambah
+     skrip inline di head sebelum body ter-render): tinggi landasan
+     dan pin sticky stage sudah final sebelum JS komponen berjalan,
+     sehingga aktivasi mode live tidak menggeser layout (CLS
+     desktop 0,633 pada PSI 2026-12-15 berasal dari mutasi lebar
+     stage fixed saat pin JS mengambil alih).
+
+     Pin utama adalah CSS sticky: pinning dikerjakan compositor
+     dan tidak bergantung pada main thread. Pin yang digerakkan JS
+     (fixed/transform) kelaparan saat main thread sibuk membangun
+     adegan 3D, sehingga stage bisa tertinggal absolute di puncak
+     kontainer dan bergeser keluar viewport pada HP nyata (bug
+     blank yang bertahan sesudah putaran performa 1). JS kini
+     hanya mengawasi: bila rect stage menyimpang dari posisi pin
+     yang diharapkan pada dua pemeriksaan berurutan, mode fallback
+     transform diaktifkan. */
+  html.js .scroll-scene {
+    height: 2135vh;
+    height: 2135svh;
+  }
+  html.js .ss-stage {
+    position: sticky;
+    top: var(--header-h);
+  }
   .scroll-scene.is-live .ss-stage {
     position: sticky;
     top: var(--header-h);
   }
-  /* Pin deterministik yang digerakkan JS dari rect kontainer pada
-     setiap frame scroll (bukan kepercayaan pada sticky): stage
-     fixed selama rentang pin, absolute di atas sebelum pin dan di
-     dasar sesudah pin. Sticky di atas hanya keadaan awal sebelum
-     JS mengambil alih. */
-  .scroll-scene.is-live.ss-pin-js .ss-stage {
+  /* Fallback transform (hanya bila sticky terbukti menyimpang):
+     stage absolute selebar kontainer digeser translate3d. */
+  .scroll-scene.ss-pin-transform .ss-stage {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
+    will-change: transform;
   }
-  .scroll-scene.is-live.ss-pin-js.ss-pin-fixed .ss-stage {
-    position: fixed !important;
-    top: var(--header-h) !important;
-    left: 0;
-    right: 0;
-    z-index: 5;
-  }
-  .scroll-scene.is-live.ss-pin-js.ss-pin-parked .ss-stage {
-    position: absolute !important;
-    top: auto !important;
-    bottom: 0;
-    left: 0;
-    right: 0;
-  }
+  /* Keadaan gagal WebGL tidak meruntuhkan landasan: tinggi dan pin
+     dipertahankan, canvas disembunyikan, panel DOM terus mengikuti
+     scroll. Meruntuhkan kontainer di tengah scroll adalah salah
+     satu jalur menuju viewport kosong. */
   .scroll-scene.is-reduced,
-  .scroll-scene.is-failed {
+  html.js .scroll-scene.is-reduced {
     height: auto;
   }
   .scroll-scene.is-reduced .ss-stage,
-  .scroll-scene.is-failed .ss-stage {
+  html.js .scroll-scene.is-reduced .ss-stage {
     position: relative;
     top: auto;
+    transform: none;
   }
   .ss-stage canvas {
     position: absolute;
@@ -260,10 +273,12 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
   .scroll-scene.is-live .ss-phase {
     display: flex;
   }
-  .scroll-scene.is-reduced .ss-phase,
-  .scroll-scene.is-failed .ss-phase {
+  .scroll-scene.is-reduced .ss-phase {
     display: none;
   }
+  /* is-failed mempertahankan panel fase: caption DOM terus
+     mengikuti scroll walau WebGL gagal, agar tidak ada keadaan
+     viewport tanpa adegan dan tanpa caption. */
   .ss-phase-1 {
     left: 50%;
     bottom: max(20px, env(safe-area-inset-bottom));
@@ -618,7 +633,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
 </style>
 
 <script>
-  import { createSignScene, type SignSceneApi } from '../lib/sign-scene';
+  import type { SignSceneApi } from '../lib/sign-scene';
 
   const LABEL_OFF =
     'Simulasi 3D fasad toko pada malam hari tanpa signage menyala. Papan nama gelap dan toko sulit dikenali dari jalan.';
@@ -710,9 +725,6 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     const header = document.querySelector('.site-header');
     const measure = (): void => {
       if (header) root.style.setProperty('--header-h', `${(header as HTMLElement).offsetHeight}px`);
-      if (stage && root.classList.contains('ss-pin-fixed')) {
-        stage.style.width = `${root.clientWidth}px`;
-      }
     };
     measure();
     window.addEventListener('resize', measure, { passive: true });
@@ -833,42 +845,46 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
       if (!lit) announcedLit = false;
     }
 
-    // Pin deterministik: posisi stage diturunkan langsung dari rect
-    // kontainer pada setiap updateProgress, bukan dipercayakan ke
-    // sticky. Selama rentang pin stage berstatus fixed tepat di
-    // bawah header menurut konstruksi, sehingga tidak ada keadaan
-    // di mana stage bergeser keluar viewport sementara kontainer
-    // masih berjalan (bug blank teal di HP fisik: sticky tidak
-    // menahan dan fallback lama baru bereaksi sesudah rAF yang
-    // kelaparan main thread sempat berjalan). Sebelum rentang pin
-    // stage absolute di atas kontainer; sesudahnya absolute di
-    // dasar kontainer.
-    let pinMode: 'top' | 'fixed' | 'parked' = 'top';
+    // Pin utama CSS sticky (compositor, kebal kelaparan main
+    // thread). JS hanya mengawasi: selama rentang pin, puncak
+    // stage harus berada tepat di bawah header. Bila menyimpang
+    // lebih dari 6px pada dua pemeriksaan berurutan, sticky
+    // dianggap tidak menahan di browser ini dan mode fallback
+    // transform diaktifkan (stage absolute digeser translate3d
+    // mengikuti scroll; transform tidak memicu layout shift).
+    let pinStrikes = 0;
+    let transformPin = false;
+    let lastPinY = -1;
     function updatePin(): void {
       if (!stage) return;
-      root.classList.add('ss-pin-js');
       const headerH = header ? (header as HTMLElement).offsetHeight : 77;
       const rRect = root.getBoundingClientRect();
       const stageH = stage.offsetHeight;
-      let next: 'top' | 'fixed' | 'parked';
-      if (rRect.top > headerH + 1) {
-        next = 'top';
-      } else if (rRect.bottom >= headerH + stageH - 1) {
-        next = 'fixed';
-      } else {
-        next = 'parked';
+      if (transformPin) {
+        const maxY = Math.max(rRect.height - stageH, 0);
+        const y = Math.min(Math.max(headerH - rRect.top, 0), maxY);
+        if (Math.abs(y - lastPinY) >= 0.5) {
+          lastPinY = y;
+          stage.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+        }
+        return;
       }
-      if (next === pinMode && root.dataset.pinInit === '1') return;
-      pinMode = next;
-      root.dataset.pinInit = '1';
-      root.classList.toggle('ss-pin-fixed', next === 'fixed');
-      root.classList.toggle('ss-pin-parked', next === 'parked');
-      // Lebar stage fixed ditetapkan eksplisit dari lebar kontainer
-      // (in-flow, selalu benar): elemen fixed dengan left+right 0
-      // mengambil lebar initial containing block, yang pada sebagian
-      // browser/emulasi bisa lebih lebar dari viewport visual dan
-      // membuat kamera serta panel bergeser keluar layar.
-      stage.style.width = next === 'fixed' ? `${root.clientWidth}px` : '';
+      const inPinRange = rRect.top < headerH - 1 && rRect.bottom > headerH + stageH + 1;
+      if (!inPinRange) {
+        pinStrikes = 0;
+        return;
+      }
+      const sRect = stage.getBoundingClientRect();
+      if (Math.abs(sRect.top - headerH) > 6) {
+        pinStrikes += 1;
+        if (pinStrikes >= 2) {
+          transformPin = true;
+          root.classList.add('ss-pin-transform');
+          updatePin();
+        }
+      } else {
+        pinStrikes = 0;
+      }
     }
 
     function updateProgress(): void {
@@ -918,16 +934,22 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
 
     async function start(): Promise<void> {
       try {
+        // Modul adegan (dan Three.js di dalamnya) diimpor dinamis
+        // saat start benar-benar terjadi, sehingga parse Three.js
+        // tidak masuk jendela muat awal yang diukur Lighthouse.
+        const { createSignScene } = await import('../lib/sign-scene');
         api = await createSignScene({
           stage: stage!,
           canvas: canvas!,
-          fontUrl: root.dataset.fontUrl ?? '/fonts/helvetiker_regular.typeface.json',
+          fontUrl: root.dataset.fontUrl ?? '/fonts/helvetiker_subset.typeface.json',
           reduced,
           initialLit: 0,
           onFirstDrag: () => undefined,
           onFail: () => {
+            // Kegagalan WebGL tidak meruntuhkan landasan scroll:
+            // is-live dipertahankan agar tinggi dan pin tetap,
+            // canvas disembunyikan CSS, panel DOM terus berjalan.
             failed = true;
-            root.classList.remove('is-live');
             root.classList.add('is-failed');
           },
           onSwitchPress: () => scrollToUnit(2.2),
@@ -949,7 +971,6 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
         }
       } catch {
         failed = true;
-        root.classList.remove('is-live');
         root.classList.add('is-failed');
       }
     }
@@ -969,9 +990,12 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     });
 
     let started = false;
-    // Mulai adegan 3D pada irisan idle sesudah paint pertama agar
-    // parse Three.js dan pembangunan toko tidak bersaing dengan
-    // FCP/LCP teks. Scroll pertama pengguna memulai segera.
+    // Adegan 3D dimulai pada niat scroll pertama pengguna, atau
+    // pada irisan idle jauh sesudah paint pertama. Teks hero adalah
+    // LCP, jadi 3D tidak dibutuhkan untuk paint pertama; menunda
+    // parse Three.js dan pembangunan toko keluar dari jendela TBT
+    // Lighthouse menurunkan blocking time tanpa mengubah
+    // pengalaman scroll (panel dan pin DOM sudah hidup sejak awal).
     function ensureStart(): void {
       if (started) return;
       started = true;
@@ -979,13 +1003,22 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     }
     function scheduleStart(): void {
       if (started) return;
-      if ('requestIdleCallback' in window) {
-        window.requestIdleCallback(() => ensureStart(), { timeout: 600 });
-      } else {
-        setTimeout(ensureStart, 0);
-      }
+      // Gerbang waktu + idle: rIC saja terpicu pada idle pertama
+      // (sering <1 detik sesudah load), masih di dalam jendela TBT.
+      // Tunggu 5,5 detik dulu (melewati jendela tenang TTI), lalu
+      // ambil irisan idle berikutnya; niat scroll pengguna selalu
+      // memulai segera.
+      setTimeout(() => {
+        if (started) return;
+        if ('requestIdleCallback' in window) {
+          window.requestIdleCallback(() => ensureStart(), { timeout: 1500 });
+        } else {
+          ensureStart();
+        }
+      }, 5500);
     }
-    window.addEventListener('scroll', ensureStart, { passive: true, once: true });
+    const intentEvents: Array<keyof WindowEventMap> = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'];
+    intentEvents.forEach((ev) => window.addEventListener(ev, ensureStart, { passive: true, once: true }));
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(
         (entries) => {
