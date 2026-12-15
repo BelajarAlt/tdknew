@@ -846,36 +846,46 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     }
 
     // Pin utama CSS sticky (compositor, kebal kelaparan main
-    // thread). JS hanya mengawasi: selama rentang pin, puncak
-    // stage harus berada tepat di bawah header. Bila menyimpang
-    // lebih dari 6px pada dua pemeriksaan berurutan, sticky
-    // dianggap tidak menahan di browser ini dan mode fallback
-    // transform diaktifkan (stage absolute digeser translate3d
-    // mengikuti scroll; transform tidak memicu layout shift).
+    // thread). JS hanya mengawasi. Pemeriksaan memakai koordinat
+    // layout (offsetTop + scrollY + visualViewport.offsetTop),
+    // bukan getBoundingClientRect: pada emulasi perangkat Chrome
+    // nyata, dokumen yang melebar membuat gestur scroll menggeser
+    // (pan) visual viewport alih-alih menggulir dokumen, sehingga
+    // stage terlihat bergeser keluar layar sementara rect dan
+    // scrollY tidak berubah dan watcher berbasis rect buta
+    // (bug blank putaran 4, terproduksi di Chrome Ma 2026-12-16).
+    // offsetTop mencerminkan posisi sticky stage di dalam
+    // kontainer dan tidak terpengaruh pan visual viewport.
     let pinStrikes = 0;
     let transformPin = false;
     let lastPinY = -1;
+    function vvOffT(): number {
+      return window.visualViewport ? window.visualViewport.offsetTop : 0;
+    }
     function updatePin(): void {
       if (!stage) return;
       const headerH = header ? (header as HTMLElement).offsetHeight : 77;
-      const rRect = root.getBoundingClientRect();
+      const rootTop = root.offsetTop;
+      const rootH = root.offsetHeight;
       const stageH = stage.offsetHeight;
+      const effScroll = window.scrollY + vvOffT();
       if (transformPin) {
-        const maxY = Math.max(rRect.height - stageH, 0);
-        const y = Math.min(Math.max(headerH - rRect.top, 0), maxY);
+        const maxY = Math.max(rootH - stageH, 0);
+        const y = Math.min(Math.max(headerH + effScroll - rootTop, 0), maxY);
         if (Math.abs(y - lastPinY) >= 0.5) {
           lastPinY = y;
           stage.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
         }
         return;
       }
-      const inPinRange = rRect.top < headerH - 1 && rRect.bottom > headerH + stageH + 1;
-      if (!inPinRange) {
+      const pinStart = rootTop - headerH;
+      const pinEnd = rootTop + rootH - stageH - headerH;
+      if (effScroll <= pinStart + 1 || effScroll >= pinEnd - 1) {
         pinStrikes = 0;
         return;
       }
-      const sRect = stage.getBoundingClientRect();
-      if (Math.abs(sRect.top - headerH) > 6) {
+      const stageVisualTop = rootTop + stage.offsetTop - effScroll;
+      if (Math.abs(stageVisualTop - headerH) > 6) {
         pinStrikes += 1;
         if (pinStrikes >= 2) {
           transformPin = true;
@@ -888,8 +898,11 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     }
 
     function updateProgress(): void {
-      const rect = root.getBoundingClientRect();
-      progress = Math.min(Math.max(-rect.top / scrollable(), 0), 1);
+      // Progres dari koordinat layout + pan visual viewport,
+      // konsisten dengan updatePin: caption dan kamera mengikuti
+      // posisi visual pengguna walau dokumen belum tergulir
+      // (pan) atau rect tidak berubah.
+      progress = Math.min(Math.max((window.scrollY + vvOffT() - root.offsetTop) / scrollable(), 0), 1);
       // Panel mengikuti progres ter-render dari adegan (teredam),
       // agar caption dan kamera bergerak bersama. Tetapi bila
       // progres ter-render basi (loop WebGL tidak melaporkan
@@ -921,13 +934,29 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
         updateProgress();
       });
     };
-    // Watchdog pin+panel: interval tetap berjalan di sela tugas
-    // panjang walau event scroll/rAF terlewat, sehingga pin dan
-    // caption pulih sendiri dalam 500ms pada keadaan terburuk.
+    // Watchdog pin+panel: pemeriksaan pin berjalan pada interval
+    // mandiri 100ms (bukan hanya rAF scroll) agar fallback
+    // transform aktif dalam ≤200ms walau main thread sibuk atau
+    // event scroll terlewat; progres panel diperbarui tiap
+    // pemeriksaan kelima. Pan visual viewport (pinch zoom, bilah
+    // URL, emulasi perangkat) juga memicu pemeriksaan segera.
+    let watchdogTick = 0;
     window.setInterval(() => {
       const r = root.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < window.innerHeight) updateProgress();
-    }, 500);
+      if (r.bottom > -window.innerHeight && r.top < window.innerHeight * 2) {
+        updatePin();
+        watchdogTick += 1;
+        if (watchdogTick % 5 === 0) updateProgress();
+      }
+    }, 100);
+    if (window.visualViewport) {
+      const onVv = (): void => {
+        updatePin();
+        updateProgress();
+      };
+      window.visualViewport.addEventListener('scroll', onVv, { passive: true });
+      window.visualViewport.addEventListener('resize', onVv, { passive: true });
+    }
     window.addEventListener('resize', () => updateProgress(), { passive: true });
 
     switchBtn?.addEventListener('click', () => scrollToUnit(2.2));

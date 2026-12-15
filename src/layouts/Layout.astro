@@ -213,7 +213,10 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     --font-body: "Barlow", "Barlow Fallback", "Segoe UI", Arial, sans-serif;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  /* overflow-x: clip (bukan hidden) mencegah dokumen melebar dan
+     visual viewport bergeser (pan) pada emulasi perangkat/HP,
+     tanpa membuat kontainer scroll baru yang mematikan sticky. */
+  html { scroll-behavior: smooth; overflow-x: clip; }
   body {
     margin: 0;
     font-family: var(--font-body);
@@ -322,7 +325,8 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
 
   /* Indeks layanan bernomor: baris bergaris seperti daftar pekerjaan bengkel. */
   .index-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--teal); }
-  .index-row { display: grid; grid-template-columns: 64px 1fr auto; gap: 6px 20px; align-items: baseline; padding: 16px 6px; border-bottom: 1px solid var(--rule); }
+  .index-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 6px 20px; align-items: baseline; padding: 16px 6px; border-bottom: 1px solid var(--rule); }
+  .index-row > * { min-width: 0; overflow-wrap: break-word; }
   .index-row:hover { background: var(--tan-soft); }
   .index-num { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; color: var(--teal); border-left: 3px solid var(--copper); padding-left: 10px; line-height: 1; }
   .index-main h3 { margin: 0 0 2px; font-size: 1.5rem; text-transform: uppercase; }
@@ -465,8 +469,9 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   .carousel-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 0 4px; }
   .carousel-btn { min-height: 44px; padding: 9px 16px; border: 2px solid var(--teal); border-radius: var(--radius); background: transparent; color: var(--teal); font: inherit; font-weight: 600; }
   .carousel-btn:hover { background: var(--tan-soft); color: var(--teal-deep); }
-  .carousel-dots { display: flex; gap: 6px; margin-left: auto; }
-  .carousel-dot { width: 30px; height: 30px; border: 0; background: transparent; padding: 0; display: grid; place-items: center; }
+  .carousel-dots { display: flex; gap: 6px; margin-left: auto; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .carousel-dots::-webkit-scrollbar { display: none; }
+  .carousel-dot { flex: none; width: 30px; height: 30px; border: 0; background: transparent; padding: 0; display: grid; place-items: center; }
   .carousel-dot span { display: block; width: 22px; height: 3px; background: var(--rule); }
   .carousel-dot[aria-current="true"] span { background: var(--copper-deep); }
   .carousel-count { font-family: var(--font-display); font-weight: 700; color: var(--teal); font-size: 1.1rem; }
@@ -532,8 +537,8 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   @media (max-width: 760px) {
     .hero-grid, .ledger-grid { grid-template-columns: 1fr; }
     .spec-row { grid-template-columns: 1fr; gap: 2px; }
-    .index-row { grid-template-columns: 52px 1fr; }
-    .index-link { grid-column: 2; }
+    .index-row { grid-template-columns: 52px minmax(0, 1fr); }
+    .index-link { grid-column: 2; white-space: normal; }
     .two-col, .client-groups, .reviews-grid { grid-template-columns: 1fr; }
     tbody th { width: auto; }
     .map-frame { aspect-ratio: 4 / 3; }
