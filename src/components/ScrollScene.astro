@@ -173,17 +173,25 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     position: sticky;
     top: var(--header-h);
   }
-  /* Fallback pin yang diaktifkan JS hanya bila sticky terukur
-     tidak menahan stage: fixed pada offset header yang sama
-     selama rentang pin, lalu absolute di dasar kontainer. */
-  .scroll-scene.is-live.ss-pin-fixed .ss-stage {
+  /* Pin deterministik yang digerakkan JS dari rect kontainer pada
+     setiap frame scroll (bukan kepercayaan pada sticky): stage
+     fixed selama rentang pin, absolute di atas sebelum pin dan di
+     dasar sesudah pin. Sticky di atas hanya keadaan awal sebelum
+     JS mengambil alih. */
+  .scroll-scene.is-live.ss-pin-js .ss-stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+  .scroll-scene.is-live.ss-pin-js.ss-pin-fixed .ss-stage {
     position: fixed !important;
     top: var(--header-h) !important;
     left: 0;
     right: 0;
     z-index: 5;
   }
-  .scroll-scene.is-live.ss-pin-parked .ss-stage {
+  .scroll-scene.is-live.ss-pin-js.ss-pin-parked .ss-stage {
     position: absolute !important;
     top: auto !important;
     bottom: 0;
@@ -702,6 +710,9 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     const header = document.querySelector('.site-header');
     const measure = (): void => {
       if (header) root.style.setProperty('--header-h', `${(header as HTMLElement).offsetHeight}px`);
+      if (stage && root.classList.contains('ss-pin-fixed')) {
+        stage.style.width = `${root.clientWidth}px`;
+      }
     };
     measure();
     window.addEventListener('resize', measure, { passive: true });
@@ -709,6 +720,14 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     let api: SignSceneApi | null = null;
     let failed = false;
     let progress = 0;
+    // Progres ter-render terakhir dari loop WebGL dan waktu
+    // laporannya. Bila loop WebGL kelaparan main thread (tugas
+    // panjang pembangunan adegan di HP lambat), progres ter-render
+    // tertinggal jauh dari scroll; panel caption lalu mengikuti
+    // progres scroll langsung agar caption tidak pernah hilang
+    // sementara kamera menyusul.
+    let renderedProgress = 0;
+    let lastRenderReportAt = 0;
     let announcedLit = false;
     let activePhase = 1;
 
@@ -759,6 +778,22 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
         const c = 4.5 + i;
         opacities[String(5 + i)] = fade(unit, c - 0.52, c - 0.28, c + 0.28, c + 0.52);
       }
+      // Jaminan anti-blank caption: bila karena alasan apa pun
+      // semua panel redup (misalnya progres melompat), panel fase
+      // terdekat dipaksa tampil penuh. Caption tidak pernah kosong.
+      const maxOpacity = Math.max(...Object.values(opacities));
+      if (maxOpacity < 0.2) {
+        let nearestKey = '1';
+        let bestDist = Number.POSITIVE_INFINITY;
+        PHASE_META.forEach((meta, i) => {
+          const d = Math.abs(unit - meta.center);
+          if (d < bestDist) {
+            bestDist = d;
+            nearestKey = String(i + 1);
+          }
+        });
+        opacities[nearestKey] = 1;
+      }
       phases.forEach((el) => {
         const o = opacities[el.dataset.phase ?? ''] ?? 0;
         el.style.opacity = String(o);
@@ -798,56 +833,57 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
       if (!lit) announcedLit = false;
     }
 
-    // Fallback pin: sticky adalah mekanisme utama, tetapi bila di
-    // browser tertentu sticky tidak menahan stage pada posisi pin
-    // (stage bergeser keluar viewport sementara kontainer masih
-    // berjalan, menyisakan latar teal polos), stage dialihkan ke
-    // position fixed pada offset header yang sama, lalu diparkir
-    // absolute di dasar kontainer pada akhir pin. Mode hanya
-    // berubah bila penyimpangan terukur dari rect sebenarnya.
-    let pinMode: 'sticky' | 'fixed' | 'parked' = 'sticky';
-    function updatePinFallback(): void {
+    // Pin deterministik: posisi stage diturunkan langsung dari rect
+    // kontainer pada setiap updateProgress, bukan dipercayakan ke
+    // sticky. Selama rentang pin stage berstatus fixed tepat di
+    // bawah header menurut konstruksi, sehingga tidak ada keadaan
+    // di mana stage bergeser keluar viewport sementara kontainer
+    // masih berjalan (bug blank teal di HP fisik: sticky tidak
+    // menahan dan fallback lama baru bereaksi sesudah rAF yang
+    // kelaparan main thread sempat berjalan). Sebelum rentang pin
+    // stage absolute di atas kontainer; sesudahnya absolute di
+    // dasar kontainer.
+    let pinMode: 'top' | 'fixed' | 'parked' = 'top';
+    function updatePin(): void {
       if (!stage) return;
+      root.classList.add('ss-pin-js');
       const headerH = header ? (header as HTMLElement).offsetHeight : 77;
       const rRect = root.getBoundingClientRect();
-      const sRect = stage.getBoundingClientRect();
-      const stageH = sRect.height;
-      const inPinRange = rRect.top <= headerH + 1 && rRect.bottom >= headerH + stageH - 1;
-      const pastPin = rRect.bottom < headerH + stageH - 1 && rRect.bottom > 0;
-      if (pinMode === 'sticky') {
-        if (inPinRange && Math.abs(sRect.top - headerH) > 4) {
-          pinMode = 'fixed';
-          root.classList.add('ss-pin-fixed');
-        }
-      } else if (pinMode === 'fixed') {
-        if (pastPin) {
-          pinMode = 'parked';
-          root.classList.remove('ss-pin-fixed');
-          root.classList.add('ss-pin-parked');
-        } else if (rRect.top > headerH + 1) {
-          pinMode = 'sticky';
-          root.classList.remove('ss-pin-fixed');
-        }
-      } else if (pinMode === 'parked') {
-        if (inPinRange) {
-          pinMode = 'fixed';
-          root.classList.remove('ss-pin-parked');
-          root.classList.add('ss-pin-fixed');
-        } else if (rRect.top > headerH + 1) {
-          pinMode = 'sticky';
-          root.classList.remove('ss-pin-parked');
-        }
+      const stageH = stage.offsetHeight;
+      let next: 'top' | 'fixed' | 'parked';
+      if (rRect.top > headerH + 1) {
+        next = 'top';
+      } else if (rRect.bottom >= headerH + stageH - 1) {
+        next = 'fixed';
+      } else {
+        next = 'parked';
       }
+      if (next === pinMode && root.dataset.pinInit === '1') return;
+      pinMode = next;
+      root.dataset.pinInit = '1';
+      root.classList.toggle('ss-pin-fixed', next === 'fixed');
+      root.classList.toggle('ss-pin-parked', next === 'parked');
+      // Lebar stage fixed ditetapkan eksplisit dari lebar kontainer
+      // (in-flow, selalu benar): elemen fixed dengan left+right 0
+      // mengambil lebar initial containing block, yang pada sebagian
+      // browser/emulasi bisa lebih lebar dari viewport visual dan
+      // membuat kamera serta panel bergeser keluar layar.
+      stage.style.width = next === 'fixed' ? `${root.clientWidth}px` : '';
     }
 
     function updateProgress(): void {
       const rect = root.getBoundingClientRect();
       progress = Math.min(Math.max(-rect.top / scrollable(), 0), 1);
       // Panel mengikuti progres ter-render dari adegan (teredam),
-      // agar caption dan kamera bergerak bersama. Sebelum adegan
-      // siap, panel mengikuti progres scroll langsung.
-      if (!api) applyPanels(progress);
-      updatePinFallback();
+      // agar caption dan kamera bergerak bersama. Tetapi bila
+      // progres ter-render basi (loop WebGL tidak melaporkan
+      // perubahan lebih dari 250ms sementara scroll sudah jauh),
+      // panel mengikuti progres scroll langsung: caption DOM tidak
+      // boleh bergantung pada kesehatan loop WebGL.
+      const renderStale =
+        !api || performance.now() - lastRenderReportAt > 250 || Math.abs(progress - renderedProgress) > 0.03;
+      applyPanels(renderStale ? progress : renderedProgress);
+      updatePin();
       // Self-heal visibilitas: bila stage benar-benar beririsan
       // dengan viewport menurut rect, pastikan loop render hidup
       // walau IO pernah melaporkan tidak terlihat.
@@ -869,6 +905,14 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
         updateProgress();
       });
     };
+    // Watchdog pin+panel: interval tetap berjalan di sela tugas
+    // panjang walau event scroll/rAF terlewat, sehingga pin dan
+    // caption pulih sendiri dalam 500ms pada keadaan terburuk.
+    window.setInterval(() => {
+      const r = root.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < window.innerHeight) updateProgress();
+    }, 500);
+    window.addEventListener('resize', () => updateProgress(), { passive: true });
 
     switchBtn?.addEventListener('click', () => scrollToUnit(2.2));
 
@@ -887,7 +931,11 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
             root.classList.add('is-failed');
           },
           onSwitchPress: () => scrollToUnit(2.2),
-          onRenderProgress: (p) => applyPanels(p),
+          onRenderProgress: (p) => {
+            renderedProgress = p;
+            lastRenderReportAt = performance.now();
+            applyPanels(p);
+          },
         });
         if (failed) return;
         root.dataset.ready = 'true';
@@ -921,15 +969,29 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     });
 
     let started = false;
+    // Mulai adegan 3D pada irisan idle sesudah paint pertama agar
+    // parse Three.js dan pembangunan toko tidak bersaing dengan
+    // FCP/LCP teks. Scroll pertama pengguna memulai segera.
+    function ensureStart(): void {
+      if (started) return;
+      started = true;
+      void start();
+    }
+    function scheduleStart(): void {
+      if (started) return;
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(() => ensureStart(), { timeout: 600 });
+      } else {
+        setTimeout(ensureStart, 0);
+      }
+    }
+    window.addEventListener('scroll', ensureStart, { passive: true, once: true });
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
-              if (!started) {
-                started = true;
-                void start();
-              }
+              scheduleStart();
               // Beri tahu manajer konteks kartu produk bahwa panggung
               // utama hidup, agar anggaran konteks WebGL kartu
               // dikurangi selama panggung tampil.
@@ -948,8 +1010,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
       );
       io.observe(stage);
     } else {
-      started = true;
-      void start();
+      ensureStart();
     }
   }
 </script>

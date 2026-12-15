@@ -31,7 +31,7 @@ export const REGIONS: Region[] = [
     localNotes: [
       'Sebagai workshop lokal, perbaikan dan servis signage di Serang bisa ditangani lebih cepat karena tim dan material berada di kota yang sama.',
       'Pengurusan pajak reklame untuk lokasi di Serang dikerjakan sendiri oleh Talenta sebagai bagian dari layanan.',
-      'Kunjungan ke workshop Senin-Sabtu 08.00-17.00 WIB; Minggu tutup, kunjungan dengan janji temu owner.',
+      'Kunjungan ke workshop Senin-Sabtu 09.00-17.00 WIB; Minggu tutup, kunjungan dengan janji temu owner.',
     ],
     proof: [
       'Eiger Adventure Store Serang Barat: neon box projecting dan banner tiang',
@@ -46,7 +46,7 @@ export const REGIONS: Region[] = [
     coverage: ['Kota Serang', 'Kabupaten Serang', 'Cikande', 'Kragilan', 'Ciruas', 'Anyer', 'Bojonegara', 'Pamarayan', 'Jawilan'],
     faqs: [
       { q: 'Bisa survei lokasi di Serang hari ini?', a: 'Jadwal survei diatur owner mengikuti antrean. Kirim alamat dan foto lokasi lewat WhatsApp agar kebutuhan Anda bisa dinilai dan dijadwalkan.' },
-      { q: 'Workshop boleh didatangi langsung?', a: 'Boleh pada jam kerja Senin-Sabtu 08.00-17.00 WIB. Hari Minggu tutup; kunjungan di luar jam tersebut dengan janji temu owner.' },
+      { q: 'Workshop boleh didatangi langsung?', a: 'Boleh pada jam kerja Senin-Sabtu 09.00-17.00 WIB. Hari Minggu tutup; kunjungan di luar jam tersebut dengan janji temu owner.' },
       { q: 'Pemasangan di Kabupaten Serang yang jauh bisa?', a: 'Bisa. Kami melayani seluruh Banten, dan biaya pemasangannya dihitung transparan di penawaran.' },
     ],
   },

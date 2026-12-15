@@ -320,12 +320,42 @@ const uid = Math.random().toString(36).slice(2, 9);
     hasSlot: boolean;
     priority: boolean;
     lastVisibleAt: number;
+    readyAt: number;
     ratio: number;
     waitingSince: number;
   }
 
   const entries: ViewerEntry[] = [];
   let activeContexts = 0;
+  // Pembuatan viewer diserialkan: satu createProductScene pada satu
+  // waktu, dengan jeda yield di antaranya. Sebelumnya schedule()
+  // memulai semua kandidat sampai anggaran penuh secara paralel,
+  // sehingga beberapa pembangunan adegan menumpuk menjadi tugas
+  // panjang berurutan (penyebab TBT besar di desktop).
+  let createInFlight = false;
+  const idleSlice = (cb: () => void): void => {
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(() => cb(), { timeout: 400 });
+    } else {
+      setTimeout(cb, 0);
+    }
+  };
+  function startCreate(entry: ViewerEntry): void {
+    if (createInFlight || entry.api || entry.creating || entry.failed) return;
+    if (entry.visible || entry.priority) {
+      void createEntry(entry);
+    } else {
+      // Kandidat yang hanya dekat (belum terlihat) dibangun pada
+      // irisan idle agar tidak bersaing dengan scroll pengguna.
+      idleSlice(() => {
+        if (!createInFlight && entry.near && !entry.api && !entry.creating && !entry.failed) {
+          void createEntry(entry);
+        } else {
+          schedule();
+        }
+      });
+    }
+  }
 
   function freshCanvas(entry: ViewerEntry): void {
     // Canvas lama konteksnya sudah dilepas paksa; ganti elemen agar
@@ -388,8 +418,13 @@ const uid = Math.random().toString(36).slice(2, 9);
       // 2 detik (kasus enam kartu aktif semua terlihat sebagian
       // dengan rasio mirip, yang sebelumnya membuat kartu seperti
       // LED dan Stainless macet di placeholder sampai scroll ulang).
-      const waitedLong = candidate.waitingSince > 0 && Date.now() - candidate.waitingSince > 2000;
-      if (victim && (victim.ratio < candidate.ratio || waitedLong)) return victim;
+      const waitedLong = candidate.waitingSince > 0 && Date.now() - candidate.waitingSince > 6000;
+      // Kartu yang baru siap tidak digusur: pembuatan kini
+      // diserialkan, jadi tanpa perlindungan ini kartu yang
+      // menunggu terlihat lama menggusur kartu yang baru selesai
+      // dibangun dan antrean berputar tanpa ada yang menetap siap.
+      const victimSettled = victim !== undefined && Date.now() - victim.readyAt > 3000;
+      if (victim && victimSettled && (victim.ratio < candidate.ratio || waitedLong)) return victim;
     }
     return null;
   }
@@ -434,26 +469,27 @@ const uid = Math.random().toString(36).slice(2, 9);
       if (pool.length === 0) break;
       releaseEntry(pool[0]);
     }
-    // 1) Isi slot bebas dengan kandidat terbaik (terlihat dulu).
+    // 1) Isi slot bebas dengan kandidat terbaik (terlihat dulu),
+    // satu pembuatan pada satu waktu.
     let candidates = waitingCandidates();
-    while (activeContexts < cap && candidates.length > 0) {
-      const next = candidates.shift();
-      if (!next) break;
-      void createEntry(next);
-      candidates = waitingCandidates();
+    if (!createInFlight && activeContexts < cap && candidates.length > 0) {
+      startCreate(candidates[0]);
     }
     // 2) Anggaran penuh: bila ada kandidat terlihat atau prioritas yang
     // menunggu, gusur viewer aktif yang tidak terlihat agar kandidat
     // itu terinisialisasi sekarang, bukan menunggu zona jauh.
     candidates = waitingCandidates().filter((e) => e.visible || e.priority);
-    while (candidates.length > 0) {
+    // Selama satu pembuatan berjalan, penggusuran ditunda: antrean
+    // serial sudah melayani kandidat berikutnya, dan menggusur di
+    // tengah pembuatan hanya menimbulkan putaran gusur-bangun.
+    while (!createInFlight && candidates.length > 0) {
       const next = candidates[0];
       const victim = evictionVictim(next);
       if (!victim) break;
       releaseEntry(victim);
       candidates.shift();
-      if (activeContexts < cap) {
-        void createEntry(next);
+      if (!createInFlight && activeContexts < cap) {
+        startCreate(next);
       }
       candidates = waitingCandidates().filter((e) => e.visible || e.priority);
     }
@@ -472,6 +508,7 @@ const uid = Math.random().toString(36).slice(2, 9);
   }
 
   async function createEntry(entry: ViewerEntry): Promise<void> {
+    createInFlight = true;
     entry.creating = true;
     entry.waitingSince = 0;
     entry.hasSlot = true;
@@ -486,6 +523,7 @@ const uid = Math.random().toString(36).slice(2, 9);
         slug: entry.root.dataset.slug ?? '',
         reduced: entry.reduced,
         initialState: entry.stateTarget,
+        pixelRatioCap: entry.root.classList.contains('is-compact') ? 1.5 : undefined,
         onFirstDrag: () => entry.hint?.classList.add('is-hidden'),
         onFail: () => {
           if (entry.api) {
@@ -497,6 +535,7 @@ const uid = Math.random().toString(36).slice(2, 9);
         },
       });
       entry.creating = false;
+      createInFlight = false;
       if (entry.releaseAfterCreate || !entry.near) {
         entry.releaseAfterCreate = false;
         api.dispose();
@@ -515,12 +554,16 @@ const uid = Math.random().toString(36).slice(2, 9);
         return;
       }
       entry.api = api;
+      entry.readyAt = Date.now();
       entry.root.dataset.ready = 'true';
       entry.fallback.hidden = true;
       api.setState(entry.stateTarget, entry.reduced);
       api.setVisible(entry.visible);
+      // Lanjutkan antrean pembuatan untuk kandidat berikutnya.
+      schedule();
     } catch {
       entry.creating = false;
+      createInFlight = false;
       entry.hasSlot = false;
       activeContexts -= 1;
       showFailed(entry);
@@ -600,6 +643,7 @@ const uid = Math.random().toString(36).slice(2, 9);
       hasSlot: false,
       priority: false,
       lastVisibleAt: 0,
+      readyAt: 0,
       ratio: 0,
       waitingSince: 0,
     };

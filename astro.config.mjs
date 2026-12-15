@@ -6,6 +6,13 @@ import sitemap from '@astrojs/sitemap';
 // Saat domain utama berubah, ganti nilai `site` ini dan SITE_URL di src/config.ts.
 export default defineConfig({
   site: 'https://talentaneonboxserang.vercel.app',
+  build: {
+    // Semua CSS di-inline ke HTML: menghilangkan request stylesheet
+    // render-blocking (sebelumnya 3 berkas CSS terpisah). Ukuran CSS
+    // total kecil (~25 KB mentah) sehingga biaya inline jauh lebih
+    // murah daripada round-trip render-blocking di koneksi lambat.
+    inlineStylesheets: 'always',
+  },
   integrations: [
     sitemap({
       // lastmod tanggal build: setiap deploy menandai halaman berubah

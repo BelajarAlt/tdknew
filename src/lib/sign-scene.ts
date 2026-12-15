@@ -173,6 +173,23 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     import('three/examples/jsm/loaders/FontLoader.js'),
   ]);
 
+  // Beri napas ke main thread di antara potongan pembangunan adegan
+  // agar tidak ada satu tugas sinkron panjang yang memblokir input
+  // dan menggagalkan TBT. scheduler.yield bila tersedia, selain itu
+  // setTimeout 0 (tetap memecah tugas menjadi beberapa task).
+  const yieldToMain = (): Promise<void> => {
+    const sched = (window as unknown as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+    if (sched?.yield) return sched.yield();
+    return new Promise((resolve) => setTimeout(resolve, 0));
+  };
+  const idleSlice = (cb: () => void): void => {
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(() => cb(), { timeout: 250 });
+    } else {
+      setTimeout(cb, 0);
+    }
+  };
+
   // Tunggu font web sebentar agar teks pada canvas texture memakai
   // Barlow Condensed, tanpa menggantung bila font lambat.
   try {
@@ -374,6 +391,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   sidewalkTex.wrapT = THREE.RepeatWrapping;
   sidewalkTex.repeat.set(15, 2);
 
+  await yieldToMain();
+
   // --- Material bersama ---
   const wallMat = new THREE.MeshStandardMaterial({ color: 0x17414e, roughness: 0.92, metalness: 0.02 });
   const darkTealMat = new THREE.MeshStandardMaterial({ color: 0x0f2e38, roughness: 0.9, metalness: 0.05 });
@@ -450,6 +469,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   const canopyEdge = box(9.6, 0.06, 0.04, copperMat, 0, 2.878, 1.695);
   canopyEdge.rotation.x = 0.05;
 
+  await yieldToMain();
+
   // --- Saklar dinding: objek yang bisa dipencet pengunjung ---
   // Pelat saklar di dinding kanan etalase, tuasnya bergerak mengikuti
   // keadaan nyala. Klik terdeteksi lewat raycast pada pointerup.
@@ -519,6 +540,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   );
   switchHit.position.z = 0.1;
   switchGroup.add(switchHit);
+
+  await yieldToMain();
 
   // --- Huruf timbul TOKO ANDA ---
   const letterFaceMat = new THREE.MeshStandardMaterial({
@@ -705,6 +728,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   openGlow.position.set(3.3, 2.42, 1.42);
   shopGroup.add(openGlow);
 
+  await yieldToMain();
+
   // --- Neon box kotak dua sisi di kanan fasad ---
   // Arahan Ma: neon box adegan toko adalah neon box kotak berframe
   // silver bersiku standar TDK dengan muka desain kolase unggahannya
@@ -761,6 +786,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   const hanger = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.24, 0.05), frameMat);
   hanger.position.set(5.0, 4.22, 1.25);
   neonGroup.add(hanger);
+
+  await yieldToMain();
 
   // --- Trotoar, jalan, dan lingkungan ---
   const sidewalkMat = new THREE.MeshStandardMaterial({ map: sidewalkTex, roughness: 0.95, metalness: 0.02 });
@@ -861,6 +888,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     }),
   );
   shopGroup.add(stars);
+
+  await yieldToMain();
 
   // --- Pencahayaan ---
   shopGroup.add(new THREE.HemisphereLight(0x33525e, 0x0b181d, 0.42));
@@ -1218,21 +1247,64 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // adegan produk dibangun malas saat mendekat dan hanya tampil di
   // sekitar pusat fasenya. Cahaya adegan aktif meramp naik saat fase
   // masuk dan penuh saat dwell.
+  // Antrean pembangunan adegan produk: dibangun satu per satu pada
+  // irisan idle agar tidak menjadi tugas panjang di dalam frame
+  // render. Adegan yang sudah sangat dekat (kurang dari 1,15 unit
+  // dari pusat fasenya) dibangun paksa saat itu juga agar kamera
+  // tidak pernah tiba di adegan kosong.
+  let needsRender = true;
+  const buildQueue: StageSceneLike[] = [];
+  const queuedKeys = new Set<string>();
+  let buildScheduled = false;
+  type StageSceneLike = (typeof deck.scenes)[number];
+  function scheduleBuilds(): void {
+    if (buildScheduled) return;
+    buildScheduled = true;
+    idleSlice(() => {
+      buildScheduled = false;
+      const s = buildQueue.shift();
+      if (!s) return;
+      void Promise.resolve(s.build()).then(() => {
+        needsRender = true;
+        if (buildQueue.length > 0) scheduleBuilds();
+      });
+    });
+  }
+  function queueBuild(s: StageSceneLike): void {
+    if (s.built || queuedKeys.has(s.key)) return;
+    queuedKeys.add(s.key);
+    buildQueue.push(s);
+    scheduleBuilds();
+  }
+
   function updateStage(unit: number): void {
     // Toko tetap tampil sampai kamera benar-benar tiba di adegan
     // produk pertama (neon box custom Duren Story, kunci c-0.15 = 4.35,
     // dwell penuh sesudahnya), agar penerbangan dari toko ke adegan
     // pertama itu tidak meninggalkan frame kosong.
-    shopGroup.visible = unit < 4.8;
+    shopGroup.visible = unit < 4.8 || (!deck.scenes[0].built && unit < 5.6);
     deck.group.visible = true;
     deck.scenes.forEach((s, i) => {
       const c = 4.5 + i;
+      const dist = Math.abs(unit - c);
       // Bangun lebih awal (2.3 unit dari pusat fase, dua arah
-      // scroll) dan tampilkan selama penerbangan masuk maupun
-      // keluar (1.7 unit), jadi adegan tujuan sudah terlihat
-      // sebelum kamera meninggalkan adegan sebelumnya.
-      if (Math.abs(unit - c) < 2.3) s.build();
-      s.group.visible = Math.abs(unit - c) < 1.7;
+      // scroll) lewat antrean idle, dan tampilkan selama
+      // penerbangan masuk maupun keluar (1.7 unit), jadi adegan
+      // tujuan sudah terlihat sebelum kamera meninggalkan adegan
+      // sebelumnya.
+      if (dist < 3.5) s.prefetch();
+      if (dist < 2.3) queueBuild(s);
+      if (dist < 1.15 && !s.built) {
+        queuedKeys.add(s.key);
+        void Promise.resolve(s.build()).then(() => {
+          needsRender = true;
+        });
+      }
+      // Adegan sebelumnya tetap tampil selama adegan tujuan belum
+      // selesai dibangun, agar kamera tidak pernah tiba di ruang
+      // kosong berlatar polos.
+      const nextUnbuilt = i + 1 < deck.scenes.length && !deck.scenes[i + 1].built && unit > c + 0.5 && unit < c + 2.2;
+      s.group.visible = dist < 1.7 || nextUnbuilt;
       if (s.group.visible) {
         s.applyState(THREE.MathUtils.clamp((unit - (c - 0.45)) / 0.45, 0, 1));
       }
@@ -1463,15 +1535,18 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     placeCamera(box, az, pol - 0.02 * e, bandFor(2, e > 0.02 && e < 0.98 ? 1 : 0));
   }
 
+  let lastRenderAt = 0;
   function renderOnce(): void {
     if (contextLost) return;
     renderer.render(scene, camera);
+    lastRenderAt = performance.now();
   }
 
   let lastAppliedW = 0;
   let lastAppliedH = 0;
   function resize(): void {
     if (contextLost) return;
+    needsRender = true;
     // Ukuran visual stage dari bounding rect agar aspek kamera sama
     // dengan aspek yang benar-benar tampil, termasuk setelah rotasi
     // layar. Radius kamera dihitung ulang di positionCamera dari
@@ -1622,6 +1697,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     }
   }
 
+  let lastLitApplied = -1;
   function frameBody(now: number): void {
     // dt memakai waktu nyata dengan batas 250ms: batas lama 50ms
     // membuat peredaman progres berjalan jauh lebih lambat dari
@@ -1651,7 +1727,6 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       v *= flickerMultiplier(t);
       if (t > 1.2) flickerActive = false;
     }
-    applyLit(v);
     if (zoomResolve) {
       zoomT = Math.min((now - zoomStart) / zoomDuration, 1);
       if (zoomT >= 1) {
@@ -1664,8 +1739,26 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     const polTarget = THREE.MathUtils.clamp(basePol + parPol, 1.12, 1.5);
     az = THREE.MathUtils.damp(az, azTarget, 7, dt);
     pol = THREE.MathUtils.damp(pol, polTarget, 7, dt);
+    // Render-on-demand: bila progres scroll, cahaya, dan kamera
+    // semuanya sudah menetap dan tidak ada pembangunan adegan atau
+    // resize yang menunggu, frame ini tidak menggambar apa pun.
+    // Loop tetap hidup (dan lastFrameAt tetap diperbarui di frame())
+    // sehingga jalur pemulihan setScrollProgress/setVisible tidak
+    // berubah, tetapi main thread tidak lagi membayar render penuh
+    // 60 kali per detik untuk gambar yang tidak berubah.
+    const scrollSettled = !scrollMode || scrollP === scrollTarget;
+    const litSettled = !flickerActive && Math.abs(litTarget - lit) < 0.001;
+    const camSettled = Math.abs(azTarget - az) < 0.0005 && Math.abs(polTarget - pol) < 0.0005;
+    if (scrollSettled && litSettled && camSettled && !zoomResolve && !needsRender) {
+      return;
+    }
+    if (Math.abs(v - lastLitApplied) > 0.001 || flickerActive) {
+      applyLit(v);
+      lastLitApplied = v;
+    }
     positionCamera();
     renderOnce();
+    needsRender = false;
   }
 
   const api: SignSceneApi = {
@@ -1712,7 +1805,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       // rAF tercekik, atau setVisible(false) keliru dari IO). Pada
       // jalur pemulihan ini progres ter-render dilompatkan ke target
       // agar canvas tidak membeku di posisi lama.
-      const stale = performance.now() - lastFrameAt > 300;
+      const stale = performance.now() - lastFrameAt > 150;
       if (reduced || !running || stale) {
         scrollP = scrollTarget;
         snapCamera = true;
@@ -1729,6 +1822,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     setVisible(visible: boolean): void {
       wantVisible = visible;
       if (visible) {
+        needsRender = true;
         if (!flickerDone && !reduced && litTarget === 1) {
           flickerDone = true;
           flickerActive = true;
@@ -1743,7 +1837,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
           startLoop();
           // Bila loop mengaku berjalan tetapi frame terakhir basi,
           // render satu frame sekarang agar canvas tidak membeku.
-          if (performance.now() - lastFrameAt > 300) {
+          if (performance.now() - lastFrameAt > 150) {
             positionCamera();
             renderOnce();
           }
@@ -1767,6 +1861,38 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   applyLit(lit);
   positionCamera();
   resize();
+  // Kompilasi shader secara paralel bila didukung GPU agar frame
+  // pertama tidak memblokir main thread; renderOnce di bawah tetap
+  // menggambar segera sesudahnya.
+  if (typeof renderer.compileAsync === 'function') {
+    void renderer.compileAsync(scene, camera).then(() => {
+      needsRender = true;
+    }).catch(() => undefined);
+  }
   renderOnce();
+  // Watchdog canvas: bila stage seharusnya terlihat tetapi tidak
+  // ada frame berhasil digambar lebih dari 600ms (rAF kelaparan
+  // tugas panjang, loop mati, atau buffer terhapus resize tanpa
+  // render lanjutan), gambar ulang frame yang benar sekarang juga
+  // dan hidupkan lagi loop. Interval tetap berjalan di sela tugas
+  // panjang sehingga canvas tidak pernah tertinggal kosong.
+  const watchdog = window.setInterval(() => {
+    if (contextLost || !wantVisible) return;
+    if (performance.now() - lastRenderAt > 600) {
+      try {
+        positionCamera();
+        renderOnce();
+      } catch {
+        // Frame berikutnya dicoba lagi oleh watchdog/loop.
+      }
+      if (!running) {
+        running = true;
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(frame);
+      }
+    }
+  }, 400);
+  void watchdog;
+
   return api;
 }

@@ -25,6 +25,10 @@ export interface ProductSceneOptions {
   slug: string;
   reduced: boolean;
   initialState: number;
+  // Batas pixelRatio khusus (kartu compact memakai cap lebih rendah
+  // karena kanvasnya kecil; menghemat GPU tanpa perbedaan visual
+  // berarti pada ukuran kartu).
+  pixelRatioCap?: number;
   onFirstDrag: () => void;
   onFail: () => void;
 }
@@ -42,6 +46,11 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     import('three/examples/jsm/loaders/FontLoader.js'),
     import('three/examples/jsm/geometries/RoundedBoxGeometry.js'),
   ]);
+  const yieldToMain = (): Promise<void> => {
+    const sched = (window as unknown as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+    if (sched?.yield) return sched.yield();
+    return new Promise((resolve) => setTimeout(resolve, 0));
+  };
 
   try {
     await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 800))]);
@@ -259,6 +268,11 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
   const point = new THREE.PointLight(0xffd9a0, 0, 13, 1.8);
   point.position.set(0, 0.3, 1.6);
   scene.add(point);
+
+  // Pecah pembangunan menjadi beberapa task agar satu kartu tidak
+  // menjadi tugas panjang; antrean di ProductViewer juga membuat
+  // kartu satu per satu.
+  await yieldToMain();
 
   // Font 3D dimuat sekali per halaman lewat cache bersama; kegagalan
   // font memakai huruf canvas texture.
@@ -2050,7 +2064,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     forceNextResize = false;
     lastAppliedW = w;
     lastAppliedH = h;
-    const prCap = window.matchMedia('(pointer: coarse)').matches ? 1.75 : 2;
+    const prCap = opts.pixelRatioCap ?? (window.matchMedia('(pointer: coarse)').matches ? 1.75 : 2);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, prCap));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -2091,6 +2105,8 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
       pol = basePol;
       positionCamera();
       renderOnce();
+    } else {
+      kickLoop();
     }
   };
   const endDrag = (): void => {
@@ -2107,17 +2123,42 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
   let running = false;
   let rafId = 0;
   let lastTime = performance.now();
+  let lastAppliedState = Number.NaN;
 
+  // Render-on-demand: loop berhenti sendiri begitu keadaan cahaya
+  // dan kamera menetap; setState, drag, resize, dan setVisible
+  // menyalakannya lagi. Kartu yang diam tidak lagi membayar render
+  // penuh 60 kali per detik.
   function frame(now: number): void {
     const dt = Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
     state = THREE.MathUtils.damp(state, stateTarget, 5, dt);
-    applyState(state);
+    if (Math.abs(state - stateTarget) < 0.001) state = stateTarget;
+    if (state !== lastAppliedState) {
+      applyState(state);
+      lastAppliedState = state;
+    }
     az = THREE.MathUtils.damp(az, baseAz, 7, dt);
     pol = THREE.MathUtils.damp(pol, basePol, 7, dt);
     positionCamera();
     renderOnce();
-    if (running) rafId = requestAnimationFrame(frame);
+    const settled =
+      state === stateTarget &&
+      Math.abs(az - baseAz) < 0.0005 &&
+      Math.abs(pol - basePol) < 0.0005 &&
+      !dragging;
+    if (running && !settled) {
+      rafId = requestAnimationFrame(frame);
+    } else {
+      running = false;
+    }
+  }
+
+  function kickLoop(): void {
+    if (disposed || reduced || !wantVisible || running) return;
+    running = true;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(frame);
   }
 
   function disposeScene(): void {
@@ -2162,7 +2203,10 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
       if (instant || reduced) {
         state = targetState;
         applyState(state);
+        lastAppliedState = state;
         renderOnce();
+      } else {
+        kickLoop();
       }
     },
     setVisible(visible: boolean): void {
@@ -2172,12 +2216,15 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
         if (reduced) {
           state = stateTarget;
           applyState(state);
+          lastAppliedState = state;
           positionCamera();
           renderOnce();
-        } else if (!running) {
-          running = true;
-          lastTime = performance.now();
-          rafId = requestAnimationFrame(frame);
+        } else {
+          kickLoop();
+          // Satu frame segera agar kanvas tidak menampilkan buffer
+          // lama sesudah kembali terlihat.
+          positionCamera();
+          renderOnce();
         }
       } else if (running) {
         running = false;
@@ -2195,6 +2242,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
   window.addEventListener('pagehide', onPageHide);
 
   applyState(state);
+  lastAppliedState = state;
   positionCamera();
   resize();
   renderOnce();
