@@ -1,0 +1,10 @@
+# Golden Break mascot body: disc, legs, shoes, billiard cue
+disc = cyl(0.68, 0.07, segs=40) | mat("mascot", color=(1.0,0.84,0.04), roughness=0.5, emissive=(0.35,0.28,0.02))
+legl = cyl(0.022, 0.24, segs=8) | rot(90,0,0) | move(-0.16,-0.78,0) | mat("dark", color=(0.11,0.17,0.20), roughness=0.6)
+legr = cyl(0.022, 0.24, segs=8) | rot(90,0,0) | move(0.16,-0.78,0) | mat("dark", color=(0.11,0.17,0.20), roughness=0.6)
+shoel = box(0.14,0.05,0.09) | move(-0.14,-0.92,0) | mat("dark", color=(0.11,0.17,0.20), roughness=0.6)
+shoer = box(0.14,0.05,0.09) | move(0.18,-0.92,0) | mat("dark", color=(0.11,0.17,0.20), roughness=0.6)
+cue = cyl(0.014, 1.95, segs=8) | rot(90,0,0) | move(-0.74,0,0) | mat("cue", color=(0.91,0.86,0.77), roughness=0.45)
+cuetip = cyl(0.016, 0.09, segs=8) | rot(90,0,0) | move(-0.74,1.0,0) | mat("tip", color=(0.16,0.44,0.82), roughness=0.5)
+cuebutt = cyl(0.022, 0.4, segs=8) | rot(90,0,0) | move(-0.74,-0.78,0) | mat("butt", color=(0.23,0.17,0.13), roughness=0.55)
+model = disc | add(legl) | add(legr) | add(shoel) | add(shoer) | add(cue) | add(cuetip) | add(cuebutt) | rot(90,0,0)
