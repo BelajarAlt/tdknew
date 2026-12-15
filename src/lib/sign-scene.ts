@@ -145,8 +145,8 @@ export interface SignSceneApi {
   playZoomIn: (durationMs: number) => Promise<void>;
   resetCamera: () => void;
   // Mode one-scroll-scene: progres scroll 0..1 keseluruhan
-  // menggerakkan garis waktu 13 fase (toko gelap, menyala + zoom,
-  // close-up neonbox, tampilan lebar menyala, lalu sembilan adegan
+  // menggerakkan garis waktu 15 fase (toko gelap, menyala + zoom,
+  // close-up neonbox, tampilan lebar menyala, lalu sebelas adegan
   // produk).
   setScrollProgress: (progress: number) => void;
 }
@@ -239,7 +239,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
 
   // Seluruh konten toko (mesh, glow, bintang, dan lampu) tinggal di
   // shopGroup agar bisa disembunyikan saat kamera terbang ke adegan
-  // produk pada garis waktu scroll 13 fase.
+  // produk pada garis waktu scroll 15 fase.
   const shopGroup = new THREE.Group();
   scene.add(shopGroup);
 
@@ -886,7 +886,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   lampLight.position.set(-6.82, 3.45, 3.4);
   shopGroup.add(lampLight);
 
-  // Dek sembilan adegan produk: dibangun malas per adegan saat kamera
+  // Dek sebelas adegan produk: dibangun malas per adegan saat kamera
   // mendekat, tersembunyi pada mode non-scroll.
   const deck = createStageDeck(THREE, { font, radialTex, buildRectFrame, makeRibbedFrameMaterial });
   scene.add(deck.group);
@@ -1028,11 +1028,11 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     return { top, bottom };
   }
 
-  // Mode one-scroll-scene: garis waktu 13 fase berbasis unit.
-  // unit = progres * 13. Fase toko memakai 4 unit pertama dengan
+  // Mode one-scroll-scene: garis waktu 15 fase berbasis unit.
+  // unit = progres * 15. Fase toko memakai 4 unit pertama dengan
   // keyframe lama yang diskalakan (unit 0 lebar gelap; 1.2 tetap
   // gelap; 2.2 menyala dengan zoom; 3.2 close-up neonbox kotak; 4.0
-  // mundur ke tampilan lebar menyala). Sembilan fase produk berpusat
+  // mundur ke tampilan lebar menyala). Sebelas fase produk berpusat
   // di c = 4.5 + i: kunci di c-0.3 (az+0.18) dan c+0.3 (az-0.05)
   // membuat kamera bergerak pelan saat dwell dan terbang antar adegan
   // di antaranya. Box dan warna latar diinterpolasi antar kunci
@@ -1049,6 +1049,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   let scrollP = 0;
   let lastReportedP = -1;
   const SCROLL_DAMP_LAMBDA = 6.5;
+  // Jumlah fase garis waktu: 4 fase toko + 11 adegan produk.
+  const PHASE_COUNT = 15;
   function smooth01(t: number): number {
     const c = THREE.MathUtils.clamp(t, 0, 1);
     return c * c * (3 - 2 * c);
@@ -1105,7 +1107,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   ];
   const bgScratch = new THREE.Color();
   function scrollCameraParams(): { box: FocusBox; az: number; pol: number; bg: InstanceType<typeof THREE.Color>; flight: number; flightT: number; endBoxes: FocusBox[] } {
-    const unit = scrollP * 13;
+    const unit = scrollP * PHASE_COUNT;
     // Segmen kunci dipilih dengan penjepit ujung: unit di luar
     // kunci pertama/terakhir memakai kunci ujung itu sendiri,
     // bukan segmen pertama-ke-terakhir (yang akan membuat box
@@ -1218,7 +1220,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // masuk dan penuh saat dwell.
   function updateStage(unit: number): void {
     // Toko tetap tampil sampai kamera benar-benar tiba di adegan
-    // produk pertama (huruf akrilik Golden Break, kunci c-0.3 = 4.2,
+    // produk pertama (neon box custom Duren Story, kunci c-0.15 = 4.35,
     // dwell penuh sesudahnya), agar penerbangan dari toko ke adegan
     // pertama itu tidak meninggalkan frame kosong.
     shopGroup.visible = unit < 4.8;
@@ -1355,7 +1357,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       // penerbangan cukup beririsan dengan layar (adegan jauh boleh
       // masuk dari tepi), agar kamera tidak dipaksa mundur sampai
       // kedua adegan mungil di tepi bingkai.
-      const nearest = subjectBoxForUnit(scrollP * 13);
+      const nearest = subjectBoxForUnit(scrollP * PHASE_COUNT);
       const ends = endBoxes ?? [];
       // Pelebaran pengaman dibuat lebih halus (x1,18, maks 16
       // iterasi): langkah kasar x1,45 membuat jarak kamera berubah
@@ -1449,11 +1451,11 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       const k = scrollCameraParams();
       if (scene.background instanceof THREE.Color) scene.background.copy(k.bg);
       if (scene.fog instanceof THREE.Fog) scene.fog.color.copy(k.bg);
-      updateStage(scrollP * 13);
+      updateStage(scrollP * PHASE_COUNT);
       // Offset drag/parallax kecil di sekitar keyframe.
       const effAz = k.az + (baseAz - 0.16) + parAz * 0.5;
       const effPol = THREE.MathUtils.clamp(k.pol + (basePol - 1.32) + parPol * 0.5, 1.05, 1.52);
-      placeCamera(k.box, effAz, effPol, bandFor(scrollP * 13, k.flight), k.endBoxes, k.flightT);
+      placeCamera(k.box, effAz, effPol, bandFor(scrollP * PHASE_COUNT, k.flight), k.endBoxes, k.flightT);
       return;
     }
     const e = easeInOutCubic(zoomT);
@@ -1641,7 +1643,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
         opts.onRenderProgress?.(scrollP);
       }
     }
-    if (scrollMode) litTarget = litFromProgress(shopProgress(scrollP * 13));
+    if (scrollMode) litTarget = litFromProgress(shopProgress(scrollP * PHASE_COUNT));
     lit = THREE.MathUtils.damp(lit, litTarget, 5, dt);
     let v = lit;
     if (flickerActive) {
@@ -1716,7 +1718,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
         snapCamera = true;
         lastReportedP = scrollP;
         opts.onRenderProgress?.(scrollP);
-        litTarget = litFromProgress(shopProgress(scrollP * 13));
+        litTarget = litFromProgress(shopProgress(scrollP * PHASE_COUNT));
         lit = litTarget;
         applyLit(lit);
         positionCamera();

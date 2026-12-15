@@ -13,6 +13,7 @@ export interface Service {
   faqs: { q: string; a: string }[];
   related: string[];
   hub?: { slug: string; label: string; desc: string }[];
+  subtopics?: { id: string; title: string; body: string[] }[];
 }
 
 const processStd = [
@@ -502,6 +503,17 @@ export const SERVICES: Service[] = [
       { q: 'Apakah termasuk izin/pajak reklame?', a: 'Pengurusan pajak reklame bisa termasuk dalam lingkup pekerjaan kami. Sampaikan lokasi pasangnya, kami jelaskan ketentuannya di penawaran.' },
     ],
     related: ['neon-box', 'reklame', 'totem', 'huruf-timbul'],
+    subtopics: [
+      {
+        id: 'standing-sign',
+        title: 'Standing sign / papan petunjuk',
+        body: [
+          'Standing sign adalah papan petunjuk kecil berkaki yang berdiri sendiri di lantai atau halaman, tanpa tiang permanen. Bentuk ini cocok untuk tanda skala kecil: aturan area, penunjuk arah, informasi layanan, dan pengumuman di UMKM, hotel, restoran, dan area publik.',
+          'Panelnya dapat dibuat satu atau dua sisi dengan rangka hitam atau warna brand, kaki ramping yang stabil, dan isi panel berupa print atau cutting sticker yang bisa diganti saat informasi berubah. Karena tidak ditanam permanen, standing sign mudah dipindah mengikuti kebutuhan area.',
+          'Contoh pengerjaan kami: standing sign Le Semar Hotel Karawaci bertuliskan larangan membawa makanan dan minuman dari luar, dipasang di area pendopo hotel. Kirim isi tulisan, ukuran perkiraan, dan foto area penempatan lewat WhatsApp untuk penawaran.',
+        ],
+      },
+    ],
   },
   {
     slug: 'branding-toko',

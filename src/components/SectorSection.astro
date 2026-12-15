@@ -1,0 +1,655 @@
+---
+// SectorSection: pemilih bidang usaha di beranda (Putaran 17).
+// Pengunjung memilih bidang usahanya, lalu kartu proyek bidang tersebut
+// tampil lebih dulu dan ditegaskan, proyek bidang lain menyusul setelahnya
+// dan tetap terlihat. Semua kartu dirender server dalam urutan
+// CASE_STUDIES, jadi tanpa JavaScript seluruh proyek tetap tampil dan
+// setiap kartu tetap membuka studi kasusnya di /proyek/.
+//
+// Foto memakai pola data-photo yang sama dengan halaman lain: berkas foto
+// dimuat malas oleh src/lib/photo-loader.ts, yang sudah diimpor halaman
+// pemakai (index.astro mengimpornya di akhir halaman).
+import { CASE_STUDIES, SECTORS, caseStudyPhotos } from '../data/projects';
+
+// Jangkar studi kasus di /proyek/ memakai slug nama klien:
+// huruf kecil, rentetan bukan alfanumerik menjadi satu tanda hubung.
+const clientSlug = (client: string) =>
+  client
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+const sectorById = new Map(SECTORS.map((s) => [s.id, s]));
+
+// Chip hanya untuk bidang yang benar-benar punya studi kasus,
+// dengan jumlah proyek nyata dari data.
+const counts = new Map<string, number>();
+for (const cs of CASE_STUDIES) {
+  counts.set(cs.sector, (counts.get(cs.sector) ?? 0) + 1);
+}
+const chips = SECTORS.filter((s) => (counts.get(s.id) ?? 0) > 0).map((s) => ({
+  ...s,
+  count: counts.get(s.id) ?? 0,
+}));
+
+const total = CASE_STUDIES.length;
+const defaultStatus = `Menampilkan semua ${total} proyek dari ${chips.length} bidang usaha.`;
+
+const cards = CASE_STUDIES.map((cs, i) => {
+  const photo = caseStudyPhotos(cs)[0];
+  return {
+    cs,
+    order: i,
+    photo,
+    sectorLabel: sectorById.get(cs.sector)?.label ?? cs.sector,
+    href: `/proyek/#${clientSlug(cs.client)}`,
+  };
+});
+---
+
+<section
+  class="section wrap chapter sector-section"
+  data-chapter
+  data-sector-section
+  aria-labelledby="sektor-judul"
+>
+  <div class="sector-panel">
+    <p class="spec-label on-dark sector-kicker">Bidang usaha klien kami</p>
+    <h2 id="sektor-judul" class="sector-title">Usaha Anda bergerak di bidang apa?</h2>
+    <div class="ruler sector-ruler" aria-hidden="true"></div>
+    <p class="sector-lead">
+      Pilih bidang usaha Anda, lalu lihat pekerjaan kami yang paling relevan tampil lebih dulu.
+      Proyek bidang lain tetap tampil setelahnya, jadi Anda tetap bisa membandingkan hasil kerja
+      kami di bidang lain.
+    </p>
+
+    <div class="sector-controls" data-sector-controls>
+      <div class="sector-chips" role="group" aria-label="Pilih bidang usaha">
+        <button
+          type="button"
+          class="sector-chip"
+          data-sector-chip="semua"
+          data-sector-label="Semua bidang"
+          data-sector-count={total}
+          aria-pressed="true"
+        >
+          <span>Semua bidang</span>
+          <span class="chip-count">{total} proyek</span>
+        </button>
+        {
+          chips.map((chip) => (
+            <button
+              type="button"
+              class="sector-chip"
+              data-sector-chip={chip.id}
+              data-sector-label={chip.label}
+              data-sector-blurb={chip.blurb}
+              data-sector-count={chip.count}
+              aria-pressed="false"
+            >
+              <span>{chip.label}</span>
+              <span class="chip-count">{chip.count} proyek</span>
+            </button>
+          ))
+        }
+      </div>
+      <p class="sector-status" data-sector-status role="status" aria-live="polite">
+        {defaultStatus}
+      </p>
+    </div>
+
+    <div class="sector-grid" data-sector-grid>
+      {
+        cards.map(({ cs, order, photo, sectorLabel, href }) => (
+          <a
+            class="sector-card"
+            href={href}
+            data-sector-card
+            data-sector={cs.sector}
+            data-order={order}
+            aria-label={`Studi kasus ${cs.client}: ${cs.type}`}
+          >
+            <span class="sector-photo">
+              {photo ? (
+                <img
+                  data-photo={photo.key}
+                  width={photo.w}
+                  height={photo.h}
+                  alt={photo.alt}
+                  loading="lazy"
+                  decoding="async"
+                  style={
+                    photo.fx !== undefined || photo.fy !== undefined
+                      ? `object-position: ${Math.round((photo.fx ?? 0.5) * 100)}% ${Math.round((photo.fy ?? 0.5) * 100)}%`
+                      : undefined
+                  }
+                />
+              ) : (
+                <span class="sector-photo-empty">Foto proyek menyusul</span>
+              )}
+              <span class="sector-tag" aria-hidden="true">
+                Bidang Anda
+              </span>
+            </span>
+            <span class="sector-body">
+              <span class="sector-client">{cs.client}</span>
+              <span class="sector-type">{cs.type}</span>
+              <span class="sector-meta">
+                <span class="spec-label">{sectorLabel}</span>
+                {cs.region && <span class="sector-region">{cs.region}</span>}
+              </span>
+              <span class="sector-more">Lihat studi kasus</span>
+            </span>
+          </a>
+        ))
+      }
+    </div>
+
+    <p class="sector-expand-wrap" data-sector-expand-wrap hidden>
+      <button type="button" class="sector-expand" data-sector-expand aria-expanded="false">
+        Tampilkan semua proyek
+      </button>
+    </p>
+
+    <p class="sector-all">
+      <a href="/proyek/">Baca semua {total} studi kasus proyek</a>
+      <span class="sector-all-sep" aria-hidden="true">·</span>
+      <button type="button" class="sector-pdf" data-portofolio-pdf>
+        Unduh portofolio (PDF)
+      </button>
+    </p>
+  </div>
+</section>
+
+<style>
+  /* Panel teal seperti papan nama bengkel: chip bidang usaha melayang di
+     atasnya, kartu proyek krem di bawahnya. Radius 2px mengikuti bahasa
+     plat potong situs; tidak ada pill selain tombol WhatsApp. */
+  .sector-panel {
+    background: var(--teal);
+    color: var(--cream);
+    border-radius: var(--radius);
+    padding: 30px 26px 26px;
+  }
+  .sector-kicker {
+    margin: 0 0 6px;
+  }
+  .sector-title {
+    color: var(--cream);
+    text-transform: uppercase;
+    font-size: clamp(1.9rem, 4.5vw, 2.7rem);
+    margin: 0;
+  }
+  .sector-ruler {
+    margin: 12px 0 16px;
+    max-width: 340px;
+  }
+  .sector-lead {
+    max-width: 66ch;
+    margin: 0 0 20px;
+  }
+  .sector-panel :focus-visible {
+    outline-color: var(--tan);
+  }
+
+  /* Kontrol chip hanya tampil setelah JavaScript aktif, sama seperti
+     pola reveal bab: tanpa JavaScript semua kartu tampil apa adanya. */
+  .sector-controls {
+    display: none;
+  }
+  .sector-section.is-interactive .sector-controls {
+    display: block;
+  }
+  .sector-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sector-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 9px 14px;
+    border: 2px solid var(--cream);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--cream);
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.98rem;
+    line-height: 1.2;
+    text-align: left;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+  }
+  .sector-chip:hover {
+    background: rgba(255, 238, 217, 0.14);
+    transform: translateY(-1px);
+  }
+  .sector-chip[aria-pressed='true'] {
+    background: var(--cream);
+    color: var(--teal-deep);
+    border-color: var(--cream);
+    box-shadow: inset 0 -4px 0 var(--copper);
+  }
+  .chip-count {
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--tan);
+    white-space: nowrap;
+  }
+  .sector-chip[aria-pressed='true'] .chip-count {
+    color: var(--copper-deep);
+  }
+  .sector-status {
+    margin: 14px 0 18px;
+    font-size: 0.98rem;
+    color: var(--tan);
+    min-height: 1.6em;
+  }
+
+  .sector-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+    gap: 14px;
+  }
+  .sector-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--cream);
+    color: var(--ink);
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    overflow: hidden;
+    text-decoration: none;
+    position: relative;
+    transition: border-color 0.2s ease, opacity 0.3s ease;
+  }
+  .sector-card:hover {
+    border-color: var(--copper);
+    color: var(--ink);
+  }
+  .sector-photo {
+    display: block;
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: var(--tan);
+    overflow: hidden;
+  }
+  .sector-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+  }
+  .sector-card:hover .sector-photo img {
+    transform: scale(1.04);
+  }
+  .sector-photo-empty {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    padding: 12px;
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--teal-deep);
+  }
+  .sector-tag {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 3px 8px;
+    border-radius: var(--radius);
+    background: var(--copper-deep);
+    color: var(--cream);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .sector-card.is-match {
+    border-color: var(--copper);
+    box-shadow: inset 0 0 0 1px var(--copper);
+    z-index: 1;
+  }
+  .sector-card.is-match .sector-tag {
+    opacity: 1;
+  }
+  .sector-card.is-dim {
+    opacity: 0.82;
+  }
+  /* Kartu di luar batas tampil awal disembunyikan oleh JS sampai
+     pengunjung menekan "Tampilkan semua proyek" (Putaran 18: jumlah
+     kasus bisa ratusan). Tanpa JS semua kartu tetap tampil. */
+  .sector-card.is-collapsed {
+    display: none;
+  }
+  .sector-expand-wrap {
+    margin: 18px 0 0;
+    text-align: center;
+  }
+  .sector-expand {
+    min-height: 44px;
+    padding: 10px 22px;
+    background: transparent;
+    color: var(--cream);
+    border: 1px solid var(--tan);
+    border-radius: var(--radius);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sector-expand:hover {
+    border-color: var(--copper);
+    color: var(--tan);
+  }
+  .sector-pdf {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .sector-pdf:hover {
+    color: var(--tan);
+  }
+  .sector-all-sep {
+    margin: 0 8px;
+    opacity: 0.6;
+  }
+  .sector-card.is-dim .sector-photo img {
+    filter: saturate(0.82);
+  }
+  .sector-body {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 12px 14px 14px;
+    flex: 1;
+    min-width: 0;
+  }
+  .sector-client {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.3rem;
+    line-height: 1.08;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--teal);
+    overflow-wrap: anywhere;
+  }
+  .sector-type {
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .sector-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    align-items: baseline;
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--rule);
+  }
+  .sector-region {
+    font-size: 0.88rem;
+    color: var(--ink);
+  }
+  .sector-more {
+    margin-top: auto;
+    padding-top: 8px;
+    font-weight: 600;
+    font-size: 0.94rem;
+    color: var(--teal);
+    text-decoration: underline;
+    text-decoration-color: var(--copper);
+    text-underline-offset: 3px;
+  }
+  .sector-card:hover .sector-more {
+    text-decoration-thickness: 2px;
+  }
+  .sector-all {
+    margin: 20px 0 0;
+  }
+  .sector-all a {
+    color: var(--tan);
+    font-weight: 600;
+    padding: 8px 2px;
+  }
+  .sector-all a:hover {
+    color: #fff;
+  }
+
+  /* Layar sempit: chip satu baris yang bisa digeser seperti navigasi
+     header, kartu menjadi baris mendatar agar semua proyek mudah dipindai. */
+  @media (max-width: 760px) {
+    .sector-panel {
+      padding: 24px 16px 20px;
+    }
+    .sector-chips {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+      -webkit-mask-image: linear-gradient(to right, black calc(100% - 30px), transparent 100%);
+      mask-image: linear-gradient(to right, black calc(100% - 30px), transparent 100%);
+    }
+    .sector-chips::-webkit-scrollbar {
+      display: none;
+    }
+    .sector-chip {
+      flex: 0 0 auto;
+    }
+    .sector-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .sector-card {
+      flex-direction: row;
+      min-height: 104px;
+    }
+    .sector-photo {
+      flex: 0 0 116px;
+      min-width: 0;
+      aspect-ratio: auto;
+    }
+    .sector-body {
+      padding: 10px 12px 12px;
+    }
+    .sector-client {
+      font-size: 1.02rem;
+      letter-spacing: 0.01em;
+    }
+    .sector-more {
+      padding-top: 4px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sector-chip,
+    .sector-card,
+    .sector-photo img,
+    .sector-tag {
+      transition: none;
+    }
+    .sector-chip:hover {
+      transform: none;
+    }
+    .sector-card:hover .sector-photo img {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  // Pemilih bidang usaha: chip mengurutkan ulang kartu dengan teknik FLIP
+  // (catat posisi awal, ubah urutan DOM, mainkan selisih posisinya).
+  // Kartu bidang terpilih tampil lebih dulu dan ditegaskan; kartu bidang
+  // lain menyusul, sedikit diredupkan, dan tetap terbaca penuh.
+  (() => {
+    const section = document.querySelector('[data-sector-section]');
+    if (!section) return;
+    const grid = section.querySelector('[data-sector-grid]');
+    const chips = Array.from(section.querySelectorAll('[data-sector-chip]'));
+    const status = section.querySelector('[data-sector-status]');
+    if (!grid || chips.length === 0) return;
+
+    const cards = Array.from(grid.querySelectorAll('[data-sector-card]'));
+    const total = cards.length;
+    const defaultStatus = status ? status.textContent.trim() : '';
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let animating = false;
+
+    // Batas kartu tampil awal agar section tetap ringkas saat jumlah
+    // kasus membesar (galeri penuh Putaran 18). Kartu selebihnya
+    // dibuka lewat tombol "Tampilkan semua proyek".
+    const MAX_VISIBLE = 24;
+    const expandWrap = section.querySelector('[data-sector-expand-wrap]');
+    const expandBtn = section.querySelector('[data-sector-expand]');
+    let expanded = false;
+
+    const applyCollapse = (ordered) => {
+      ordered.forEach((card, i) => {
+        card.classList.toggle('is-collapsed', !expanded && i >= MAX_VISIBLE);
+      });
+      if (expandWrap) expandWrap.hidden = total <= MAX_VISIBLE;
+      if (expandBtn) {
+        expandBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        expandBtn.textContent = expanded
+          ? 'Tampilkan lebih sedikit'
+          : `Tampilkan semua ${total} proyek`;
+      }
+    };
+
+    if (expandBtn) {
+      expandBtn.addEventListener('click', () => {
+        expanded = !expanded;
+        applyCollapse(Array.from(grid.querySelectorAll('[data-sector-card]')));
+      });
+    }
+
+    section.classList.add('is-interactive');
+
+    const pdfBtn = section.querySelector('[data-portofolio-pdf]');
+    if (pdfBtn) {
+      pdfBtn.addEventListener('click', async () => {
+        const { downloadPortofolioPdf } = await import('../lib/portofolio-download.ts');
+        await downloadPortofolioPdf(pdfBtn);
+      });
+    }
+
+    const byOrder = (a, b) => Number(a.dataset.order) - Number(b.dataset.order);
+
+    applyCollapse([...cards].sort(byOrder));
+
+    const applyState = (sectorId) => {
+      cards.forEach((card) => {
+        const match = sectorId !== 'semua' && card.dataset.sector === sectorId;
+        card.classList.toggle('is-match', match);
+        card.classList.toggle('is-dim', sectorId !== 'semua' && !match);
+      });
+    };
+
+    const reorder = (sectorId) => {
+      const ordered =
+        sectorId === 'semua'
+          ? [...cards].sort(byOrder)
+          : [
+              ...cards.filter((c) => c.dataset.sector === sectorId).sort(byOrder),
+              ...cards.filter((c) => c.dataset.sector !== sectorId).sort(byOrder),
+            ];
+      expanded = false;
+      if (reduceMotion.matches || animating) {
+        ordered.forEach((card) => grid.appendChild(card));
+        applyState(sectorId);
+        applyCollapse(ordered);
+        return;
+      }
+      animating = true;
+      // Buka semua kartu dulu agar posisi awal FLIP terukur benar,
+      // lalu terapkan batas tampil setelah urutan baru terpasang.
+      cards.forEach((card) => card.classList.remove('is-collapsed'));
+      const first = new Map(cards.map((card) => [card, card.getBoundingClientRect()]));
+      ordered.forEach((card) => grid.appendChild(card));
+      applyState(sectorId);
+      applyCollapse(ordered);
+      const moved = [];
+      cards.forEach((card) => {
+        const from = first.get(card);
+        const to = card.getBoundingClientRect();
+        const dx = from.left - to.left;
+        const dy = from.top - to.top;
+        if (dx !== 0 || dy !== 0) {
+          card.style.transition = 'none';
+          card.style.transform = `translate(${dx}px, ${dy}px)`;
+          card.style.zIndex = card.classList.contains('is-match') ? '2' : '1';
+          moved.push(card);
+        }
+      });
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          moved.forEach((card) => {
+            card.style.transition = 'transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1)';
+            card.style.transform = '';
+          });
+          window.setTimeout(() => {
+            moved.forEach((card) => {
+              card.style.transition = '';
+              card.style.transform = '';
+              card.style.zIndex = '';
+            });
+            animating = false;
+          }, 540);
+        });
+      });
+    };
+
+    const select = (chip) => {
+      const sectorId = chip.dataset.sectorChip;
+      chips.forEach((c) => c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'));
+      reorder(sectorId);
+      if (!status) return;
+      if (sectorId === 'semua') {
+        status.textContent = defaultStatus;
+      } else {
+        const count = chip.dataset.sectorCount;
+        const label = chip.dataset.sectorLabel;
+        const blurb = chip.dataset.sectorBlurb || '';
+        const blurbText = blurb ? `: ${blurb.charAt(0).toLowerCase()}${blurb.slice(1)}` : '';
+        const rest = total - Number(count);
+        status.textContent =
+          `Menampilkan ${count} proyek bidang ${label} terlebih dahulu${blurbText}. ` +
+          `${rest} proyek bidang lain menyusul di bawahnya.`;
+      }
+    };
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => select(chip));
+    });
+
+    // Panah kiri dan kanan berpindah antar-chip seperti deretan tombol.
+    const chipRow = section.querySelector('.sector-chips');
+    if (chipRow) {
+      chipRow.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        const current = chips.indexOf(document.activeElement);
+        if (current === -1) return;
+        event.preventDefault();
+        const step = event.key === 'ArrowRight' ? 1 : -1;
+        const next = chips[(current + step + chips.length) % chips.length];
+        next.focus();
+        next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      });
+    }
+  })();
+</script>

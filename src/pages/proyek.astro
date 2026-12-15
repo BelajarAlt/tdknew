@@ -2,7 +2,12 @@
 import Layout from '../layouts/Layout.astro';
 import { WA_DEFAULT, CLIENTS, OTHER_CLIENTS, MAPS_URL, GOOGLE_RATING } from '../config';
 
-import { CASE_STUDIES, caseStudyPhotos } from '../data/projects';
+import { CASE_STUDIES, caseStudyPhotos, photoFrameStyle, singleSlotStyle, singleImgStyle } from '../data/projects';
+
+// Jangkar per studi kasus agar section sektor di beranda bisa menaut
+// langsung ke kasus terkait: id dari nama klien.
+const caseSlug = (client: string) =>
+  client.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 ---
 <Layout
   title="Portofolio dan Proyek Signage | Talenta Neon Box Serang"
@@ -22,10 +27,14 @@ import { CASE_STUDIES, caseStudyPhotos } from '../data/projects';
       <h2 id="studi-judul">Studi kasus proyek</h2>
       <div class="ruler" aria-hidden="true"></div>
     </div>
-    <p class="prose">Berikut pekerjaan nyata dari portofolio foto kami. Setiap studi kasus di bawah menampilkan foto asli pekerjaannya, dan brand dengan pengerjaan lebih dari satu ditampilkan sebagai kolase semua pengerjaannya. Kami tidak memakai foto stok yang seolah-olah proyek kami.</p>
+    <p class="prose">Berikut pekerjaan nyata dari portofolio foto kami. Setiap studi kasus di bawah menampilkan foto asli pekerjaannya, dan brand dengan pengerjaan lebih dari satu ditampilkan sebagian pengerjaannya dalam kolase foto. Kami tidak memakai foto stok yang seolah-olah proyek kami.</p>
+    <p class="pdf-download">
+      <button type="button" class="btn" data-portofolio-pdf>Unduh portofolio (PDF)</button>
+      <span class="pdf-note">Seluruh {CASE_STUDIES.length} studi kasus dalam satu berkas PDF untuk disimpan atau dibagikan.</span>
+    </p>
     <div class="ledger">
       {CASE_STUDIES.map((cs, i) => (
-        <article class="ledger-entry">
+        <article class="ledger-entry" id={caseSlug(cs.client)}>
           <p class="ledger-num">P-{String(i + 1).padStart(2, '0')}</p>
           <h3>{cs.title}</h3>
           <div class="ledger-meta">
@@ -38,13 +47,13 @@ import { CASE_STUDIES, caseStudyPhotos } from '../data/projects';
             {caseStudyPhotos(cs).length >= 2 ? (
               <div class="photo-slot has-photo collage" data-count={caseStudyPhotos(cs).length}>
                 {caseStudyPhotos(cs).map((p) => (
-                  <img data-photo={p.key} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" />
+                  <img data-photo={p.key} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" style={photoFrameStyle(p)} />
                 ))}
-                <span class="collage-tag">Kolase {caseStudyPhotos(cs).length} pengerjaan</span>
+                <span class="collage-tag">Beberapa hasil pengerjaan kami</span>
               </div>
             ) : caseStudyPhotos(cs).length === 1 ? (
-              <div class="photo-slot has-photo">
-                <img data-photo={caseStudyPhotos(cs)[0].key} width={caseStudyPhotos(cs)[0].w} height={caseStudyPhotos(cs)[0].h} alt={caseStudyPhotos(cs)[0].alt} loading="lazy" decoding="async" />
+              <div class="photo-slot has-photo" style={singleSlotStyle(caseStudyPhotos(cs)[0])}>
+                <img data-photo={caseStudyPhotos(cs)[0].key} width={caseStudyPhotos(cs)[0].w} height={caseStudyPhotos(cs)[0].h} alt={caseStudyPhotos(cs)[0].alt} loading="lazy" decoding="async" style={singleImgStyle(caseStudyPhotos(cs)[0])} />
               </div>
             ) : (
               <div class="photo-slot" role="img" aria-label={`Foto proyek ${cs.client}, foto proyek menyusul`}>
@@ -89,18 +98,36 @@ import { CASE_STUDIES, caseStudyPhotos } from '../data/projects';
       border-radius: 2px;
       display: block;
     }
-    /* Kolase per brand: grid foto pengerjaan satu brand. Foto pertama
-       membentang dua baris pada jumlah ganjil agar grid tetap penuh. */
+    /* Kolase per brand: dua kolom foto pengerjaan satu brand. Tiap foto
+       memakai aspek bingkai mengikuti aspek aslinya (photoFrameStyle di
+       projects.ts) agar subjek signage tidak terpotong crop; tinggi
+       kolase mengikuti isi kolomnya. */
     .photo-slot.collage {
       position: relative;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-auto-rows: 1fr;
-      gap: 4px;
+      display: block;
+      aspect-ratio: auto;
+      columns: 2;
+      column-gap: 4px;
+      padding-bottom: 36px;
     }
-    .photo-slot.collage img { border-radius: 0; }
-    .photo-slot.collage[data-count="3"] img:first-child { grid-row: span 2; }
-    .photo-slot.collage[data-count="5"] img:first-child { grid-row: span 2; }
+    .photo-slot.collage img {
+      width: 100%;
+      height: auto;
+      margin: 0 0 4px;
+      break-inside: avoid;
+      border-radius: 0;
+    }
+    .pdf-download {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      margin: 16px 0 4px;
+    }
+    .pdf-note {
+      color: var(--muted, #3d5a63);
+      font-size: 0.92rem;
+    }
     .collage-tag {
       position: absolute;
       left: 8px;
@@ -116,5 +143,10 @@ import { CASE_STUDIES, caseStudyPhotos } from '../data/projects';
   </style>
 <script>
     import '../lib/photo-loader.ts';
+    import { downloadPortofolioPdf } from '../lib/portofolio-download.ts';
+
+    document.querySelectorAll('[data-portofolio-pdf]').forEach((btn) => {
+      btn.addEventListener('click', () => downloadPortofolioPdf(btn));
+    });
   </script>
 </Layout>

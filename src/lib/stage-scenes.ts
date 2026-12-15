@@ -1,15 +1,14 @@
-// Sembilan adegan produk untuk panggung one-scroll-scene beranda.
+// Sebelas adegan produk untuk panggung one-scroll-scene beranda.
 // Setiap adegan meniru aplikasi nyata dari foto proyek Talenta dengan
 // nama merek, logo, dan bentuk aslinya (izin pemilik usaha), bukan
-// teks generik. Urutan dek: tiga adegan huruf timbul lebih dulu
-// setelah intro toko (Golden Break Billiard & Cafe, lobi PT Deep
-// Digital Development, interior Raja Photo Studio), lalu totem BPJS
-// Ketenagakerjaan, papan nama DAP dan ONEDATTA CELL, papan praktik
-// Klinik Gigi Widjaja, branding toko Hannochs, neon box custom
-// Duren Story, dan neon box bulat Jonathan Dental. Adegan dibangun
-// malas (lazy) pada grupnya sendiri di offset X besar agar kamera
-// bisa terbang antar adegan dalam satu renderer yang sama dengan
-// adegan toko.
+// teks generik. Urutan dek berkelompok: neon box + totem lebih dulu
+// setelah intro toko (Duren Story, Jonathan Dental, totem BPJS,
+// Raja Photo Studio, DAP gabungan papan nama + neonbox), lalu huruf
+// timbul (Golden Break, PT Deep Digital Development, Sagara Lugina),
+// lalu lain-lain (papan praktik Klinik Gigi Widjaja, branding toko
+// Hannochs, standing sign Le Semar). Adegan dibangun malas (lazy)
+// pada grupnya sendiri di offset X besar agar kamera bisa terbang
+// antar adegan dalam satu renderer yang sama dengan adegan toko.
 
 import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js';
 import type { Font } from 'three/examples/jsm/loaders/FontLoader.js';
@@ -912,9 +911,9 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
   // --- 2. PT Deep Digital Development: logo D + huruf silver lobi ---
   defs.push({
     key: 'huruf-logo-interior',
-    focusCenter: { x: 0, y: 0.2, z: 0 },
-    focusHalf: { x: 4.2, y: 2.6, z: 1.4 },
-    az: 0.22,
+    focusCenter: { x: -0.2, y: 0.35, z: 0 },
+    focusHalf: { x: 4.4, y: 2.7, z: 1.4 },
+    az: 0.18,
     pol: 1.35,
     bg: 0x2a2118,
     buildInto(g) {
@@ -928,14 +927,14 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
 
       // Dinding slat kayu vertikal cokelat muda.
       const slatTex = canvasTexture(1024, 512, (c2, w, h) => {
-        c2.fillStyle = '#8a5f36';
+        c2.fillStyle = '#a87e52';
         c2.fillRect(0, 0, w, h);
         for (let x = 0; x < w; x += 34) {
           const grad = c2.createLinearGradient(x, 0, x + 34, 0);
-          grad.addColorStop(0, '#7a522c');
-          grad.addColorStop(0.45, '#b98a5e');
-          grad.addColorStop(0.75, '#a1764a');
-          grad.addColorStop(1, '#6e4826');
+          grad.addColorStop(0, '#96683c');
+          grad.addColorStop(0.45, '#d2a878');
+          grad.addColorStop(0.75, '#bd905f');
+          grad.addColorStop(1, '#8a5f36');
           c2.fillStyle = grad;
           c2.fillRect(x, 0, 34, h);
           c2.fillStyle = 'rgba(40,24,10,0.75)';
@@ -945,7 +944,7 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
         for (let i = 0; i < 40; i += 1) c2.fillRect((i * 67) % w, 0, 2, h);
       });
       slatTex.wrapS = THREE.RepeatWrapping;
-      slatTex.repeat.set(2, 1);
+      slatTex.repeat.set(3, 1);
       box(g, 8.6, 5.2, 0.3, std({ map: slatTex, roughness: 0.85 }), -0.5, 0.4, -0.85);
       // Panel kayu gelap di tepi kiri.
       box(g, 0.9, 5.2, 0.34, std({ color: 0x5d3d23, roughness: 0.9 }), -5.15, 0.4, -0.83);
@@ -997,26 +996,9 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
       });
       ground(g, std({ color: 0x4a3a28, roughness: 0.45, metalness: 0.1 }), 22, 12, 2.2);
 
-      // Logo D: cangkang biru, bar bawah oranye, dua piksel oranye.
-      const logoGroup = new THREE.Group();
-      logoGroup.position.set(-0.35, 1.4, -0.68);
-      logoGroup.scale.setScalar(1.12);
-      g.add(logoGroup);
-      const dShape = new THREE.Shape();
-      dShape.moveTo(-0.55, -0.7);
-      dShape.lineTo(0.06, -0.7);
-      dShape.quadraticCurveTo(0.74, -0.7, 0.74, 0);
-      dShape.quadraticCurveTo(0.74, 0.7, 0.06, 0.7);
-      dShape.lineTo(-0.55, 0.7);
-      dShape.closePath();
-      const hole = new THREE.Path();
-      hole.moveTo(-0.26, -0.41);
-      hole.lineTo(0.03, -0.41);
-      hole.quadraticCurveTo(0.44, -0.41, 0.44, 0);
-      hole.quadraticCurveTo(0.44, 0.41, 0.03, 0.41);
-      hole.lineTo(-0.26, 0.41);
-      hole.closePath();
-      dShape.holes.push(hole);
+      // Logo D dari Sculta (sculta/deep.sculta, siluet trace foto):
+      // badan biru berlubang, blok oranye bertepi diagonal, piksel
+      // oranye sedang di pita counter, piksel kecil melayang di kiri.
       const blueMat = std({
         color: 0x1d55d6,
         emissive: new THREE.Color(0x2a6ae8),
@@ -1024,37 +1006,51 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
         roughness: 0.35,
         metalness: 0.15,
       });
-      const dMesh = new THREE.Mesh(
-        new THREE.ExtrudeGeometry(dShape, { depth: 0.18, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.012, bevelSegments: 2, curveSegments: 24 }),
-        blueMat,
-      );
-      logoGroup.add(dMesh);
       const orangeMat = std({
-        color: 0xf2762e,
-        emissive: new THREE.Color(0xff8c42),
-        emissiveIntensity: 0.08,
+        color: 0xe8641e,
+        emissive: new THREE.Color(0xf2762e),
+        emissiveIntensity: 0.05,
         roughness: 0.4,
       });
-      // Bar oranye bawah: menutup kaki D dan dasar lubang tengah.
-      const barShape = new THREE.Shape();
-      barShape.moveTo(-0.55, -0.7);
-      barShape.lineTo(0.24, -0.7);
-      barShape.quadraticCurveTo(0.42, -0.52, 0.36, -0.28);
-      barShape.lineTo(-0.04, -0.16);
-      barShape.lineTo(-0.55, -0.16);
-      barShape.closePath();
-      const bar = new THREE.Mesh(
-        new THREE.ExtrudeGeometry(barShape, { depth: 0.03, bevelEnabled: false, curveSegments: 16 }),
-        orangeMat,
-      );
-      bar.position.z = 0.185;
-      logoGroup.add(bar);
-      // Dua piksel oranye melangkah ke kiri atas batang D.
-      box(logoGroup, 0.24, 0.24, 0.19, orangeMat, -0.84, -0.02, 0.09);
-      box(logoGroup, 0.15, 0.15, 0.19, orangeMat, -1.06, 0.3, 0.09);
+      const logoGroup = new THREE.Group();
+      logoGroup.position.set(-0.35, 1.5, -0.7);
+      logoGroup.scale.setScalar(1.15);
+      g.add(logoGroup);
+      void loadGlbModel('deep', async () => (await import('../data/models/deep')).DEEP_GLB_B64)
+        .then((model) => {
+          applyModelMaterials(model, { blue: blueMat, orange: orangeMat });
+          logoGroup.add(model);
+        })
+        .catch(() => {
+          // Cadangan bila GLB gagal: D ekstrusi sederhana dua warna.
+          const dShape = new THREE.Shape();
+          dShape.moveTo(-0.62, -0.7);
+          dShape.lineTo(0.2, -0.7);
+          dShape.quadraticCurveTo(0.95, -0.7, 0.95, 0);
+          dShape.quadraticCurveTo(0.95, 0.7, 0.2, 0.7);
+          dShape.lineTo(-0.62, 0.7);
+          dShape.closePath();
+          const hole = new THREE.Path();
+          hole.moveTo(-0.6, -0.3);
+          hole.lineTo(0.18, -0.3);
+          hole.quadraticCurveTo(0.58, -0.3, 0.58, 0);
+          hole.quadraticCurveTo(0.58, 0.3, 0.18, 0.3);
+          hole.lineTo(-0.6, 0.3);
+          hole.closePath();
+          dShape.holes.push(hole);
+          const dMesh = new THREE.Mesh(
+            new THREE.ExtrudeGeometry(dShape, { depth: 0.16, bevelEnabled: false, curveSegments: 24 }),
+            blueMat,
+          );
+          logoGroup.add(dMesh);
+          box(logoGroup, 0.42, 0.4, 0.16, orangeMat, -0.4, 0.04, 0.08);
+          box(logoGroup, 0.24, 0.24, 0.16, orangeMat, -0.82, 0.22, 0.08);
+          box(logoGroup, 1.1, 0.4, 0.165, orangeMat, -0.08, -0.5, 0.082);
+        });
 
-      // Huruf silver dua baris rata kiri di bawah logo, lebih kecil
-      // dari logo, dengan salinan bayangan lembut di belakang.
+      // Huruf silver dua baris rata tengah di bawah logo mengikuti
+      // foto: huruf grotesque tebal, baris kedua sedikit lebih
+      // sempit, bayangan lembut jatuh ke bawah pada slat.
       const faceMat = std({
         color: 0xd7dde2,
         emissive: new THREE.Color(0xffffff),
@@ -1063,33 +1059,29 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
         metalness: 0.85,
       });
       const sideMat = std({ color: 0x8f979e, roughness: 0.35, metalness: 0.85 });
-      const shadowMat = std({ color: 0x2a1a0c, roughness: 0.9, transparent: true, opacity: 0.5 });
+      const shadowMat = std({ color: 0x2a1a0c, roughness: 0.9, transparent: true, opacity: 0.45 });
       const fallbackMats: StdMat[] = [];
       const register = (m: StdMat): void => {
         fallbackMats.push(m);
       };
-      const noop = (): void => undefined;
-      const leftEdge = -1.6;
-      const w1 = 3.7;
-      const w2 = 3.4;
-      if (ctx.font) {
-        const sh1 = makeLetters('PT DEEP DIGITAL', w1, 0.08, shadowMat, shadowMat, noop);
-        sh1.position.set(leftEdge + w1 / 2 + 0.06, 0.12, -0.7);
-        g.add(sh1);
-        const sh2 = makeLetters('DEVELOPMENT', w2, 0.08, shadowMat, shadowMat, noop);
-        sh2.position.set(leftEdge + w2 / 2 + 0.06, -0.58, -0.7);
-        g.add(sh2);
-      }
-      const line1 = makeLetters('PT DEEP DIGITAL', w1, 0.14, faceMat, sideMat, register);
-      line1.position.set(leftEdge + w1 / 2, 0.2, -0.68);
-      g.add(line1);
-      const line2 = makeLetters('DEVELOPMENT', w2, 0.14, faceMat, sideMat, register);
-      line2.position.set(leftEdge + w2 / 2, -0.5, -0.68);
-      g.add(line2);
+      const DEEP_FONT = '700 {S}px "DejaVu Sans", Arial, sans-serif';
+      const buildDeepLine = (text: string, width: number, y: number): void => {
+        const shadow = makeContourLetters(text, DEEP_FONT, 6, width, 0.02, shadowMat, shadowMat);
+        if (shadow) {
+          shadow.position.set(-0.35 + 0.05, y - 0.07, -0.695);
+          g.add(shadow);
+        }
+        const line = makeContourLetters(text, DEEP_FONT, 6, width, 0.12, faceMat, sideMat)
+          ?? makeLetters(text, width, 0.12, faceMat, sideMat, register);
+        line.position.set(-0.35, y, -0.68);
+        g.add(line);
+      };
+      buildDeepLine('PT DEEP DIGITAL', 4.5, 0.08);
+      buildDeepLine('DEVELOPMENT', 3.55, -0.52);
       const glow = glowPlane(g, 6.5, 3.8, 0xffe0b0, -0.2, 0.55, -0.45);
       return (v) => {
-        blueMat.emissiveIntensity = 0.08 + 0.55 * v;
-        orangeMat.emissiveIntensity = 0.08 + 0.6 * v;
+        blueMat.emissiveIntensity = 0.06 + 0.4 * v;
+        orangeMat.emissiveIntensity = 0.05 + 0.35 * v;
         faceMat.emissiveIntensity = 0.04 + 0.4 * v;
         fallbackMats.forEach((m) => {
           m.emissiveIntensity = 0.5 * v;
@@ -1527,127 +1519,159 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
     },
   });
 
-  // --- 5. Papan nama DAP dan ONEDATTA CELL + lampu sorot (siang) ---
+  // --- 5. DAP gabungan: papan nama fasad + neonbox menjorok (siang) ---
   defs.push({
-    key: 'papan-nama-lampu',
-    focusCenter: { x: 0, y: 0.4, z: 0.4 },
-    focusHalf: { x: 4.6, y: 2.6, z: 1.8 },
-    az: 0.3,
+    key: 'dap-gabungan',
+    focusCenter: { x: 0.35, y: 0.5, z: 0.2 },
+    focusHalf: { x: 5.4, y: 2.7, z: 1.6 },
+    az: 0.52,
     pol: 1.32,
-    bg: 0x9fc3cf,
+    bg: 0xc7d3d6,
     buildInto(g) {
-      g.add(new THREE.HemisphereLight(0xcfe6ee, 0x4a5a52, 0.95));
-      const sun = new THREE.DirectionalLight(0xfff3da, 1.6);
-      sun.position.set(6, 9, 7);
+      g.add(new THREE.HemisphereLight(0xdfe9ec, 0x5a6058, 1.0));
+      const sun = new THREE.DirectionalLight(0xfff6e0, 1.1);
+      sun.position.set(5, 9, 7);
       g.add(sun);
 
-      // Bangunan toko kecil tepi jalan dan atap datar.
-      box(g, 9.6, 4.4, 0.6, std({ color: 0xcfc9ba, roughness: 0.95 }), 0, 0.05, -0.85);
-      box(g, 10.2, 0.18, 1.6, std({ color: 0x8a8578, roughness: 0.9 }), 0, 2.32, -0.6);
-      // Interior toko gelap dengan rak warna warni di kiri.
-      box(g, 7.4, 2.3, 0.08, std({ color: 0x1d2c33, roughness: 0.9 }), -0.3, -1.0, -0.5);
-      const shelfCols = [0xd94f3d, 0xf2b33d, 0x2a7fd1, 0x39b56a, 0xe8e4da];
-      shelfCols.forEach((col, i) => {
-        box(g, 0.34, 0.5, 0.06, std({ color: col, roughness: 0.8 }), -3.3 + i * 0.42, -0.75, -0.44);
-        box(g, 0.34, 0.4, 0.06, std({ color: shelfCols[(i + 2) % 5], roughness: 0.8 }), -3.3 + i * 0.42, -1.35, -0.44);
-      });
-      // Pilar biru toko dan etalase kaca.
-      const pillarMat = std({ color: 0x1450a0, roughness: 0.7 });
-      [-3.9, -1.2, 2.9].forEach((x) => box(g, 0.34, 2.4, 0.3, pillarMat, x, -1.0, -0.3));
-      const glassMat = std({ color: 0xbfe0ea, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.55 });
-      box(g, 2.6, 0.85, 0.5, glassMat, 1.1, -1.75, 0.15);
-      box(g, 2.7, 0.08, 0.56, std({ color: 0x1450a0, roughness: 0.7 }), 1.1, -2.16, 0.15);
-      box(g, 2.7, 0.06, 0.56, std({ color: 0xe8ecec, roughness: 0.6 }), 1.1, -1.3, 0.15);
-
-      // Papan nama dua bagian: DAP hijau dan ONEDATTA CELL putih.
-      const boardTex = canvasTexture(2048, 430, (c2, w, h) => {
-        c2.fillStyle = '#f7f7f2';
+      // Bangunan toko tepi jalan dan bukaan toko gelap di bawah.
+      box(g, 12.4, 4.8, 0.6, std({ color: 0xd8d2c2, roughness: 0.95 }), -0.3, 0.1, -1.0);
+      box(g, 12.8, 0.18, 1.7, std({ color: 0x8a8578, roughness: 0.9 }), -0.3, 2.58, -0.7);
+      box(g, 9.8, 1.9, 0.1, std({ color: 0x232d33, roughness: 0.95 }), -0.6, -1.25, -0.66);
+      const awningTex = canvasTexture(512, 96, (c2, w, h) => {
+        c2.fillStyle = '#7a6a55';
         c2.fillRect(0, 0, w, h);
-        c2.fillStyle = '#54b81e';
-        c2.fillRect(0, 0, 1024, h);
-        // Logo DAP putih: huruf D dengan daun dan panah miring.
+        for (let x = 0; x < w; x += 32) {
+          const grad = c2.createLinearGradient(x, 0, x + 32, 0);
+          grad.addColorStop(0, '#5d5040');
+          grad.addColorStop(0.5, '#9a8870');
+          grad.addColorStop(1, '#5d5040');
+          c2.fillStyle = grad;
+          c2.fillRect(x, 0, 32, h);
+        }
+      });
+      awningTex.wrapS = THREE.RepeatWrapping;
+      awningTex.repeat.set(6, 1);
+      const awning = box(g, 10.4, 0.06, 1.1, std({ map: awningTex, roughness: 0.8, metalness: 0.3 }), -0.5, -1.5, 0.0);
+      awning.rotation.x = 0.22;
+
+      // Logo DAP putih: huruf D dengan garis miring hijau.
+      const drawDapLogo = (c2: CanvasRenderingContext2D, cx: number, cy: number, s: number): void => {
         c2.save();
-        c2.translate(210, 185);
+        c2.translate(cx, cy);
         c2.fillStyle = '#ffffff';
         c2.beginPath();
-        c2.moveTo(-72, -105);
-        c2.lineTo(6, -105);
-        c2.quadraticCurveTo(96, -105, 96, 0);
-        c2.quadraticCurveTo(96, 105, 6, 105);
-        c2.lineTo(-72, 105);
+        c2.moveTo(-0.42 * s, -0.5 * s);
+        c2.lineTo(0.05 * s, -0.5 * s);
+        c2.quadraticCurveTo(0.52 * s, -0.5 * s, 0.52 * s, 0);
+        c2.quadraticCurveTo(0.52 * s, 0.5 * s, 0.05 * s, 0.5 * s);
+        c2.lineTo(-0.42 * s, 0.5 * s);
         c2.closePath();
         c2.fill();
-        c2.fillStyle = '#54b81e';
+        c2.fillStyle = '#46b41f';
         c2.beginPath();
-        c2.moveTo(-34, -62);
-        c2.lineTo(2, -62);
-        c2.quadraticCurveTo(54, -62, 54, 0);
-        c2.quadraticCurveTo(54, 62, 2, 62);
-        c2.lineTo(-34, 62);
+        c2.moveTo(-0.12 * s, -0.28 * s);
+        c2.lineTo(0.04 * s, -0.28 * s);
+        c2.quadraticCurveTo(0.3 * s, -0.28 * s, 0.3 * s, 0);
+        c2.quadraticCurveTo(0.3 * s, 0.28 * s, 0.04 * s, 0.28 * s);
+        c2.lineTo(-0.12 * s, 0.28 * s);
         c2.closePath();
         c2.fill();
         c2.fillStyle = '#ffffff';
         c2.beginPath();
-        c2.moveTo(-58, 92);
-        c2.quadraticCurveTo(20, -30, 66, -118);
-        c2.quadraticCurveTo(24, -6, -6, 96);
+        c2.moveTo(-0.3 * s, 0.44 * s);
+        c2.quadraticCurveTo(0.08 * s, -0.1 * s, 0.34 * s, -0.52 * s);
+        c2.quadraticCurveTo(0.14 * s, -0.02 * s, -0.02 * s, 0.46 * s);
         c2.closePath();
         c2.fill();
         c2.restore();
-        c2.textAlign = 'left';
-        c2.fillStyle = '#10181d';
-        c2.font = `700 196px ${FONT_STACK}`;
-        c2.fillText('DAP', 400, 238);
-        c2.font = `700 56px ${FONT_STACK}`;
-        c2.fillText('DAY DAY UP', 408, 306);
-        c2.fillRect(408, 320, 330, 10);
-        c2.font = `700 44px ${FONT_STACK}`;
-        c2.fillText('PT. ERA NATIONAL TOTALINDO', 52, 398);
-        // Panel putih ONEDATTA CELL.
-        c2.fillStyle = '#10181d';
-        c2.font = `700 138px ${FONT_STACK}`;
-        c2.fillText('ONEDATTA CELL', 1075, 168);
-        c2.font = `600 44px ${FONT_STACK}`;
-        c2.fillStyle = '#2a3438';
-        c2.fillText('TRANSFER SEMUA BANK', 1080, 232);
-        c2.fillText('MELAYANI TOP UP', 1560, 232);
-        c2.font = `700 46px ${FONT_STACK}`;
-        c2.fillText('AKSESORIES', 1080, 300);
-        // Baris ikon kecil di bawah teks panel putih.
-        for (let i = 0; i < 10; i += 1) {
-          const x = 1080 + i * 92;
-          c2.strokeStyle = '#5a6a72';
-          c2.lineWidth = 4;
-          rr(c2, x, 330, 56, 56, 10);
-          c2.stroke();
-          c2.fillStyle = '#5a6a72';
-          if (i % 3 === 0) {
+      };
+      // Ikon produk kecil (kabel, charger, ponsel) untuk strip bawah.
+      const drawProductStrip = (c2: CanvasRenderingContext2D, x0: number, y0: number, cell: number, n: number): void => {
+        for (let i = 0; i < n; i += 1) {
+          const x = x0 + i * cell;
+          c2.strokeStyle = 'rgba(20,30,20,0.35)';
+          c2.lineWidth = 2;
+          c2.strokeRect(x, y0, cell - 8, cell - 8);
+          c2.fillStyle = '#2a3438';
+          if (i % 4 === 0) {
+            c2.fillRect(x + cell * 0.3, y0 + cell * 0.18, cell * 0.34, cell * 0.6);
+            c2.fillStyle = '#8fd0ff';
+            c2.fillRect(x + cell * 0.36, y0 + cell * 0.26, cell * 0.22, cell * 0.34);
+          } else if (i % 4 === 1) {
             c2.beginPath();
-            c2.arc(x + 28, 358, 13, 0, Math.PI * 2);
+            c2.arc(x + cell * 0.42, y0 + cell * 0.45, cell * 0.2, 0, Math.PI * 2);
             c2.fill();
-          } else if (i % 3 === 1) {
-            c2.fillRect(x + 14, 344, 28, 28);
+            c2.strokeStyle = '#2a3438';
+            c2.lineWidth = 5;
+            c2.beginPath();
+            c2.arc(x + cell * 0.42, y0 + cell * 0.45, cell * 0.3, 0.4, 2.6);
+            c2.stroke();
+          } else if (i % 4 === 2) {
+            c2.fillRect(x + cell * 0.2, y0 + cell * 0.3, cell * 0.5, cell * 0.4);
+            c2.fillStyle = '#f2b33d';
+            c2.fillRect(x + cell * 0.28, y0 + cell * 0.38, cell * 0.34, cell * 0.12);
           } else {
             c2.beginPath();
-            c2.moveTo(x + 28, 342);
-            c2.lineTo(x + 44, 372);
-            c2.lineTo(x + 12, 372);
-            c2.closePath();
+            c2.arc(x + cell * 0.42, y0 + cell * 0.42, cell * 0.24, 0, Math.PI * 2);
+            c2.fillStyle = ['#d94f3d', '#2a7fd1', '#39b56a'][i % 3];
+            c2.fill();
+            c2.fillStyle = '#ffffff';
+            c2.beginPath();
+            c2.arc(x + cell * 0.42, y0 + cell * 0.42, cell * 0.11, 0, Math.PI * 2);
             c2.fill();
           }
         }
+      };
+
+      // Papan nama fasad hijau besar: DAP DAY DAY UP dan ALUNK CELL.
+      const fasciaTex = canvasTexture(2048, 420, (c2, w, h) => {
+        c2.fillStyle = '#46b41f';
+        c2.fillRect(0, 0, w, h);
+        drawDapLogo(c2, 215, 195, 330);
+        c2.textAlign = 'left';
+        c2.fillStyle = '#10181d';
+        c2.font = `700 205px ${FONT_STACK}`;
+        c2.fillText('DAP', 430, 248);
+        c2.font = `700 58px ${FONT_STACK}`;
+        c2.fillText('D A Y   D A Y   U P', 438, 322);
+        c2.fillRect(438, 338, 360, 12);
+        // Badge putih bertepi gelombang untuk ALUNK CELL.
+        c2.fillStyle = '#ffffff';
+        c2.beginPath();
+        const bx = 1050;
+        const bw = 940;
+        const by = 58;
+        const bh = 168;
+        const scallop = 47;
+        c2.moveTo(bx, by + scallop * 0.5);
+        for (let x = bx; x < bx + bw; x += scallop) {
+          c2.arc(x + scallop / 2, by + scallop * 0.5, scallop / 2, Math.PI, 0, false);
+        }
+        c2.lineTo(bx + bw, by + bh - scallop * 0.5);
+        for (let x = bx + bw; x > bx; x -= scallop) {
+          c2.arc(x - scallop / 2, by + bh - scallop * 0.5, scallop / 2, 0, Math.PI, false);
+        }
+        c2.closePath();
+        c2.fill();
+        c2.fillStyle = '#10181d';
+        c2.textAlign = 'center';
+        c2.font = `700 122px ${FONT_STACK}`;
+        c2.fillText('ALUNK CELL', bx + bw / 2, by + 122);
+        c2.fillStyle = '#f4f6f0';
+        c2.fillRect(bx + 8, 252, bw - 16, 138);
+        drawProductStrip(c2, bx + 24, 262, 118, 7);
       });
-      const boardMat = std({
-        map: boardTex,
-        emissiveMap: boardTex,
+      const fasciaMat = std({
+        map: fasciaTex,
+        emissiveMap: fasciaTex,
         emissive: new THREE.Color(0xffffff),
         emissiveIntensity: 0.04,
         roughness: 0.6,
       });
-      box(g, 8.6, 1.72, 0.14, std({ color: 0x2b3a40, roughness: 0.8 }), 0, 1.45, -0.42);
-      plane(g, 8.42, 1.64, boardMat, 0, 1.45, -0.34);
+      box(g, 9.4, 1.95, 0.16, std({ color: 0x2b3a40, roughness: 0.8 }), -0.5, 1.55, -0.42);
+      plane(g, 9.25, 1.82, fasciaMat, -0.5, 1.55, -0.33);
 
-      // Dua lampu sorot di atas papan mengarah ke papan.
+      // Empat lampu sorot di atas papan nama.
       const fixtureMat = std({
         color: 0x2b3a40,
         emissive: new THREE.Color(0xffd9a0),
@@ -1656,107 +1680,157 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
         metalness: 0.4,
       });
       const spots: InstanceType<typeof THREE.SpotLight>[] = [];
-      [-2.3, 2.3].forEach((x) => {
-        box(g, 0.08, 0.5, 0.08, std({ color: 0x2b3a40, roughness: 0.6, metalness: 0.4 }), x, 2.55, -0.25);
-        const head = box(g, 0.36, 0.2, 0.28, fixtureMat, x, 2.84, -0.08);
-        head.rotation.x = 0.5;
-        const spot = new THREE.SpotLight(0xffe2b0, 0, 14, 0.55, 0.6, 1.2);
-        spot.position.set(x, 2.84, 0.12);
-        spot.target.position.set(x * 0.85, 1.35, -0.35);
-        g.add(spot);
-        g.add(spot.target);
-        spots.push(spot);
+      [-3.9, -1.4, 1.1, 3.4].forEach((x, i) => {
+        strut(g, x, 2.5, -0.45, x, 2.95, -0.2, 0.035, std({ color: 0x2b3a40, roughness: 0.6, metalness: 0.4 }));
+        const head = box(g, 0.34, 0.18, 0.26, fixtureMat, x, 3.0, -0.12);
+        head.rotation.x = 0.55;
+        if (i % 2 === 0) {
+          const spot = new THREE.SpotLight(0xffe2b0, 0, 14, 0.6, 0.6, 1.2);
+          spot.position.set(x, 3.0, 0.05);
+          spot.target.position.set(x * 0.9, 1.4, -0.35);
+          g.add(spot);
+          g.add(spot.target);
+          spots.push(spot);
+        }
       });
 
-      // Spanduk putih ungu di bawah papan dan spanduk samping.
-      const bannerTex = canvasTexture(1600, 360, (c2, w, h) => {
-        const grad = c2.createLinearGradient(0, 0, w, 0);
-        grad.addColorStop(0, '#f4f0ff');
-        grad.addColorStop(0.6, '#e6dcff');
-        grad.addColorStop(1, '#d5c2ff');
+      // Neonbox hijau menjorok tegak lurus fasad di ujung kanan,
+      // dua sisi, pada tiang yang sama: pekerjaan kedua di lokasi ini.
+      const neonTex = canvasTexture(512, 1280, (c2, w, h) => {
+        c2.fillStyle = '#46b41f';
+        c2.fillRect(0, 0, w, h);
+        drawDapLogo(c2, 150, 150, 230);
+        c2.fillStyle = '#ffffff';
+        c2.font = `700 118px ${FONT_STACK}`;
+        c2.textAlign = 'left';
+        c2.fillText('DAP', 285, 190);
+        c2.font = `600 34px ${FONT_STACK}`;
+        c2.fillText('DAY DAY UP', 290, 238);
+        c2.fillStyle = '#10181d';
+        rr(c2, 36, 320, w - 72, 96, 48);
+        c2.fill();
+        c2.fillStyle = '#ffffff';
+        c2.textAlign = 'center';
+        c2.font = `700 62px ${FONT_STACK}`;
+        c2.fillText('ALUNK CELL', w / 2, 384);
+        c2.fillStyle = '#f4f6f0';
+        c2.fillRect(36, 470, w - 72, 330);
+        drawProductStrip(c2, 56, 500, 104, 4);
+        drawProductStrip(c2, 56, 640, 104, 4);
+        c2.fillStyle = '#f4f6f0';
+        c2.fillRect(36, 850, w - 72, 300);
+        drawProductStrip(c2, 56, 880, 104, 4);
+        drawProductStrip(c2, 56, 1020, 104, 4);
+      });
+      const neonFaceMat = std({
+        map: neonTex,
+        emissiveMap: neonTex,
+        emissive: new THREE.Color(0xffffff),
+        emissiveIntensity: 0.15,
+        roughness: 0.55,
+      });
+      const neonSideMat = std({
+        color: 0x3da31c,
+        emissive: new THREE.Color(0x54c92a),
+        emissiveIntensity: 0.1,
+        roughness: 0.55,
+      });
+      const poleMat = std({ color: 0x3a464c, roughness: 0.55, metalness: 0.5 });
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 5.4, 10), poleMat);
+      pole.position.set(4.95, GROUND_Y + 2.7, 0.05);
+      g.add(pole);
+      box(g, 0.24, 2.95, 1.18, neonSideMat, 4.95, 1.5, 0.42);
+      const neonFaceR = plane(g, 1.1, 2.86, neonFaceMat, 5.08, 1.5, 0.42);
+      neonFaceR.rotation.y = Math.PI / 2;
+      const neonFaceL = plane(g, 1.1, 2.86, neonFaceMat, 4.82, 1.5, 0.42);
+      neonFaceL.rotation.y = -Math.PI / 2;
+      strut(g, 4.95, 2.6, 0.1, 4.2, 2.3, -0.3, 0.03, poleMat);
+      strut(g, 4.95, 0.4, 0.1, 4.2, 0.7, -0.3, 0.03, poleMat);
+      const neonGlow = glowPlane(g, 3.4, 4.4, 0x7ee85a, 5.2, 1.5, 1.4);
+
+      // Spanduk BNI agen46 di tengah dan spanduk depot di kiri.
+      const bniTex = canvasTexture(1400, 420, (c2, w, h) => {
+        c2.fillStyle = '#ffffff';
+        c2.fillRect(0, 0, w, h);
+        c2.fillStyle = '#d22630';
+        c2.fillRect(0, 0, w, 108);
+        c2.fillStyle = '#ffffff';
+        c2.textAlign = 'center';
+        c2.font = `700 74px ${FONT_STACK}`;
+        c2.fillText('BNI agen46', w / 2, 76);
+        const cols = ['LAKU PANDAI', 'PEMBAYARAN', 'PEMBELIAN', 'LAYANAN DIGITAL'];
+        cols.forEach((col, i) => {
+          const x = 40 + i * 340;
+          c2.fillStyle = '#1450a0';
+          c2.fillRect(x, 140, 300, 44);
+          c2.fillStyle = '#ffffff';
+          c2.font = `700 34px ${FONT_STACK}`;
+          c2.fillText(col, x + 150, 173);
+          c2.fillStyle = '#5a6a72';
+          for (let r = 0; r < 5; r += 1) c2.fillRect(x + 12, 210 + r * 36, 220 - r * 18, 13);
+        });
+        c2.fillStyle = '#1450a0';
+        c2.fillRect(0, h - 34, w, 34);
+      });
+      plane(g, 6.6, 1.95, std({ map: bniTex, roughness: 0.85, side: THREE.DoubleSide }), 0.7, -0.35, -0.28);
+      const depotTex = canvasTexture(760, 420, (c2, w, h) => {
+        const grad = c2.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#bfe6f2');
+        grad.addColorStop(1, '#e8f6fa');
         c2.fillStyle = grad;
         c2.fillRect(0, 0, w, h);
         c2.textAlign = 'center';
-        c2.fillStyle = '#3a2a8c';
-        c2.font = `700 118px ${FONT_STACK}`;
-        c2.fillText('KINI INTERNETAN', w / 2, 140);
-        c2.font = `700 124px ${FONT_STACK}`;
-        c2.fillText('LEBIH CEPAT DAN STABIL!', w / 2, 278);
-        c2.fillStyle = '#6a4ad1';
-        rr(c2, w / 2 - 190, 300, 380, 44, 22);
-        c2.fill();
-        c2.fillStyle = '#ffffff';
-        c2.font = `700 32px ${FONT_STACK}`;
-        c2.fillText('COBA SEKARANG', w / 2, 333);
+        c2.fillStyle = '#d22630';
+        c2.font = `700 86px ${FONT_STACK}`;
+        c2.fillText('DEPOT ISI ULANG', w / 2, 110);
+        c2.fillStyle = '#1450a0';
+        c2.font = `italic 700 64px Georgia, serif`;
+        c2.fillText('(Alunk water)', w / 2, 200);
+        c2.fillStyle = '#5a6a72';
+        for (let r = 0; r < 4; r += 1) c2.fillRect(90, 250 + r * 36, w - 180 - r * 40, 13);
       });
-      const banner = plane(g, 6.4, 1.05, std({ map: bannerTex, roughness: 0.85, side: THREE.DoubleSide }), 0.4, 0.32, 0.05);
-      banner.rotation.x = 0.06;
-      const sideBannerTex = canvasTexture(420, 560, (c2, w, h) => {
-        c2.fillStyle = '#f7f7f2';
-        c2.fillRect(0, 0, w, h);
-        c2.textAlign = 'center';
-        c2.fillStyle = '#10181d';
-        c2.font = `700 96px ${FONT_STACK}`;
-        c2.fillText('ONE DATA', w / 2, 220);
-        c2.fillText('CELL', w / 2, 330);
-      });
-      const sideBanner = plane(g, 1.15, 1.55, std({ map: sideBannerTex, roughness: 0.85, side: THREE.DoubleSide }), -4.05, -0.35, 0.1);
-      sideBanner.rotation.y = 0.35;
+      const depot = plane(g, 3.3, 1.82, std({ map: depotTex, roughness: 0.85, side: THREE.DoubleSide }), -4.15, -0.35, -0.2);
+      depot.rotation.y = 0.08;
 
-      // Jalan aspal bergaris putus, trotoar, tiang listrik dan kabel.
-      ground(g, std({ color: 0x4a4f52, roughness: 1 }), 30, 16, 4.5);
-      box(g, 30, 0.12, 2.4, std({ color: 0x9aa0a2, roughness: 0.95 }), 0, GROUND_Y + 0.06, 1.0);
-      const dashMat = std({ color: 0xe8ecec, roughness: 0.9 });
-      [-7, -3.5, 0, 3.5, 7].forEach((x) => box(g, 1.5, 0.015, 0.17, dashMat, x, GROUND_Y + 0.012, 5.0));
-      const poleMat = std({ color: 0x5a4a38, roughness: 0.9 });
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 6.4, 8), poleMat);
-      pole.position.set(1.6, GROUND_Y + 3.2, -1.9);
-      g.add(pole);
-      box(g, 1.7, 0.09, 0.09, poleMat, 1.6, GROUND_Y + 6.0, -1.9);
-      box(g, 1.3, 0.09, 0.09, poleMat, 1.6, GROUND_Y + 5.45, -1.9);
-      const cableMat = std({ color: 0x1c2226, roughness: 0.8 });
-      [-0.7, -0.25, 0.25, 0.7].forEach((off) => {
-        const curve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(1.6 + off, GROUND_Y + 6.05, -1.9),
-          new THREE.Vector3(-2.5 + off, GROUND_Y + 5.1, -1.2),
-          new THREE.Vector3(-7 + off, GROUND_Y + 5.5, -0.8),
-          new THREE.Vector3(-11 + off, GROUND_Y + 6.0, -0.6),
-        ]);
-        g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.016, 5), cableMat));
-        const curve2 = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(1.6 + off, GROUND_Y + 6.05, -1.9),
-          new THREE.Vector3(5.5 + off, GROUND_Y + 5.2, -1.4),
-          new THREE.Vector3(9.5 + off, GROUND_Y + 5.6, -1.2),
-          new THREE.Vector3(13 + off, GROUND_Y + 6.1, -1.0),
-        ]);
-        g.add(new THREE.Mesh(new THREE.TubeGeometry(curve2, 20, 0.016, 5), cableMat));
-      });
-      // Tanaman daun pisang hijau di kanan toko.
-      const leafMat = std({ color: 0x2e8b46, roughness: 1, side: THREE.DoubleSide });
-      const leafMat2 = std({ color: 0x46b45e, roughness: 1, side: THREE.DoubleSide });
-      const trunkMat = std({ color: 0x5a7d3a, roughness: 1 });
-      [[5.2, -0.4], [6.1, 0.3], [5.6, 0.9]].forEach(([x, z], pi) => {
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 1.7, 8), trunkMat);
-        trunk.position.set(x, GROUND_Y + 0.85, z);
-        g.add(trunk);
-        for (let i = 0; i < 6; i += 1) {
-          const a = (i / 6) * Math.PI * 2 + pi;
-          leaf(g, i % 2 ? leafMat2 : leafMat, 1.5, x + Math.cos(a) * 0.55, GROUND_Y + 1.95 + (i % 3) * 0.12, z + Math.sin(a) * 0.4, Math.cos(a) * 0.9, a);
+      // Atap genteng tetangga kanan, jalan, dan kabel listrik atas.
+      const tileTex = canvasTexture(512, 256, (c2, w, h) => {
+        c2.fillStyle = '#a8542e';
+        c2.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 42) {
+          for (let x = 0; x < w; x += 42) {
+            c2.fillStyle = (x + y) % 84 ? '#b85f36' : '#9c4c28';
+            c2.beginPath();
+            c2.arc(x + 21, y + 42, 21, Math.PI, 0);
+            c2.fill();
+          }
         }
       });
-      const bushMat = std({ color: 0x3f9142, roughness: 1 });
-      [[4.6, 1.3], [6.8, 1.1]].forEach(([x, z]) => {
-        const bush = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), bushMat);
-        bush.position.set(x, GROUND_Y + 0.4, z);
-        bush.scale.y = 0.7;
-        g.add(bush);
+      tileTex.wrapS = THREE.RepeatWrapping;
+      tileTex.repeat.set(3, 1);
+      const roof = box(g, 4.6, 0.1, 2.6, std({ map: tileTex, roughness: 0.9 }), 7.6, -0.7, -0.9);
+      roof.rotation.z = -0.32;
+      roof.rotation.x = 0.15;
+      ground(g, std({ color: 0x565c5e, roughness: 1 }), 30, 16, 4.5);
+      box(g, 30, 0.12, 2.2, std({ color: 0x9aa0a2, roughness: 0.95 }), 0, GROUND_Y + 0.06, 1.2);
+      const cableMat = std({ color: 0x1c2226, roughness: 0.8 });
+      [3.9, 4.25, 4.6].forEach((y0, i) => {
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-11, y0 + 0.4, -1.6 - i * 0.15),
+          new THREE.Vector3(-3, y0 - 0.25, -1.4 - i * 0.15),
+          new THREE.Vector3(4, y0 - 0.1, -1.5 - i * 0.15),
+          new THREE.Vector3(12, y0 + 0.5, -1.7 - i * 0.15),
+        ]);
+        g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.018, 5), cableMat));
       });
       return (v) => {
         spots.forEach((s) => {
           s.intensity = 26 * v;
         });
         fixtureMat.emissiveIntensity = 1.6 * v;
-        boardMat.emissiveIntensity = 0.04 + 0.22 * v;
+        fasciaMat.emissiveIntensity = 0.04 + 0.2 * v;
+        neonFaceMat.emissiveIntensity = 0.15 + 1.15 * v;
+        neonSideMat.emissiveIntensity = 0.1 + 0.8 * v;
+        neonGlow.opacity = 0.3 * v;
       };
     },
   });
@@ -1843,56 +1917,69 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
       strut(g, 0, GROUND_Y + 1.15, 0, -0.95, 0.12, 0, 0.03, poleMat);
       strut(g, 0, GROUND_Y + 1.15, 0, 0.95, 0.12, 0, 0.03, poleMat);
 
-      const panelTex = canvasTexture(1024, 800, (c2, w, h) => {
+      const panelTex = canvasTexture(1600, 1250, (c2, w, h) => {
         c2.fillStyle = '#f8f9f7';
         c2.fillRect(0, 0, w, h);
-        // Kiri atas: logo gigi teal, nama klinik, jam dan telepon.
-        drawTooth(c2, 105, 120, 150, '#1d9db4');
-        drawTooth(c2, 105, 120, 96, '#f8f9f7');
-        drawTooth(c2, 105, 118, 62, '#37b8cc');
+        // Empat bidang panel (2x2) dengan margin dalam: setiap baris
+        // teks dipaskan ke lebar bidangnya agar tidak pernah keluar
+        // melewati pembagi tengah atau bingkai.
+        const fit = (text: string, weight: number, size: number, maxW: number): void => {
+          c2.font = `${weight} ${size}px ${FONT_STACK}`;
+          const tw = c2.measureText(text).width;
+          if (tw > maxW) c2.font = `${weight} ${Math.floor(size * (maxW / tw))}px ${FONT_STACK}`;
+        };
+        const fx = 64; // tepi kiri bidang kiri
+        const fw = w / 2 - 128; // lebar isi bidang
+        const rx = w / 2 + 64; // tepi kiri bidang kanan
+        // Kiri atas: logo gigi, nama klinik, izin, jam, telepon.
+        drawTooth(c2, fx + 78, 150, 210, '#1d9db4');
+        drawTooth(c2, fx + 78, 150, 132, '#f8f9f7');
+        drawTooth(c2, fx + 78, 148, 84, '#37b8cc');
         c2.textAlign = 'left';
         c2.fillStyle = '#14424e';
-        c2.font = `600 52px ${FONT_STACK}`;
-        c2.fillText('Klinik GIGI', 195, 108);
+        fit('Klinik GIGI', 600, 64, fw - 190);
+        c2.fillText('Klinik GIGI', fx + 185, 118);
         c2.fillStyle = '#c2272d';
-        c2.font = SCRIPT_FONT;
-        c2.fillText('Widjaja', 190, 222);
+        c2.font = 'italic 700 108px "Segoe Script", "Brush Script MT", Georgia, serif';
+        const scriptW = c2.measureText('Widjaja').width;
+        if (scriptW > fw - 185) {
+          c2.font = `italic 700 ${Math.floor(108 * ((fw - 185) / scriptW))}px "Segoe Script", "Brush Script MT", Georgia, serif`;
+        }
+        c2.fillText('Widjaja', fx + 180, 238);
         c2.fillStyle = '#14424e';
-        c2.font = `500 27px ${FONT_STACK}`;
-        c2.fillText('IZIN KLINIK NO : 060122004040640005', 44, 282);
-        c2.font = `700 40px ${FONT_STACK}`;
-        c2.fillText("SENIN - JUM'AT", 44, 330);
-        c2.font = `600 38px ${FONT_STACK}`;
-        c2.fillText('Pukul : 09.00 - 20.00 WIB', 44, 378);
-        c2.font = `700 40px ${FONT_STACK}`;
-        c2.fillText('0877 1121 9191', 44, 426);
-        // Kanan atas dan kanan bawah: nama dokter dan baris SIP kecil.
-        c2.fillStyle = '#14181c';
-        c2.font = `700 58px ${FONT_STACK}`;
-        c2.fillText('Drg. Rudyanto', 545, 140);
-        c2.fillText('Widjaja', 545, 206);
-        c2.fillStyle = '#5a6a72';
-        c2.font = `500 26px ${FONT_STACK}`;
-        c2.fillText('SIPDG : 446.9/46/IV/SIPDG.SCC/DPMPTSP/2024', 545, 252);
-        c2.fillStyle = '#14181c';
-        c2.font = `700 58px ${FONT_STACK}`;
-        c2.fillText('Drg. Christian', 545, 545);
-        c2.fillText('Dewanto', 545, 611);
-        c2.fillStyle = '#5a6a72';
-        c2.font = `500 26px ${FONT_STACK}`;
-        c2.fillText('SIPDG : 446.9/46/IV/SIPDG.SCC/DPMPTSP/2024', 545, 657);
-        // Kiri bawah: panel terang nyaris kosong.
+        fit('IZIN KLINIK NO : 060122004040640005', 500, 34, fw);
+        c2.fillText('IZIN KLINIK NO : 060122004040640005', fx, 350);
+        fit("SENIN - JUM'AT", 700, 52, fw);
+        c2.fillText("SENIN - JUM'AT", fx, 420);
+        fit('Pukul : 09.00 - 20.00 WIB', 600, 48, fw);
+        c2.fillText('Pukul : 09.00 - 20.00 WIB', fx, 482);
+        fit('0877 1121 9191', 700, 52, fw);
+        c2.fillText('0877 1121 9191', fx, 548);
+        // Kanan atas dan kanan bawah: nama dokter satu baris dan
+        // baris SIP kecil di bawahnya, semua di dalam bidang kanan.
+        const doctor = (name: string, y: number): void => {
+          c2.fillStyle = '#14181c';
+          fit(name, 700, 62, fw);
+          c2.fillText(name, rx, y);
+          c2.fillStyle = '#5a6a72';
+          fit('SIPDG : 446.9/46/IV/SIPDG.SCC/DPMPTSP/2024', 500, 30, fw);
+          c2.fillText('SIPDG : 446.9/46/IV/SIPDG.SCC/DPMPTSP/2024', rx, y + 58);
+        };
+        doctor('Drg. Rudyanto Widjaja', 190);
+        doctor('Drg. Christian Dewanto', h / 2 + 190);
+        // Kiri bawah: bidang terang nyaris kosong seperti foto.
         c2.fillStyle = '#eef0ec';
-        c2.fillRect(28, h / 2 + 24, w / 2 - 56, h / 2 - 48);
-        // Bingkai silver dan pembagi tengah.
+        c2.fillRect(fx, h / 2 + 48, fw, h / 2 - 96);
+        // Bingkai silver dan pembagi tengah digambar terakhir agar
+        // bersih menimpa tepi bidang.
         c2.strokeStyle = '#9aa5a8';
-        c2.lineWidth = 10;
-        c2.strokeRect(8, 8, w - 16, h - 16);
+        c2.lineWidth = 12;
+        c2.strokeRect(10, 10, w - 20, h - 20);
         c2.beginPath();
-        c2.moveTo(w / 2, 8);
-        c2.lineTo(w / 2, h - 8);
-        c2.moveTo(8, h / 2);
-        c2.lineTo(w - 8, h / 2);
+        c2.moveTo(w / 2, 10);
+        c2.lineTo(w / 2, h - 10);
+        c2.moveTo(10, h / 2);
+        c2.lineTo(w - 10, h / 2);
         c2.stroke();
       });
       const panelMat = std({
@@ -2444,6 +2531,360 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
       };
     },
   });
+
+
+  // --- 10. Sagara Lugina: huruf stainless cermin + logo backlit ---
+  defs.push({
+    key: 'sagara-lugina',
+    focusCenter: { x: 0, y: 0.35, z: 0 },
+    focusHalf: { x: 4.3, y: 2.5, z: 1.3 },
+    az: 0.16,
+    pol: 1.34,
+    bg: 0x241e1c,
+    buildInto(g) {
+      g.add(new THREE.HemisphereLight(0xf2e8dc, 0x241a14, 0.5));
+      const spot = new THREE.PointLight(0xfff1d8, 3.2, 14, 1.7);
+      spot.position.set(2.6, 2.6, 3.0);
+      g.add(spot);
+      const backLight = new THREE.PointLight(0xdceeff, 0, 9, 1.6);
+      backLight.position.set(0, 0.5, -0.35);
+      g.add(backLight);
+
+      // Dinding interior gelap cokelat abu dan lantai gelap.
+      box(g, 11.4, 5.8, 0.3, std({ color: 0x3a3230, roughness: 0.95 }), 0, 0.4, -0.95);
+      box(g, 11.4, 0.16, 3.4, std({ color: 0x2c2624, roughness: 0.95 }), 0, 3.35, 0.5);
+      ground(g, std({ color: 0x2e2a28, roughness: 0.4, metalness: 0.1 }), 24, 12, 2.4);
+      // Plakat kecil di dinding kanan dan kusen pintu kayu.
+      box(g, 0.55, 0.42, 0.05, std({ color: 0xd8d2c8, roughness: 0.6 }), 4.35, 0.85, -0.78);
+      box(g, 0.4, 0.28, 0.06, std({ color: 0x2a3438, roughness: 0.5 }), 4.35, 0.85, -0.76);
+      box(g, 0.14, 3.4, 0.3, std({ color: 0x5d3d23, roughness: 0.8 }), 5.55, -0.5, -0.8);
+      box(g, 0.14, 3.4, 0.3, std({ color: 0x5d3d23, roughness: 0.8 }), 6.6, -0.5, -0.8);
+      box(g, 1.2, 0.14, 0.3, std({ color: 0x5d3d23, roughness: 0.8 }), 6.07, 1.27, -0.8);
+
+      // Material stainless cermin dan lapisan halo backlit putih.
+      const mirrorMat = std({
+        color: 0x7e8890,
+        emissive: new THREE.Color(0x5a6a76),
+        emissiveIntensity: 0.05,
+        roughness: 0.2,
+        metalness: 0.9,
+      });
+      const mirrorSide = std({ color: 0x9aa4ac, roughness: 0.25, metalness: 0.9 });
+      const haloMat = std({
+        color: 0xffffff,
+        emissive: new THREE.Color(0xeaf6ff),
+        emissiveIntensity: 0.15,
+        roughness: 0.6,
+      });
+
+      // Logo mark dari Sculta (sculta/sagara.sculta) dengan siluet
+      // halo putih sedikit lebih besar di belakangnya.
+      const MARK_OUTLINE: Array<[number, number]> = [[-1.02, 1.10], [1.02, 1.10], [1.02, 0.92], [0.64, 0.92], [0.64, 0.52], [2.90, 0.52], [2.90, 0.30], [2.70, 0.30], [2.70, -0.55], [2.48, -0.55], [2.48, 0.30], [0.64, 0.30], [0.64, -0.70], [0.38, -0.70], [0.38, 0.30], [-0.38, 0.30], [-0.38, -0.70], [-0.64, -0.70], [-0.64, 0.30], [-2.48, 0.30], [-2.48, -0.55], [-2.70, -0.55], [-2.70, 0.30], [-2.90, 0.30], [-2.90, 0.52], [-0.64, 0.52], [-0.64, 0.92], [-1.02, 0.92]];
+      const markShape = new THREE.Shape();
+      MARK_OUTLINE.forEach(([x, y], i) => {
+        if (i === 0) markShape.moveTo(x, y);
+        else markShape.lineTo(x, y);
+      });
+      markShape.closePath();
+      const markHalo = new THREE.Mesh(new THREE.ShapeGeometry(markShape), haloMat);
+      markHalo.scale.set(1.02, 1.04, 1);
+      markHalo.position.set(0, 1.5, -0.79);
+      g.add(markHalo);
+      // Halo untuk enam pilar gantung yang terpisah dari balok.
+      [2.15, 1.75, 1.35, -1.35, -1.75, -2.15].forEach((x) => {
+        plane(g, 0.3, 0.88, haloMat, x, 1.34, -0.79);
+      });
+      const markGroup = new THREE.Group();
+      markGroup.position.set(0, 1.7, -0.78);
+      g.add(markGroup);
+      void loadGlbModel('sagara', async () => (await import('../data/models/sagara')).SAGARA_GLB_B64)
+        .then((model) => {
+          applyModelMaterials(model, { mirror: mirrorMat });
+          markGroup.add(model);
+        })
+        .catch(() => {
+          const fallback = new THREE.Mesh(
+            new THREE.ExtrudeGeometry(markShape, { depth: 0.14, bevelEnabled: false }),
+            mirrorMat,
+          );
+          fallback.position.y = -0.2;
+          markGroup.add(fallback);
+        });
+
+      // Huruf SAGARA LUGINA serif cermin dengan halo backlit: lapisan
+      // putih sedikit lebih besar di belakang huruf cermin.
+      const fallbackMats: StdMat[] = [];
+      const register = (m: StdMat): void => {
+        fallbackMats.push(m);
+      };
+      const SERIF_FONT = '700 {S}px Georgia, "Times New Roman", serif';
+      const SANS_FONT = '700 {S}px "DejaVu Sans", Arial, sans-serif';
+      const buildBacklit = (text: string, font: string, width: number, y: number): void => {
+        const halo = makeContourLetters(text, font, 12, width * 1.02, 0.02, haloMat, haloMat);
+        if (halo) {
+          halo.position.set(0, y, -0.795);
+          g.add(halo);
+        }
+        const line = makeContourLetters(text, font, 4, width, 0.12, mirrorMat, mirrorSide)
+          ?? makeLetters(text, width, 0.12, mirrorMat, mirrorSide, register);
+        line.position.set(0, y, -0.76);
+        g.add(line);
+      };
+      buildBacklit('SAGARA LUGINA', SERIF_FONT, 6.6, 0.05);
+      buildBacklit('FUNCTION HALL', SANS_FONT, 3.7, -0.62);
+      const glow = glowPlane(g, 9.5, 4.6, 0xcfe8ff, 0, 0.6, -0.55);
+      return (v) => {
+        haloMat.emissiveIntensity = 0.15 + 2.2 * v;
+        mirrorMat.emissiveIntensity = 0.05 + 0.15 * v;
+        fallbackMats.forEach((m) => {
+          m.emissiveIntensity = 0.7 * v;
+        });
+        backLight.intensity = 7 * v;
+        glow.opacity = 0.4 * v;
+      };
+    },
+  });
+
+  // --- 11. Le Semar: standing sign papan petunjuk hotel (siang) ---
+  defs.push({
+    key: 'standing-sign',
+    focusCenter: { x: 0, y: -0.1, z: 0.2 },
+    focusHalf: { x: 2.1, y: 2.3, z: 1.5 },
+    az: 0.22,
+    pol: 1.3,
+    bg: 0xbdd3da,
+    buildInto(g) {
+      g.add(new THREE.HemisphereLight(0xeaf4f8, 0x5a6a52, 1.0));
+      const sun = new THREE.DirectionalLight(0xfff3da, 1.5);
+      sun.position.set(-6, 9, 7);
+      g.add(sun);
+
+      // Halaman hotel: paving batu abu di depan, petak batu berumput
+      // di belakang, dinding putih dan kolam di kejauhan.
+      const slabTex = canvasTexture(512, 512, (c2, w, h) => {
+        c2.fillStyle = '#8f969c';
+        c2.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 128) {
+          for (let x = 0; x < w; x += 128) {
+            const shade = 138 + ((x + y) % 3) * 10;
+            c2.fillStyle = `rgb(${shade},${shade + 4},${shade + 8})`;
+            c2.fillRect(x + 3, y + 3, 122, 122);
+          }
+        }
+      });
+      slabTex.wrapS = THREE.RepeatWrapping;
+      slabTex.wrapT = THREE.RepeatWrapping;
+      slabTex.repeat.set(5, 3);
+      ground(g, std({ map: slabTex, roughness: 0.95 }), 28, 9, 5.2);
+      const paverTex = canvasTexture(512, 512, (c2, w, h) => {
+        c2.fillStyle = '#5d7d3a';
+        c2.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 128) {
+          for (let x = 0; x < w; x += 128) {
+            c2.fillStyle = '#d9b48f';
+            c2.fillRect(x + 9, y + 9, 110, 110);
+            c2.fillStyle = 'rgba(120,90,60,0.25)';
+            c2.fillRect(x + 9, y + 100, 110, 19);
+          }
+        }
+      });
+      paverTex.wrapS = THREE.RepeatWrapping;
+      paverTex.wrapT = THREE.RepeatWrapping;
+      paverTex.repeat.set(4, 2);
+      const paver = new THREE.Mesh(new THREE.PlaneGeometry(28, 8), std({ map: paverTex, roughness: 0.95 }));
+      paver.rotation.x = -Math.PI / 2;
+      paver.position.set(0, GROUND_Y + 0.01, -2.6);
+      g.add(paver);
+      box(g, 16, 1.5, 0.3, std({ color: 0xf2f0ea, roughness: 0.95 }), 0, GROUND_Y + 0.75, -6.2);
+      for (let i = 0; i < 7; i += 1) box(g, 0.16, 0.7, 0.34, std({ color: 0x9aa0a2, roughness: 0.9 }), -4.5 + i * 1.5, GROUND_Y + 0.75, -6.2);
+      const bushMat = std({ color: 0x3f7d34, roughness: 1 });
+      [-5, -2.5, 0.5, 3.5, 6].forEach((x) => {
+        const bush = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 8), bushMat);
+        bush.position.set(x, GROUND_Y + 1.8, -6.5);
+        bush.scale.y = 0.65;
+        g.add(bush);
+      });
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(5, 2.2), std({ color: 0x6fc3e8, roughness: 0.2, metalness: 0.2 }));
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(5.6, GROUND_Y + 0.03, -4.4);
+      g.add(pool);
+
+      // Pendopo: pilar cokelat beralas hitam meruncing dan atap genteng.
+      const pillarMat = std({ color: 0x7a4a28, roughness: 0.85 });
+      const baseMat = std({ color: 0x1c1f22, roughness: 0.8 });
+      [-3.4, 3.4].forEach((x) => {
+        box(g, 0.34, 3.6, 0.34, pillarMat, x, GROUND_Y + 1.8, -3.2);
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.52, 1.1, 4), baseMat);
+        base.rotation.y = Math.PI / 4;
+        base.position.set(x, GROUND_Y + 0.55, -3.2);
+        g.add(base);
+      });
+      const roofTex = canvasTexture(512, 256, (c2, w, h) => {
+        c2.fillStyle = '#4a5058';
+        c2.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 36) {
+          for (let x = 0; x < w; x += 36) {
+            c2.fillStyle = (x + y) % 72 ? '#565e66' : '#42484f';
+            c2.beginPath();
+            c2.arc(x + 18, y + 36, 18, Math.PI, 0);
+            c2.fill();
+          }
+        }
+      });
+      roofTex.wrapS = THREE.RepeatWrapping;
+      roofTex.repeat.set(4, 1);
+      const roof = box(g, 9.6, 0.12, 3.4, std({ map: roofTex, roughness: 0.85 }), 0, GROUND_Y + 4.05, -3.4);
+      roof.rotation.x = 0.28;
+      const fasciaTex = canvasTexture(1024, 90, (c2, w, h) => {
+        c2.fillStyle = '#b07a4a';
+        c2.fillRect(0, 0, w, h);
+        c2.fillStyle = '#8a5a34';
+        for (let x = 0; x < w; x += 64) {
+          c2.beginPath();
+          c2.moveTo(x, 8);
+          c2.lineTo(x + 32, h - 8);
+          c2.lineTo(x + 64, 8);
+          c2.closePath();
+          c2.fill();
+        }
+      });
+      fasciaTex.wrapS = THREE.RepeatWrapping;
+      fasciaTex.repeat.set(2, 1);
+      plane(g, 9.6, 0.42, std({ map: fasciaTex, roughness: 0.85 }), 0, GROUND_Y + 3.62, -1.85);
+      // Meja kursi kayu samar di bawah pendopo.
+      const woodMat = std({ color: 0x8a5a34, roughness: 0.85 });
+      box(g, 1.6, 0.08, 0.9, woodMat, 2.6, GROUND_Y + 0.85, -3.6);
+      [[-2.8, -3.6], [2.2, -3.0], [3.1, -4.2]].forEach(([x, z]) => {
+        box(g, 0.5, 0.06, 0.5, woodMat, x, GROUND_Y + 0.5, z);
+        box(g, 0.5, 0.7, 0.06, woodMat, x, GROUND_Y + 0.85, z - 0.24);
+      });
+
+      // Standing sign hitam berkaki: papan petunjuk dua panel putih.
+      const signTex = canvasTexture(768, 1152, (c2, w, h) => {
+        c2.fillStyle = '#14161a';
+        c2.fillRect(0, 0, w, h);
+        c2.textAlign = 'center';
+        c2.fillStyle = '#ffffff';
+        c2.font = '600 54px Georgia, serif';
+        c2.fillText('Le Semar', w / 2 + 30, 86);
+        c2.font = `500 25px ${FONT_STACK}`;
+        c2.fillText('H O T E L   K A R A W A C I', w / 2 + 30, 122);
+        c2.strokeStyle = '#ffffff';
+        c2.lineWidth = 3;
+        c2.beginPath();
+        c2.arc(w / 2 - 150, 82, 26, 0, Math.PI * 2);
+        c2.stroke();
+        c2.beginPath();
+        c2.arc(w / 2 - 150, 82, 14, 0, Math.PI * 2);
+        c2.stroke();
+        // Panel putih utama membulat.
+        c2.fillStyle = '#f7f7f4';
+        rr(c2, 44, 156, w - 88, 700, 36);
+        c2.fill();
+        // Ikon burger dan minuman hitam.
+        c2.fillStyle = '#14161a';
+        c2.beginPath();
+        c2.arc(300, 430, 92, Math.PI, 0);
+        c2.fill();
+        c2.fillRect(208, 452, 184, 26);
+        c2.beginPath();
+        c2.arc(300, 500, 92, 0, Math.PI);
+        c2.fill();
+        c2.beginPath();
+        c2.moveTo(452, 356);
+        c2.lineTo(566, 356);
+        c2.lineTo(548, 532);
+        c2.lineTo(470, 532);
+        c2.closePath();
+        c2.fill();
+        c2.strokeStyle = '#14161a';
+        c2.lineWidth = 13;
+        c2.beginPath();
+        c2.moveTo(520, 356);
+        c2.lineTo(548, 300);
+        c2.lineTo(592, 300);
+        c2.stroke();
+        // Lingkaran larangan merah.
+        c2.strokeStyle = '#d22630';
+        c2.lineWidth = 30;
+        c2.beginPath();
+        c2.arc(w / 2, 452, 196, 0, Math.PI * 2);
+        c2.stroke();
+        c2.beginPath();
+        c2.moveTo(w / 2 - 138, 314);
+        c2.lineTo(w / 2 + 138, 590);
+        c2.stroke();
+        c2.fillStyle = '#d22630';
+        c2.font = `700 52px ${FONT_STACK}`;
+        c2.fillText('NO OUTSIDE FOOD &', w / 2, 716);
+        c2.fillText('DRINK ALLOWED', w / 2, 772);
+        c2.fillStyle = '#14161a';
+        c2.font = `700 38px ${FONT_STACK}`;
+        c2.fillText('DILARANG MEMBAWA MAKANAN', w / 2, 822);
+        c2.fillText('DAN MINUMAN DARI LUAR', w / 2, 864);
+        // Panel kecil keterangan manajemen.
+        c2.fillStyle = '#f7f7f4';
+        rr(c2, 44, 884, w - 88, 212, 28);
+        c2.fill();
+        c2.fillStyle = '#14161a';
+        c2.font = `600 27px ${FONT_STACK}`;
+        c2.fillText('MANAGEMENT TIDAK BERTANGGUNG JAWAB', w / 2, 946);
+        c2.fillText('ATAS SEGALA BENTUK KERUGIAN YANG TIMBUL', w / 2, 984);
+        c2.fillText('AKIBAT PENGGUNAAN MAKANAN DAN MINUMAN', w / 2, 1022);
+        c2.fillText('YANG DIBAWA DARI LUAR HOTEL', w / 2, 1060);
+      });
+      const signFaceMat = std({
+        map: signTex,
+        emissiveMap: signTex,
+        emissive: new THREE.Color(0xffffff),
+        emissiveIntensity: 0.06,
+        roughness: 0.55,
+      });
+      const frameMat = std({ color: 0x14161a, roughness: 0.6, metalness: 0.3 });
+      box(g, 1.56, 2.34, 0.07, frameMat, 0, 0.32, 0);
+      plane(g, 1.48, 2.26, signFaceMat, 0, 0.32, 0.042);
+      const signBack = plane(g, 1.48, 2.26, signFaceMat, 0, 0.32, -0.042);
+      signBack.rotation.y = Math.PI;
+      // Kaki depan dan belakang ramping hitam.
+      const legMat = std({ color: 0x14161a, roughness: 0.5, metalness: 0.5 });
+      strut(g, -0.62, -0.8, 0.02, -0.68, GROUND_Y, 0.1, 0.028, legMat);
+      strut(g, 0.62, -0.8, 0.02, 0.68, GROUND_Y, 0.1, 0.028, legMat);
+      strut(g, -0.5, -0.8, -0.02, -0.56, GROUND_Y, -0.55, 0.024, legMat);
+      strut(g, 0.5, -0.8, -0.02, 0.56, GROUND_Y, -0.55, 0.024, legMat);
+      strut(g, -0.66, GROUND_Y + 0.5, 0.08, 0.66, GROUND_Y + 0.5, 0.08, 0.02, legMat);
+      // Pot tanaman di kanan depan.
+      box(g, 1.7, 0.34, 0.8, std({ color: 0x6a7278, roughness: 0.9 }), 2.5, GROUND_Y + 0.17, 1.1);
+      box(g, 1.55, 0.1, 0.65, std({ color: 0x4a3826, roughness: 1 }), 2.5, GROUND_Y + 0.36, 1.1);
+      const leafMat = std({ color: 0x3f9142, roughness: 1, side: THREE.DoubleSide });
+      const leafMat2 = std({ color: 0x57b45e, roughness: 1, side: THREE.DoubleSide });
+      for (let i = 0; i < 7; i += 1) {
+        leaf(g, i % 2 ? leafMat2 : leafMat, 1.1, 2.1 + (i % 3) * 0.4, GROUND_Y + 0.75, 1.1 + ((i * 37) % 3) * 0.12, -0.7 + i * 0.22, i * 0.9);
+      }
+      return (v) => {
+        signFaceMat.emissiveIntensity = 0.06 + 0.12 * v;
+        sun.intensity = 1.5 + 0.2 * v;
+      };
+    },
+  });
+
+  // Urutan dek Putaran 17: kelompok neon box + totem lebih dulu
+  // (Duren, Jonathan, BPJS, Raja, DAP gabungan), lalu huruf timbul
+  // (Golden Break, PT Deep, Sagara Lugina), lalu lain-lain (Klinik
+  // Gigi, Hannochs, Le Semar standing sign).
+  const DECK_ORDER = [
+    'neonbox-custom-outdoor',
+    'neonbox-bulat',
+    'totem',
+    'studio-interior',
+    'dap-gabungan',
+    'huruf-akrilik-logo',
+    'huruf-logo-interior',
+    'sagara-lugina',
+    'papan-praktik',
+    'branding-toko',
+    'standing-sign',
+  ];
+  defs.sort((a, b) => DECK_ORDER.indexOf(a.key) - DECK_ORDER.indexOf(b.key));
 
   const scenes: StageScene[] = defs.map((def, i) => {
     // Jarak antar adegan 36 satuan: cukup agar tanah terlebar (30)

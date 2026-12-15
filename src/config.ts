@@ -71,6 +71,10 @@ export const BRAND_CLIENTS = [
   'ELA! Greek Doughnuts',
   'Klinik Utama Sentra Medika',
   'Horison Hotel',
+  'LUXCO',
+  'Bangor',
+  'Le Semar Hotel',
+  'Sagara Lugina',
 ];
 
 // Klien instansi dan perusahaan yang terbukti di portofolio foto Talenta.
@@ -90,6 +94,8 @@ export const INSTITUTION_CLIENTS = [
   'SMKN 1 Gunungkencana',
   'Bogor Botanical Garden Zoo',
   'PT Deep Digital Development',
+  'SDN Ujungtebu',
+  'SDN Kampung Baru',
 ];
 
 // Klien unggulan yang terbukti di portofolio foto Talenta (carousel "TALENTA PORTO").

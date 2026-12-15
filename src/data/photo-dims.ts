@@ -35,21 +35,25 @@ export const PHOTO_DIMS: Record<string, { w: number; h: number }> = {
   "h": 779,
   "w": 545
  },
+ "bangor": {
+  "h": 553,
+  "w": 800
+ },
  "bank-bjb-kolase": {
   "h": 604,
   "w": 800
  },
  "bank-bjb-p1": {
-  "h": 367,
-  "w": 800
+  "h": 340,
+  "w": 440
  },
  "bank-bjb-p2": {
   "h": 763,
   "w": 800
  },
  "bank-bjb-p3": {
-  "h": 381,
-  "w": 800
+  "h": 300,
+  "w": 400
  },
  "bank-bjb-p4": {
   "h": 428,
@@ -164,20 +168,20 @@ export const PHOTO_DIMS: Record<string, { w: number; h: number }> = {
   "w": 794
  },
  "dap-p3": {
-  "h": 856,
-  "w": 794
+  "h": 500,
+  "w": 500
  },
  "dap-p4": {
   "h": 856,
   "w": 794
  },
  "dap-toko": {
-  "h": 450,
-  "w": 800
+  "h": 240,
+  "w": 450
  },
  "deep-digital": {
-  "h": 600,
-  "w": 800
+  "h": 540,
+  "w": 620
  },
  "denpom": {
   "h": 409,
@@ -188,7 +192,7 @@ export const PHOTO_DIMS: Record<string, { w: number; h: number }> = {
   "w": 794
  },
  "duren-story": {
-  "h": 1000,
+  "h": 600,
   "w": 562
  },
  "duren-story-totem": {
@@ -256,8 +260,8 @@ export const PHOTO_DIMS: Record<string, { w: number; h: number }> = {
   "w": 794
  },
  "fdr-p3": {
-  "h": 428,
-  "w": 794
+  "h": 300,
+  "w": 333
  },
  "fdr-p4": {
   "h": 428,
@@ -284,7 +288,7 @@ export const PHOTO_DIMS: Record<string, { w: number; h: number }> = {
   "w": 794
  },
  "golden-break": {
-  "h": 1000,
+  "h": 500,
   "w": 562
  },
  "golden-break-fasad": {
@@ -328,8 +332,8 @@ export const PHOTO_DIMS: Record<string, { w: number; h: number }> = {
   "w": 794
  },
  "indomie-p3": {
-  "h": 409,
-  "w": 794
+  "h": 320,
+  "w": 390
  },
  "indomie-p4": {
   "h": 428,
@@ -380,8 +384,8 @@ export const PHOTO_DIMS: Record<string, { w: number; h: number }> = {
   "w": 800
  },
  "klinik-widjaja": {
-  "h": 1000,
-  "w": 562
+  "h": 460,
+  "w": 472
  },
  "kodim-0602-serang": {
   "h": 856,
@@ -415,9 +419,29 @@ export const PHOTO_DIMS: Record<string, { w: number; h: number }> = {
   "h": 428,
   "w": 794
  },
+ "le-semar-hotel": {
+  "h": 800,
+  "w": 600
+ },
  "lezatos": {
   "h": 409,
   "w": 794
+ },
+ "luxco-p1": {
+  "h": 363,
+  "w": 800
+ },
+ "luxco-p2": {
+  "h": 424,
+  "w": 800
+ },
+ "luxco-p3": {
+  "h": 400,
+  "w": 800
+ },
+ "luxco-p4": {
+  "h": 450,
+  "w": 800
  },
  "maulana-yusuf": {
   "h": 427,
@@ -504,8 +528,8 @@ export const PHOTO_DIMS: Record<string, { w: number; h: number }> = {
   "w": 800
  },
  "pertamina-gas-negara-p1": {
-  "h": 1067,
-  "w": 800
+  "h": 491,
+  "w": 480
  },
  "pertamina-gas-negara-p2": {
   "h": 856,
@@ -520,12 +544,12 @@ export const PHOTO_DIMS: Record<string, { w: number; h: number }> = {
   "w": 800
  },
  "pln-p1": {
-  "h": 1421,
+  "h": 500,
   "w": 800
  },
  "pln-p2": {
-  "h": 1067,
-  "w": 800
+  "h": 500,
+  "w": 768
  },
  "pln-p3": {
   "h": 428,
@@ -536,8 +560,8 @@ export const PHOTO_DIMS: Record<string, { w: number; h: number }> = {
   "w": 800
  },
  "pmi-banten-p1": {
-  "h": 375,
-  "w": 800
+  "h": 220,
+  "w": 540
  },
  "pmi-banten-p2": {
   "h": 600,
@@ -593,6 +617,14 @@ export const PHOTO_DIMS: Record<string, { w: number; h: number }> = {
  },
  "sagara-lugina": {
   "h": 360,
+  "w": 800
+ },
+ "sdn-kampung-baru": {
+  "h": 335,
+  "w": 800
+ },
+ "sdn-ujungtebu": {
+  "h": 420,
   "w": 800
  },
  "smile-dental": {

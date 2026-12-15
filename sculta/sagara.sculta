@@ -1,0 +1,19 @@
+# Sagara Lugina logo mark: siluet gerbang/pendopo stainless cermin.
+# Balok atas tengah terangkat dengan dua kaki panjang, balok samping
+# lebih rendah, pilar ujung, dan tiga pilar gantung beralas di tiap
+# sisi yang terpisah celah kecil dari balok seperti foto
+# tambah-video-scene.jpg (lebar mark sekitar 3,2x tinggi).
+mark = extrude2d([(-1.02,1.10), (1.02,1.10), (1.02,0.92), (0.64,0.92), (0.64,0.52), (2.90,0.52), (2.90,0.30), (2.70,0.30), (2.70,-0.55), (2.48,-0.55), (2.48,0.30), (0.64,0.30), (0.64,-0.70), (0.38,-0.70), (0.38,0.30), (-0.38,0.30), (-0.38,-0.70), (-0.64,-0.70), (-0.64,0.30), (-2.48,0.30), (-2.48,-0.55), (-2.70,-0.55), (-2.70,0.30), (-2.90,0.30), (-2.90,0.52), (-0.64,0.52), (-0.64,0.92), (-1.02,0.92)], 0, 0.14) | mat("mirror", color=(0.85,0.87,0.90), metallic=1.0, roughness=0.12)
+p0n = box(0.13,0.62,0.14) | move(2.15,-0.07,0.07) | mat("mirror", color=(0.85,0.87,0.90), metallic=1.0, roughness=0.12)
+p0f = box(0.26,0.17,0.14) | move(2.15,-0.465,0.07) | mat("mirror", color=(0.85,0.87,0.90), metallic=1.0, roughness=0.12)
+p1n = box(0.13,0.62,0.14) | move(1.75,-0.07,0.07) | mat("mirror", color=(0.85,0.87,0.90), metallic=1.0, roughness=0.12)
+p1f = box(0.26,0.17,0.14) | move(1.75,-0.465,0.07) | mat("mirror", color=(0.85,0.87,0.90), metallic=1.0, roughness=0.12)
+p2n = box(0.13,0.62,0.14) | move(1.35,-0.07,0.07) | mat("mirror", color=(0.85,0.87,0.90), metallic=1.0, roughness=0.12)
+p2f = box(0.26,0.17,0.14) | move(1.35,-0.465,0.07) | mat("mirror", color=(0.85,0.87,0.90), metallic=1.0, roughness=0.12)
+p3n = box(0.13,0.62,0.14) | move(-1.35,-0.07,0.07) | mat("mirror", color=(0.85,0.87,0.90), metallic=1.0, roughness=0.12)
+p3f = box(0.26,0.17,0.14) | move(-1.35,-0.465,0.07) | mat("mirror", color=(0.85,0.87,0.90), metallic=1.0, roughness=0.12)
+p4n = box(0.13,0.62,0.14) | move(-1.75,-0.07,0.07) | mat("mirror", color=(0.85,0.87,0.90), metallic=1.0, roughness=0.12)
+p4f = box(0.26,0.17,0.14) | move(-1.75,-0.465,0.07) | mat("mirror", color=(0.85,0.87,0.90), metallic=1.0, roughness=0.12)
+p5n = box(0.13,0.62,0.14) | move(-2.15,-0.07,0.07) | mat("mirror", color=(0.85,0.87,0.90), metallic=1.0, roughness=0.12)
+p5f = box(0.26,0.17,0.14) | move(-2.15,-0.465,0.07) | mat("mirror", color=(0.85,0.87,0.90), metallic=1.0, roughness=0.12)
+model = mark | add(p0n) | add(p0f) | add(p1n) | add(p1f) | add(p2n) | add(p2f) | add(p3n) | add(p3f) | add(p4n) | add(p4f) | add(p5n) | add(p5f) | move(0,-0.20,0) | rot(90,0,0)

@@ -1,0 +1,549 @@
+{
+ "sectors": [
+  {
+   "id": "kuliner",
+   "label": "Kuliner & F&B",
+   "blurb": "Kedai minuman, kopi, restoran, dan brand makanan"
+  },
+  {
+   "id": "ritel",
+   "label": "Ritel & Jaringan Toko",
+   "blurb": "Toko, jaringan gerai, dan distribusi"
+  },
+  {
+   "id": "keuangan",
+   "label": "Perbankan & Keuangan",
+   "blurb": "Kantor cabang bank dan perusahaan pembiayaan"
+  },
+  {
+   "id": "pemerintahan",
+   "label": "Pemerintahan & Instansi",
+   "blurb": "Kepolisian, TNI, dan lembaga layanan publik"
+  },
+  {
+   "id": "pendidikan",
+   "label": "Pendidikan",
+   "blurb": "Sekolah dan fasilitas pendidikan"
+  },
+  {
+   "id": "kesehatan",
+   "label": "Kesehatan",
+   "blurb": "Klinik, apotek, dan praktik kesehatan"
+  },
+  {
+   "id": "hotel",
+   "label": "Hotel & Hospitality",
+   "blurb": "Hotel, function hall, dan venue acara"
+  },
+  {
+   "id": "industri",
+   "label": "Industri & Energi",
+   "blurb": "BUMN energi dan fasilitas utilitas"
+  },
+  {
+   "id": "perusahaan",
+   "label": "Perusahaan & Jasa",
+   "blurb": "Kantor perusahaan dan usaha jasa"
+  },
+  {
+   "id": "wisata",
+   "label": "Wisata & Rekreasi",
+   "blurb": "Kawasan wisata dan fasilitas publik"
+  }
+ ],
+ "cases": [
+  {
+   "client": "Es Teh Indonesia",
+   "sector": "kuliner",
+   "region": "Banten",
+   "type": "Huruf timbul 3D, neon box bulat dua sisi, panel backlit",
+   "desc": "Talenta menjadi vendor signage Es Teh Indonesia di Banten, mengerjakan huruf timbul untuk tampak depan outlet, neon box bulat dua sisi yang terbaca dari dua arah jalan, dan panel interior. Foto-foto ini menampilkan sebagian pengerjaan kami untuk brand minuman ini, dari panel huruf timbul hingga neon box bulat yang menyala di malam hari.",
+   "photos": [
+    "es-teh-indonesia-p1",
+    "es-teh-indonesia-p2",
+    "es-teh-indonesia-p3",
+    "es-teh-indonesia-p4",
+    "es-teh-indonesia-p5",
+    "es-teh-indonesia-p6",
+    "es-teh-indonesia-p7",
+    "es-teh-indonesia-p8"
+   ],
+   "collage": true
+  },
+  {
+   "client": "Mixue",
+   "sector": "kuliner",
+   "region": "Banten",
+   "type": "Neon box, papan fasad, panel interior",
+   "desc": "Untuk Mixue, Talenta membuat signage fasad outlet, neon box yang menonjol di tepi jalan, serta panel interior. Foto-foto ini menampilkan sebagian pengerjaan kami di beberapa outlet, membantu setiap gerai terlihat dari kejauhan dan memperkuat tampilan brand di dalam ruangan.",
+   "photos": [
+    "mixue-p1",
+    "mixue-p2",
+    "mixue-p3",
+    "mixue-p4",
+    "mixue-p5",
+    "mixue-p6"
+   ],
+   "collage": true
+  },
+  {
+   "client": "Bee Crepes",
+   "sector": "kuliner",
+   "region": "Banten",
+   "type": "Huruf timbul menyala, signage gerai",
+   "desc": "Bee Crepes termasuk brand F&B yang signage-nya dikerjakan Talenta di Banten. Foto-foto ini menampilkan sebagian pengerjaan kami, berupa huruf timbul menyala dan signage gerai Bee Crepes di beberapa outlet, termasuk pengerjaan yang terdokumentasi saat pemasangan.",
+   "photos": [
+    "beecrepes-p1",
+    "beecrepes-p2",
+    "beecrepes-p3",
+    "beecrepes-p4",
+    "beecrepes-p5",
+    "beecrepes-p6"
+   ],
+   "collage": true
+  },
+  {
+   "client": "PLN",
+   "sector": "industri",
+   "region": "Cilegon dan Serang",
+   "type": "Monumen papan nama, papan nama dan huruf timbul",
+   "desc": "Pekerjaan untuk PLN yang terdokumentasi di foto kami meliputi monumen papan nama gerbang UPT Cilegon, papan nama dan huruf timbul Sawarna Creativity Lounge UPT Cilegon, serta papan nama Kantor Perwakilan Serang. Signage perusahaan listrik ini dibuat rapi dan terbaca jelas untuk identitas kawasan dan gedung.",
+   "photos": [
+    "pln-p1",
+    "pln-p2",
+    "pln-p3"
+   ],
+   "collage": true
+  },
+  {
+   "client": "Bank BJB",
+   "sector": "keuangan",
+   "region": "Pandeglang dan Banten",
+   "type": "Huruf timbul dan signage gedung bank",
+   "desc": "Talenta mengerjakan signage Bank BJB untuk KC Pandeglang dan KCK Banten, sebagaimana terlihat pada foto-foto ini. Signage gedung perbankan menuntut tampilan kokoh dan profesional yang sesuai untuk identitas kantor cabang, sekaligus tahan cuaca untuk pemakaian outdoor.",
+   "photos": [
+    "bank-bjb-p1",
+    "bank-bjb-p2",
+    "bank-bjb-p3",
+    "bank-bjb-p4"
+   ],
+   "collage": true
+  },
+  {
+   "client": "BPJS Ketenagakerjaan",
+   "sector": "pemerintahan",
+   "region": "Serang",
+   "type": "Totem sign menyala",
+   "desc": "Totem sign hijau menyala untuk Kantor Wilayah Banten BPJS Ketenagakerjaan di Serang, dengan logo lingkaran dan aksen diagonal pada panelnya. Panel vertikal yang bercahaya ini terbaca jelas pada malam hari sebagai penanda kantor dari jalan.",
+   "photos": [
+    "bpjs-totem"
+   ],
+   "collage": false
+  },
+  {
+   "client": "BCA Finance",
+   "sector": "keuangan",
+   "region": "",
+   "type": "Papan nama fasad huruf timbul",
+   "desc": "Talenta mengerjakan papan nama fasad huruf timbul untuk BCA Finance di dua gedung berbeda, sebagaimana terlihat pada kedua foto ini. Huruf timbul fasad memberi identitas kantor yang jelas terbaca dari jalan pada siang hari.",
+   "photos": [
+    "bca-finance-p1",
+    "bca-finance-p2"
+   ],
+   "collage": true
+  },
+  {
+   "client": "Bank Woori Saudara",
+   "sector": "keuangan",
+   "region": "Purwakarta dan Pandeglang",
+   "type": "Neon box fasad",
+   "desc": "Neon box fasad untuk Bank Woori Saudara KC Purwakarta dan KCP Pandeglang. Neon box menyala membuat kantor cabang bank mudah dikenali pada malam hari, termasuk foto pengerjaan saat pemasangan di KCP Pandeglang.",
+   "photos": [
+    "bank-woori-saudara-p1",
+    "bank-woori-saudara-p2"
+   ],
+   "collage": true
+  },
+  {
+   "client": "PMI Banten",
+   "sector": "pemerintahan",
+   "region": "Banten",
+   "type": "Papan nama menyala, neon box custom interior",
+   "desc": "Untuk PMI Provinsi Banten, Talenta mengerjakan papan nama menyala Gedung Serbaguna Pusdiklat dan TUK LSP PMI serta neon box custom interior untuk PMI Banten Podcast. Keduanya membantu pengunjung dan peserta kegiatan menemukan fasilitas PMI dengan mudah.",
+   "photos": [
+    "pmi-banten-p1",
+    "pmi-banten-p2"
+   ],
+   "collage": true
+  },
+  {
+   "client": "Polda Banten, Polres Cilegon",
+   "sector": "pemerintahan",
+   "region": "Serang dan Cilegon",
+   "type": "Huruf menyala, papan informasi, emblem dan signage layanan",
+   "desc": "Untuk Polda Banten dan Polres Cilegon, Talenta mengerjakan signage layanan seperti SPKT Polda Banten, Direktorat Reserse Kriminal Khusus, Regident, serta papan informasi dan signage Pusat Pelayanan Terpadu Polres Cilegon. Signage instansi kepolisian menuntut kerapian dan keterbacaan tinggi agar masyarakat mudah menemukan layanan yang dituju.",
+   "photos": [
+    "polda-banten-p1",
+    "polda-banten-p2",
+    "polda-banten-p3",
+    "polda-banten-p4",
+    "polda-banten-p5",
+    "polda-banten-p6"
+   ],
+   "collage": true
+  },
+  {
+   "client": "Kodim 0602 Serang",
+   "sector": "pemerintahan",
+   "region": "Serang",
+   "type": "Huruf timbul instansi",
+   "desc": "Huruf timbul berwarna hijau untuk Kodim 0602 Serang, terdokumentasi saat proses pemasangan. Huruf timbul instansi militer dibuat tegas dan terbaca jelas sebagai identitas satuan.",
+   "photos": [
+    "kodim-0602-serang"
+   ],
+   "collage": false
+  },
+  {
+   "client": "SMKN 3 Kota Serang",
+   "sector": "pendidikan",
+   "region": "Kota Serang",
+   "type": "Signage sekolah",
+   "desc": "Signage untuk SMKN 3 Kota Serang dari portofolio pekerjaan Talenta. Papan nama sekolah yang jelas membantu siswa, orang tua, dan tamu menemukan lokasi sekolah dengan mudah.",
+   "photos": [
+    "smkn-3-kota-serang"
+   ],
+   "collage": false
+  },
+  {
+   "client": "Pertamina Gas Negara",
+   "sector": "industri",
+   "region": "Bojonegara, Kabupaten Serang",
+   "type": "Logo dan huruf timbul fasad, logo interior, papan area stasiun gas",
+   "desc": "Pekerjaan untuk Pertamina Gas Negara meliputi logo dan huruf timbul pada fasad gedung, logo interior, serta papan selamat datang area Stasiun Gas Bojonegara. Signage di fasilitas energi harus terbaca jelas dan tahan lingkungan operasional, sehingga material dan finishing dipilih mengikuti kebutuhan lokasi.",
+   "photos": [
+    "pertamina-gas-negara-p1",
+    "pertamina-gas-negara-p2",
+    "pertamina-gas-negara-p3"
+   ],
+   "collage": true
+  },
+  {
+   "client": "DAP (PT Era National Totalindo)",
+   "sector": "ritel",
+   "region": "Seluruh Banten",
+   "type": "Papan nama toko, neon box tiang",
+   "desc": "Talenta menjadi vendor signage DAP/PT Era National Totalindo untuk toko-toko HP di Banten. Foto-foto ini menampilkan sebagian kecil pengerjaan kami: papan nama ONEDATTA CELL, neon box tiang Al Fatih Cell, serta signage Citra Cell Robotan, Zahira Cell, dan Sahabat Cell. Pengerjaan kami untuk DAP sebenarnya jauh lebih banyak daripada yang tampil di sini, dan skala pekerjaan berulang ini menunjukkan kemampuan produksi dan pemasangan dengan standar tampilan yang sama di banyak titik.",
+   "photos": [
+    "dap-toko",
+    "dap-p1",
+    "dap-p2",
+    "dap-p3",
+    "dap-p4"
+   ],
+   "collage": true
+  },
+  {
+   "client": "FDR",
+   "sector": "ritel",
+   "region": "",
+   "type": "Papan nama toko",
+   "desc": "Papan nama untuk toko ban dan motor jaringan FDR, sebagaimana terlihat pada foto-foto ini. Papan nama toko yang terbaca jelas dari jalan membantu pengendara menemukan bengkel dan toko ban dengan cepat.",
+   "photos": [
+    "fdr-p1",
+    "fdr-p2",
+    "fdr-p3",
+    "fdr-p4"
+   ],
+   "collage": true
+  },
+  {
+   "client": "TIKI",
+   "sector": "ritel",
+   "region": "Kedaton, Saketi dan Maja (Lebak)",
+   "type": "Neon box",
+   "desc": "Talenta membuat neon box untuk TIKI di Azalea Kedaton, Saketi, dan Cabang Maja, Lebak. Foto-foto ini menampilkan sebagian pengerjaan multi-cabang kami yang menuntut tampilan seragam mengikuti standar brand, termasuk untuk cabang di wilayah Lebak.",
+   "photos": [
+    "tiki-p1",
+    "tiki-p2",
+    "tiki-p3",
+    "tiki-p4",
+    "tiki-p5",
+    "tiki-p6"
+   ],
+   "collage": true
+  },
+  {
+   "client": "Artha Jaya",
+   "sector": "ritel",
+   "region": "Kramatwatu (Serang) dan Rangkasbitung",
+   "type": "Billboard dan banner",
+   "desc": "Untuk Artha Jaya, Talenta mengerjakan billboard supermarket bahan bangunan di Kramatwatu dan Rangkasbitung. Foto ini menampilkan banner Artha Jaya dari portofolio pekerjaan kami. Media berukuran besar membantu toko bahan bangunan terlihat jelas dari jalan utama oleh pelanggan dan pengendara yang melintas.",
+   "photos": [
+    "artha-jaya"
+   ],
+   "collage": false
+  },
+  {
+   "client": "Eiger",
+   "sector": "ritel",
+   "region": "Serang",
+   "type": "Banner vertikal promosi",
+   "desc": "Foto ini menampilkan banner vertikal promosi Eiger Vaganza yang dikerjakan Talenta untuk Eiger di Serang. Banner promosi berukuran besar membantu program toko terbaca jelas oleh pengendara dan pejalan kaki yang melintas.",
+   "photos": [
+    "eiger"
+   ],
+   "collage": false
+  },
+  {
+   "client": "Indomie",
+   "sector": "kuliner",
+   "region": "",
+   "type": "Branding acara dan signage event",
+   "desc": "Branding acara untuk Indomie, berupa tenda dan signage event sebagaimana terlihat pada foto-foto ini. Branding acara yang konsisten membuat area kegiatan brand mudah dikenali pengunjung dari kejauhan.",
+   "photos": [
+    "indomie-p1",
+    "indomie-p2",
+    "indomie-p3",
+    "indomie-p4"
+   ],
+   "collage": true
+  },
+  {
+   "client": "Xie Boba, Absolutea, ELA! Greek Doughnuts",
+   "sector": "kuliner",
+   "region": "",
+   "type": "Huruf timbul dan neon box gerai F&B",
+   "desc": "Signage gerai F&B untuk Xie Boba (Xi Bo Ba), Absolutea, dan ELA! Greek Doughnuts. Foto-foto ini menampilkan sebagian pengerjaan kami: gerai gabungan ELA! dan Absolutea, huruf timbul Absolutea, serta neon box bulat Xi Bo Ba yang menyala sebagai penanda gerai.",
+   "photos": [
+    "xieboba-absolutea-ela-p1",
+    "xieboba-absolutea-ela-p2",
+    "xieboba-absolutea-ela-p3",
+    "xieboba-absolutea-ela-p4"
+   ],
+   "collage": true
+  },
+  {
+   "client": "Tomoro Coffee",
+   "sector": "kuliner",
+   "region": "",
+   "type": "Huruf timbul LED",
+   "desc": "Huruf timbul LED Tomoro Coffee yang menyala di malam hari. Huruf timbul berlampu membuat nama kedai kopi terbaca jelas setelah gelap dan menjadi penanda gerai dari jalan.",
+   "photos": [
+    "tomoro-coffee"
+   ],
+   "collage": false
+  },
+  {
+   "client": "Janji Jiwa",
+   "sector": "kuliner",
+   "region": "",
+   "type": "Neon box bulat dan signage gerai kopi",
+   "desc": "Neon box bulat dan signage gerai kopi Janji Jiwa dari portofolio pekerjaan Talenta. Neon box bulat dua sisi membantu gerai kopi dikenali dari dua arah jalan.",
+   "photos": [
+    "janji-jiwa"
+   ],
+   "collage": false
+  },
+  {
+   "client": "Ai-CHA",
+   "sector": "kuliner",
+   "region": "",
+   "type": "Neon box gerai minuman",
+   "desc": "Neon box gerai minuman Ai-CHA yang menyala di malam hari. Neon box fasad yang bercahaya membuat gerai minuman mudah ditemukan pelanggan setelah gelap.",
+   "photos": [
+    "ai-cha"
+   ],
+   "collage": false
+  },
+  {
+   "client": "Kimia Farma",
+   "sector": "kesehatan",
+   "region": "",
+   "type": "Papan nama apotek dan klinik",
+   "desc": "Papan nama Kimia Farma Apotek dan Klinik dari portofolio pekerjaan Talenta. Papan nama fasilitas kesehatan yang jelas membantu masyarakat menemukan apotek dan layanan klinik dengan cepat.",
+   "photos": [
+    "kimia-farma"
+   ],
+   "collage": false
+  },
+  {
+   "client": "Klinik Utama Sentra Medika",
+   "sector": "kesehatan",
+   "region": "",
+   "type": "Huruf timbul LED fasad klinik",
+   "desc": "Huruf timbul LED Klinik Utama Sentra Medika, terdokumentasi saat proses pemasangan di malam hari. Huruf timbul berlampu pada fasad klinik membuat nama fasilitas kesehatan terbaca jelas kapan pun pasien datang.",
+   "photos": [
+    "klinik-sentra-medika"
+   ],
+   "collage": false
+  },
+  {
+   "client": "Horison Hotel",
+   "sector": "hotel",
+   "region": "",
+   "type": "Signage hotel",
+   "desc": "Signage Horison Hotel dari portofolio pekerjaan Talenta. Signage hotel yang terbaca jelas membantu tamu menemukan lokasi penginapan, terutama pada malam hari.",
+   "photos": [
+    "horison-hotel"
+   ],
+   "collage": false
+  },
+  {
+   "client": "Bogor Botanical Garden",
+   "sector": "wisata",
+   "region": "Bogor, Jawa Barat",
+   "type": "Signage kawasan wisata",
+   "desc": "Signage untuk Bogor Botanical Garden di Bogor, Jawa Barat, dari portofolio pekerjaan Talenta. Pekerjaan di Jawa Barat ini menunjukkan jangkauan pemasangan kami melampaui Banten untuk kawasan wisata dan fasilitas publik.",
+   "photos": [
+    "bogor-botanical-garden"
+   ],
+   "collage": false
+  },
+  {
+   "client": "Golden Break Billiard & Cafe",
+   "sector": "kuliner",
+   "region": "",
+   "type": "Huruf timbul akrilik dan logo neon box custom",
+   "desc": "Huruf kuning besar dua baris bertuliskan nama Golden Break Billiard & Cafe terpasang menyala di fasad biru, disertai logo maskot neon box custom di sisinya. Kombinasi huruf timbul akrilik dan logo bercahaya membuat fasad tempat biliar dan kafe ini menonjol pada malam hari.",
+   "photos": [
+    "golden-break"
+   ],
+   "collage": false
+  },
+  {
+   "client": "Klinik Gigi Widjaja",
+   "sector": "kesehatan",
+   "region": "",
+   "type": "Papan nama praktik tiang dua sisi",
+   "desc": "Papan nama praktik tiang dua sisi dengan panel putih empat bidang berisi nama klinik dan nama dokter, dilengkapi lampu di atas tiang. Papan ini terpasang di trotoar depan ruko sehingga terbaca oleh pejalan kaki dan pengendara yang lewat.",
+   "photos": [
+    "klinik-widjaja"
+   ],
+   "collage": false
+  },
+  {
+   "client": "Hannochs",
+   "sector": "ritel",
+   "region": "",
+   "type": "Branding toko",
+   "desc": "Branding fasad toko lampu Hannochs dengan papan atas menyala dan branding besar pada rolling door. Seluruh fasad dirancang sebagai satu tampilan brand sehingga toko terbaca utuh dari jalan, termasuk saat rolling door tertutup.",
+   "photos": [
+    "hannochs"
+   ],
+   "collage": false
+  },
+  {
+   "client": "PT Deep Digital Development",
+   "sector": "perusahaan",
+   "region": "",
+   "type": "Huruf timbul dan logo interior lobi",
+   "desc": "Logo dua warna dan huruf timbul nama PT Deep Digital Development terpasang di dinding panel kayu lobi dengan pencahayaan hangat. Signage interior ini menjadi identitas perusahaan yang menyambut tamu di area lobi.",
+   "photos": [
+    "deep-digital"
+   ],
+   "collage": false
+  },
+  {
+   "client": "Duren Story",
+   "sector": "kuliner",
+   "region": "",
+   "type": "Neon box outdoor custom",
+   "desc": "Neon box outdoor custom berbentuk gelembung ucapan berwarna hijau menyala di fasad gedung Duren Story. Bentuk bebas mengikuti karakter brand ini membuat papan nama mudah dikenali dari kejauhan.",
+   "photos": [
+    "duren-story"
+   ],
+   "collage": false
+  },
+  {
+   "client": "Jonathan Dental",
+   "sector": "kesehatan",
+   "region": "",
+   "type": "Neon box bulat",
+   "desc": "Neon box bulat bermuka putih dengan lingkaran merah dan teks melingkar untuk Jonathan Dental, selesai dibuat di workshop Talenta. Bentuk lingkaran dua sisi ini dirancang menonjol tegak lurus fasad agar terbaca dari dua arah jalan.",
+   "photos": [
+    "jonathan-dental"
+   ],
+   "collage": false
+  },
+  {
+   "client": "Raja Photo Studio",
+   "sector": "perusahaan",
+   "region": "",
+   "type": "Huruf timbul dan neon box custom akrilik interior",
+   "desc": "Huruf timbul merah besar menyala dan neon box custom kuning melengkung terpasang di dinding interior Raja Photo Studio. Keduanya menjadi identitas visual studio foto yang tampil menonjol di dalam ruangan.",
+   "photos": [
+    "raja-photo-studio"
+   ],
+   "collage": false
+  },
+  {
+   "client": "LUXCO",
+   "sector": "ritel",
+   "region": "Kramatwatu (Serang) dan Cilegon",
+   "type": "Papan nama toko",
+   "desc": "Talenta mengerjakan papan nama LUXCO untuk jaringan toko listrik, antara lain Toko BMS Electric di Kramatwatu, Serang, dan Toko Kian Jaya di Cilegon. Foto-foto ini menampilkan sebagian pengerjaan kami untuk brand lampu ini, dengan tampilan papan yang seragam mengikuti desain LUXCO agar setiap toko mitra mudah dikenali pembeli.",
+   "photos": [
+    "luxco-p1",
+    "luxco-p2",
+    "luxco-p3",
+    "luxco-p4"
+   ],
+   "collage": true
+  },
+  {
+   "client": "Bangor",
+   "sector": "kuliner",
+   "region": "",
+   "type": "Neon box gerai",
+   "desc": "Neon box BANGOR yang menyala di meja kasir gerai burger, terdokumentasi saat pemasangan. Neon box di area kasir menjadi titik fokus brand yang langsung terlihat pelanggan saat memesan.",
+   "photos": [
+    "bangor"
+   ],
+   "collage": false
+  },
+  {
+   "client": "SDN Ujungtebu",
+   "sector": "pendidikan",
+   "region": "Ujungtebu, Serang",
+   "type": "Papan nama sekolah",
+   "desc": "Papan nama SDN Ujungtebu, Kecamatan Curug, Kota Serang, dengan lambang Kota Serang dan huruf kuning yang terbaca jelas. Papan nama sekolah yang rapi membantu siswa, orang tua, dan tamu menemukan lokasi sekolah dengan mudah.",
+   "photos": [
+    "sdn-ujungtebu"
+   ],
+   "collage": false
+  },
+  {
+   "client": "SDN Kampung Baru",
+   "sector": "pendidikan",
+   "region": "Petir",
+   "type": "Papan nama gerbang sekolah",
+   "desc": "Papan nama gerbang SDN Kampung Baru, Kecamatan Petir, terpasang di atas pintu masuk sekolah. Papan gerbang ini menjadi penanda utama sekolah bagi siswa dan pengunjung yang datang.",
+   "photos": [
+    "sdn-kampung-baru"
+   ],
+   "collage": false
+  },
+  {
+   "client": "Le Semar Hotel",
+   "sector": "hotel",
+   "region": "Karawaci",
+   "type": "Standing sign",
+   "desc": "Standing sign Le Semar Hotel Karawaci di area kolam renang, berisi pemberitahuan larangan membawa makanan dan minuman dari luar. Standing sign seperti ini praktis untuk menyampaikan aturan fasilitas hotel tanpa pemasangan permanen.",
+   "photos": [
+    "le-semar-hotel"
+   ],
+   "collage": false
+  },
+  {
+   "client": "Sagara Lugina Function Hall",
+   "sector": "hotel",
+   "region": "",
+   "type": "Huruf timbul stainless mirror backlit",
+   "desc": "Huruf timbul stainless mirror bertuliskan Sagara Lugina Function Hall dengan logo backlit menyala di dinding lobi. Kilau stainless dan cahaya belakangnya memberi kesan mewah yang sesuai untuk venue acara dan pernikahan.",
+   "photos": [
+    "sagara-lugina"
+   ],
+   "collage": false
+  }
+ ]
+}

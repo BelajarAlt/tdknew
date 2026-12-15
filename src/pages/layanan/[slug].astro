@@ -82,6 +82,12 @@ const serviceSchema = {
       <div class="ruler" aria-hidden="true"></div>
     </div>
     {service.what.map((t) => <p>{t}</p>)}
+    {service.subtopics?.map((st) => (
+      <>
+        <h3 id={st.id}>{st.title}</h3>
+        {st.body.map((t) => <p>{t}</p>)}
+      </>
+    ))}
   </section>
 
   <section class="section wrap" aria-labelledby="proses-judul">

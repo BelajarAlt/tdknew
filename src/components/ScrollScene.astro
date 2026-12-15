@@ -3,15 +3,14 @@
 // Satu adegan toko malam yang berkesinambungan digerakkan progres
 // scroll: toko gelap, signage menyala dengan zoom, close-up neonbox
 // kotak berdesain Ma, mundur ke tampilan lebar dengan panel headline
-// dan CTA, lalu kamera terbang melewati sembilan adegan produk
-// dalam garis waktu 13 fase, dengan adegan huruf timbul lebih dulu
-// sesudah intro toko (Golden Break, lobi PT Deep Digital
-// Development, Raja Photo Studio), disusul totem BPJS
-// Ketenagakerjaan, papan nama DAP, papan nama praktik Klinik Gigi
-// Widjaja, branding toko Hannochs, neon box custom Duren Story,
-// dan neon box bulat Jonathan Dental. Tanpa
-// JavaScript atau bila WebGL gagal, panel
-// headline statis tampil sebagai hero biasa dan konten tidak hilang.
+// dan CTA, lalu kamera terbang melewati sebelas adegan produk
+// dalam garis waktu 15 fase berkelompok: neon box + totem (Duren
+// Story, Jonathan Dental, totem BPJS, Raja Photo Studio, DAP
+// gabungan), huruf timbul (Golden Break, PT Deep Digital
+// Development, Sagara Lugina), dan lain-lain (papan praktik Klinik
+// Gigi Widjaja, branding toko Hannochs, standing sign Le Semar).
+// Tanpa JavaScript atau bila WebGL gagal, panel headline statis
+// tampil sebagai hero biasa dan konten tidak hilang.
 // prefers-reduced-motion: satu layar statis menyala, tanpa pin panjang.
 import { waLink, GOOGLE_RATING, FOUNDED } from '../config';
 const fontUrl = `${import.meta.env.BASE_URL}fonts/helvetiker_regular.typeface.json`;
@@ -63,61 +62,84 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     </div>
 
     <div class="ss-phase ss-phase-side" data-phase="5">
-      <p class="ss-line">Huruf Timbul Akrilik + Logo</p>
-      <p class="ss-sub">Huruf akrilik menyala dan logo maskot pada fasad Golden Break Billiard &amp; Cafe.</p>
-      <p class="ss-sub"><a class="ss-link" href="/layanan/huruf-timbul-akrilik/">Lihat detail</a></p>
-    </div>
-
-    <div class="ss-phase ss-phase-side" data-phase="6">
-      <p class="ss-line">Huruf Timbul + Logo Interior</p>
-      <p class="ss-sub">Logo dan huruf timbul di dinding lobi PT Deep Digital Development.</p>
-      <p class="ss-sub"><a class="ss-link" href="/layanan/huruf-timbul/">Lihat detail</a></p>
-    </div>
-
-    <div class="ss-phase ss-phase-side" data-phase="7">
-      <p class="ss-line">Huruf Timbul + Neon Box Custom</p>
-      <p class="ss-sub">Huruf timbul dan neon box custom pada interior Raja Photo Studio.</p>
-      <p class="ss-sub"><a class="ss-link" href="/layanan/neon-box-custom/">Lihat detail</a></p>
-    </div>
-
-    <div class="ss-phase ss-phase-side" data-phase="8">
-      <p class="ss-line">Totem Sign</p>
-      <p class="ss-sub">Totem BPJS Ketenagakerjaan Kantor Wilayah Banten, penanda kawasan yang terbaca dari jalan, siang dan malam.</p>
-      <p class="ss-sub"><a class="ss-link" href="/layanan/totem/">Lihat detail</a></p>
-    </div>
-
-    <div class="ss-phase ss-phase-side" data-phase="9">
-      <p class="ss-line">Papan Nama + Lampu</p>
-      <p class="ss-sub">Papan nama DAP dan ONEDATTA CELL dengan lampu sorot agar tetap terbaca setelah gelap.</p>
-      <p class="ss-sub"><a class="ss-link" href="/layanan/papan-nama/">Lihat detail</a></p>
-    </div>
-
-    <div class="ss-phase ss-phase-side" data-phase="10">
-      <p class="ss-line">Papan Nama Praktik</p>
-      <p class="ss-sub">Papan nama praktik Klinik Gigi Widjaja, papan tiang dua sisi yang terbaca dari trotoar.</p>
-      <p class="ss-sub"><a class="ss-link" href="/layanan/papan-nama/">Lihat detail</a></p>
-    </div>
-
-    <div class="ss-phase ss-phase-side" data-phase="11">
-      <p class="ss-line">Branding Toko</p>
-      <p class="ss-sub">Branding toko Hannochs menyeluruh: papan atas, rolling door, dan fasad toko.</p>
-      <p class="ss-sub"><a class="ss-link" href="/layanan/branding-toko/">Lihat detail</a></p>
-    </div>
-
-    <div class="ss-phase ss-phase-side" data-phase="12">
+      <p class="ss-kicker">Neon Box + Totem</p>
       <p class="ss-line">Neon Box Outdoor Custom</p>
       <p class="ss-sub">Neon box outdoor custom Duren Story, bebas bentuk mengikuti logo dan menyala di fasad gedung.</p>
       <p class="ss-sub"><a class="ss-link" href="/layanan/neon-box-custom/">Lihat detail</a></p>
     </div>
 
-    <div class="ss-phase ss-phase-side" data-phase="13">
+    <div class="ss-phase ss-phase-side" data-phase="6">
+      <p class="ss-kicker">Neon Box + Totem</p>
       <p class="ss-line">Neon Box Bulat</p>
       <p class="ss-sub">Neon box bulat Jonathan Dental, dua sisi yang menonjol dan terbaca dua arah.</p>
       <p class="ss-sub"><a class="ss-link" href="/layanan/neon-box-bulat/">Lihat detail</a></p>
     </div>
 
+    <div class="ss-phase ss-phase-side" data-phase="7">
+      <p class="ss-kicker">Neon Box + Totem</p>
+      <p class="ss-line">Totem Sign</p>
+      <p class="ss-sub">Totem BPJS Ketenagakerjaan Kantor Wilayah Banten, penanda kawasan yang terbaca dari jalan, siang dan malam.</p>
+      <p class="ss-sub"><a class="ss-link" href="/layanan/totem/">Lihat detail</a></p>
+    </div>
+
+    <div class="ss-phase ss-phase-side" data-phase="8">
+      <p class="ss-kicker">Neon Box + Totem</p>
+      <p class="ss-line">Neon Box Custom</p>
+      <p class="ss-sub">Neon box custom berbentuk mahkota dan huruf timbul pada interior Raja Photo Studio.</p>
+      <p class="ss-sub"><a class="ss-link" href="/layanan/neon-box-custom/">Lihat detail</a></p>
+    </div>
+
+    <div class="ss-phase ss-phase-side" data-phase="9">
+      <p class="ss-kicker">Neon Box + Totem</p>
+      <p class="ss-line">Papan Nama + Neon Box</p>
+      <p class="ss-sub">Dua pekerjaan dalam satu lokasi: papan nama fasad DAP dan ALUNK CELL, plus neon box hijau menjorok yang terbaca dari dua arah jalan.</p>
+      <p class="ss-sub"><a class="ss-link" href="/layanan/papan-nama/">Lihat detail</a></p>
+    </div>
+
+    <div class="ss-phase ss-phase-side" data-phase="10">
+      <p class="ss-kicker">Huruf Timbul</p>
+      <p class="ss-line">Huruf Timbul Akrilik + Logo</p>
+      <p class="ss-sub">Huruf akrilik menyala dan logo maskot pada fasad Golden Break Billiard &amp; Cafe.</p>
+      <p class="ss-sub"><a class="ss-link" href="/layanan/huruf-timbul-akrilik/">Lihat detail</a></p>
+    </div>
+
+    <div class="ss-phase ss-phase-side" data-phase="11">
+      <p class="ss-kicker">Huruf Timbul</p>
+      <p class="ss-line">Huruf Timbul + Logo Interior</p>
+      <p class="ss-sub">Logo dan huruf timbul di dinding lobi PT Deep Digital Development.</p>
+      <p class="ss-sub"><a class="ss-link" href="/layanan/huruf-timbul/">Lihat detail</a></p>
+    </div>
+
+    <div class="ss-phase ss-phase-side" data-phase="12">
+      <p class="ss-kicker">Huruf Timbul</p>
+      <p class="ss-line">Huruf Timbul Stainless + Logo Backlit</p>
+      <p class="ss-sub">Huruf timbul stainless cermin dan logo Sagara Lugina Function Hall dengan halo cahaya putih di dinding gelap.</p>
+      <p class="ss-sub"><a class="ss-link" href="/layanan/huruf-timbul-stainless/">Lihat detail</a></p>
+    </div>
+
+    <div class="ss-phase ss-phase-side" data-phase="13">
+      <p class="ss-kicker">Lain-lain</p>
+      <p class="ss-line">Papan Nama Praktik</p>
+      <p class="ss-sub">Papan nama praktik Klinik Gigi Widjaja, papan tiang dua sisi yang terbaca dari trotoar.</p>
+      <p class="ss-sub"><a class="ss-link" href="/layanan/papan-nama/">Lihat detail</a></p>
+    </div>
+
+    <div class="ss-phase ss-phase-side" data-phase="14">
+      <p class="ss-kicker">Lain-lain</p>
+      <p class="ss-line">Branding Toko</p>
+      <p class="ss-sub">Branding toko Hannochs menyeluruh: papan atas, rolling door, dan fasad toko.</p>
+      <p class="ss-sub"><a class="ss-link" href="/layanan/branding-toko/">Lihat detail</a></p>
+    </div>
+
+    <div class="ss-phase ss-phase-side" data-phase="15">
+      <p class="ss-kicker">Lain-lain</p>
+      <p class="ss-line">Standing Sign / Papan Petunjuk</p>
+      <p class="ss-sub">Standing sign Le Semar Hotel Karawaci: papan petunjuk kecil berkaki untuk kebutuhan tanda skala kecil di UMKM, hotel, dan area publik.</p>
+      <p class="ss-sub"><a class="ss-link" href="/layanan/papan-nama/#standing-sign">Lihat detail</a></p>
+    </div>
+
     <div class="ss-indicator" data-ss-indicator>
-      <span class="ss-count" data-ss-count>01 / 13</span>
+      <span class="ss-count" data-ss-count>01 / 15</span>
       <div class="ss-dots" data-ss-dots></div>
     </div>
 
@@ -144,8 +166,8 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     /* Landasan scroll diperpanjang dari 1500svh: setiap unit fase
        menempuh jarak scroll lebih jauh, sehingga gerakan kamera
        (terutama zoom pembuka) terasa lebih pelan dan mengalir. */
-    height: 1850vh;
-    height: 1850svh;
+    height: 2135vh;
+    height: 2135svh;
   }
   .scroll-scene.is-live .ss-stage {
     position: sticky;
@@ -255,6 +277,14 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     font-weight: 700;
     line-height: 1.1;
     color: var(--cream, #ffeed9);
+  }
+  .ss-kicker {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--tan, #e9c5a2);
   }
   .ss-sub {
     margin: 0;
@@ -386,7 +416,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     line-height: 1.05;
     color: var(--cream, #ffeed9);
   }
-  /* Indikator fase: penghitung dan 13 titik navigasi, hanya pada
+  /* Indikator fase: penghitung dan 15 titik navigasi, hanya pada
      mode live. Titik berupa tombol yang menggulir ke pusat fase. */
   .ss-indicator {
     display: none;
@@ -587,8 +617,8 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
   const LABEL_ON =
     'Simulasi 3D fasad toko pada malam hari dengan huruf timbul, huruf OPEN di pintu, dan neon box kotak menyala. Nama toko terbaca jelas dari jalan.';
 
-  // Meta 13 fase: nama untuk indikator dan live region, pusat fase
-  // dalam unit (unit = progres * 13), dan deskripsi canvas per fase.
+  // Meta 15 fase: nama untuk indikator dan live region, pusat fase
+  // dalam unit (unit = progres * 15), dan deskripsi canvas per fase.
   const PHASE_META: Array<{ name: string; center: number; label: string }> = [
     { name: 'Toko Anda di malam hari', center: 0.6, label: LABEL_OFF },
     { name: 'Signage menyala', center: 1.7, label: LABEL_ON },
@@ -599,49 +629,59 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     },
     { name: 'Penawaran Talenta Neon Box', center: 3.7, label: LABEL_ON },
     {
-      name: 'Huruf Timbul Akrilik + Logo',
-      center: 4.5,
-      label: 'Simulasi 3D huruf timbul akrilik kuning menyala bertuliskan GOLDEN BREAK BILLIARD & CAFE dan logo maskot lingkaran kuning pada fasad biru Golden Break Billiard & Cafe, dengan pilar merah dan rolling door abu.',
-    },
-    {
-      name: 'Huruf Timbul + Logo Interior',
-      center: 5.5,
-      label: 'Simulasi 3D logo timbul dan huruf timbul silver PT Deep Digital Development di dinding lobi berpanel kayu dengan strip LED vertikal.',
-    },
-    {
-      name: 'Huruf Timbul + Neon Box Custom',
-      center: 6.5,
-      label: 'Simulasi 3D interior Raja Photo Studio: neon box custom kuning melengkung dan huruf timbul merah menyala di dinding semen.',
-    },
-    {
-      name: 'Totem Sign',
-      center: 7.5,
-      label: 'Simulasi 3D totem BPJS Ketenagakerjaan Kantor Wilayah Banten: pita atas putih berlogo, badan hijau menyala, dan segitiga kuning biru di bagian bawah, di tepi jalan malam.',
-    },
-    {
-      name: 'Papan Nama + Lampu',
-      center: 8.5,
-      label: 'Simulasi 3D papan nama toko DAP dan ONEDATTA CELL dengan dua lampu sorot di atasnya, di fasad toko pinggir jalan.',
-    },
-    {
-      name: 'Papan Nama Praktik',
-      center: 9.5,
-      label: 'Simulasi 3D papan nama praktik Klinik Gigi Widjaja, papan tiang dua sisi di trotoar depan ruko dengan lampu kecil di atasnya.',
-    },
-    {
-      name: 'Branding Toko',
-      center: 10.5,
-      label: 'Simulasi 3D branding toko Hannochs di malam hari: pita papan atas merah muda menyala dan rolling door biru gelap berhuruf Hannochs besar.',
-    },
-    {
       name: 'Neon Box Outdoor Custom',
-      center: 11.5,
+      center: 4.5,
       label: 'Simulasi 3D neon box custom Duren Story berbentuk gelembung ucapan hijau menyala di fasad gedung panel batu.',
     },
     {
       name: 'Neon Box Bulat',
-      center: 12.5,
+      center: 5.5,
       label: 'Simulasi 3D neon box bulat Jonathan Dental dua sisi menyala menonjol dari fasad toko di malam hari, lingkaran merah berlogo gigi dan tulisan melengkung.',
+    },
+    {
+      name: 'Totem Sign',
+      center: 6.5,
+      label: 'Simulasi 3D totem BPJS Ketenagakerjaan Kantor Wilayah Banten: pita atas putih berlogo, badan hijau menyala, dan segitiga kuning biru di bagian bawah, di tepi jalan malam.',
+    },
+    {
+      name: 'Neon Box Custom',
+      center: 7.5,
+      label: 'Simulasi 3D interior Raja Photo Studio: neon box custom kuning melengkung dan huruf timbul merah menyala di dinding semen.',
+    },
+    {
+      name: 'Papan Nama + Neon Box',
+      center: 8.5,
+      label: 'Simulasi 3D satu lokasi DAP: papan nama fasad hijau DAP DAY DAY UP dan ALUNK CELL dengan empat lampu sorot, plus neon box hijau menjorok tegak lurus fasad di ujung kanan.',
+    },
+    {
+      name: 'Huruf Timbul Akrilik + Logo',
+      center: 9.5,
+      label: 'Simulasi 3D huruf timbul akrilik kuning menyala bertuliskan GOLDEN BREAK BILLIARD & CAFE dan logo maskot lingkaran kuning pada fasad biru Golden Break Billiard & Cafe, dengan pilar merah dan rolling door abu.',
+    },
+    {
+      name: 'Huruf Timbul + Logo Interior',
+      center: 10.5,
+      label: 'Simulasi 3D logo timbul D biru oranye dan huruf timbul silver PT Deep Digital Development di dinding lobi berpanel kayu dengan strip LED vertikal.',
+    },
+    {
+      name: 'Huruf Timbul Stainless + Logo Backlit',
+      center: 11.5,
+      label: 'Simulasi 3D huruf timbul stainless cermin SAGARA LUGINA FUNCTION HALL dan logo gerbang dengan halo cahaya putih di dinding interior gelap.',
+    },
+    {
+      name: 'Papan Nama Praktik',
+      center: 12.5,
+      label: 'Simulasi 3D papan nama praktik Klinik Gigi Widjaja, papan tiang dua sisi di trotoar depan ruko dengan lampu kecil di atasnya.',
+    },
+    {
+      name: 'Branding Toko',
+      center: 13.5,
+      label: 'Simulasi 3D branding toko Hannochs di malam hari: pita papan atas merah muda menyala dan rolling door biru gelap berhuruf Hannochs besar.',
+    },
+    {
+      name: 'Standing Sign / Papan Petunjuk',
+      center: 14.5,
+      label: 'Simulasi 3D standing sign hitam berkaki Le Semar Hotel Karawaci bertuliskan NO OUTSIDE FOOD & DRINK ALLOWED di halaman hotel berpendopo.',
     },
   ];
 
@@ -685,7 +725,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     }
 
     function scrollToUnit(unit: number): void {
-      const top = window.scrollY + root.getBoundingClientRect().top + (unit / 13) * scrollable();
+      const top = window.scrollY + root.getBoundingClientRect().top + (unit / 15) * scrollable();
       window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
     }
 
@@ -701,7 +741,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     });
 
     function applyPanels(p: number): void {
-      const unit = p * 13;
+      const unit = p * 15;
       // Crossfade tumpang tindih: panel berikutnya mulai masuk
       // sebelum panel sebelumnya selesai keluar, sehingga pada
       // setiap unit selalu ada caption terlihat (tidak ada celah
@@ -715,7 +755,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
         // agar kolase neonbox tidak menimpa teks selama transisi.
         '4': fade(unit, 3.4, 3.85, 4.18, 4.42),
       };
-      for (let i = 0; i < 9; i += 1) {
+      for (let i = 0; i < 11; i += 1) {
         const c = 4.5 + i;
         opacities[String(5 + i)] = fade(unit, c - 0.52, c - 0.28, c + 0.28, c + 0.52);
       }
@@ -736,7 +776,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
           nearest = i + 1;
         }
       });
-      if (count) count.textContent = `${String(nearest).padStart(2, '0')} / 13`;
+      if (count) count.textContent = `${String(nearest).padStart(2, '0')} / 15`;
       dots.forEach((dot, i) => {
         if (i + 1 === nearest) dot.setAttribute('aria-current', 'true');
         else dot.removeAttribute('aria-current');
@@ -745,7 +785,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
       if (nearest !== activePhase) {
         activePhase = nearest;
         if (nearest >= 5 && live) {
-          live.textContent = `Fase ${nearest} dari 13: ${PHASE_META[nearest - 1].name}.`;
+          live.textContent = `Fase ${nearest} dari 15: ${PHASE_META[nearest - 1].name}.`;
         }
       }
 
@@ -854,7 +894,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
         if (reduced) {
           // Reduced-motion: adegan toko menyala statis (unit 4.0),
           // panel headline tampil sebagai hero biasa.
-          api.setScrollProgress(4 / 13);
+          api.setScrollProgress(4 / 15);
           api.setVisible(true);
         } else {
           updateProgress();
