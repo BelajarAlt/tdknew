@@ -2217,7 +2217,7 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'berlian-city', name: 'Berlian City', cat: 'Perkantoran & Perusahaan', photoCount: 14, jobCount: 8, regions: [],
+    slug: 'berlian-city', name: 'Berlian City', cat: 'Perkantoran & Perusahaan', caseSlug: 'berlian-city', photoCount: 14, jobCount: 8, regions: [],
     jobs: [
       { label: 'huruf gerbang malam', regions: [], photos: [
         { k: 'g1708', alt: 'Huruf timbul led Berlian City, huruf gerbang malam', w: 800, h: 600, fx: 0.429, fy: 0.515 },
@@ -2889,7 +2889,7 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'pt-flextech-packaging-indonesia', name: 'PT. FLEXTECH PACKAGING INDONESIA', cat: 'Instansi & Pemerintahan', photoCount: 12, jobCount: 2, regions: [],
+    slug: 'pt-flextech-packaging-indonesia', name: 'PT. FLEXTECH PACKAGING INDONESIA', cat: 'Instansi & Pemerintahan', caseSlug: 'pt-flextech-packaging-indonesia', photoCount: 12, jobCount: 2, regions: [],
     jobs: [
       { label: 'huruf timbul fasad pabrik', regions: [], photos: [
         { k: 'g1452', alt: 'Huruf timbul PT. FLEXTECH PACKAGING INDONESIA, huruf timbul fasad pabrik', w: 800, h: 600, fx: 0.523, fy: 0.606 },
@@ -2910,7 +2910,7 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'bpbd', name: 'BPBD', cat: 'Instansi & Pemerintahan', photoCount: 10, jobCount: 3, regions: ['Cilegon'],
+    slug: 'bpbd', name: 'BPBD', cat: 'Instansi & Pemerintahan', caseSlug: 'bpbd', photoCount: 10, jobCount: 3, regions: ['Cilegon'],
     jobs: [
       { label: 'Pemasangan logo BPBD', regions: ['Cilegon'], photos: [
         { k: 'g0480', alt: 'Neon box bulat BPBD, Pemasangan logo BPBD', w: 600, h: 800, fx: 0.407, fy: 0.465 },
@@ -2931,7 +2931,7 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'kantor-pertanahan-kota-serang', name: 'Kantor Pertanahan Kota Serang', cat: 'Instansi & Pemerintahan', photoCount: 8, jobCount: 5, regions: ['Kota Serang'],
+    slug: 'kantor-pertanahan-kota-serang', name: 'Kantor Pertanahan Kota Serang', cat: 'Instansi & Pemerintahan', caseSlug: 'kantor-pertanahan-kota-serang', photoCount: 8, jobCount: 5, regions: ['Kota Serang'],
     jobs: [
       { label: 'gedung Kantor Pertanahan Kota Serang', regions: ['Kota Serang'], photos: [
         { k: 'g1429', alt: 'Huruf timbul Kantor Pertanahan Kota Serang, gedung Kantor Pertanahan Kota Serang', w: 600, h: 800, fx: 0.485, fy: 0.743, region: 'Kota Serang', evidence: 'teks foto: "...Kantor Pertanahan Kota Serang | gedung Kantor Pertanahan Ko..."' },
@@ -2994,7 +2994,7 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'krakatau-posco', name: 'Krakatau Posco', cat: 'Instansi & Pemerintahan', photoCount: 5, jobCount: 1, regions: [],
+    slug: 'krakatau-posco', name: 'Krakatau Posco', cat: 'Instansi & Pemerintahan', caseSlug: 'krakatau-posco', photoCount: 5, jobCount: 1, regions: [],
     jobs: [
       { label: 'Energy Center Krakatau Posco', regions: [], photos: [
         { k: 'g1354', alt: 'Huruf timbul stainless Krakatau Posco, Energy Center Krakatau Posco', w: 800, h: 600, fx: 0.354, fy: 0.577 },
@@ -3349,7 +3349,7 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'upt-puskesmas-petir', name: 'UPT Puskesmas Petir', cat: 'Kesehatan & Pendidikan', photoCount: 11, jobCount: 5, regions: ['Kabupaten Serang'],
+    slug: 'upt-puskesmas-petir', name: 'UPT Puskesmas Petir', cat: 'Kesehatan & Pendidikan', caseSlug: 'upt-puskesmas-petir', photoCount: 11, jobCount: 5, regions: ['Kabupaten Serang'],
     jobs: [
       { label: 'totem informasi malam', regions: ['Kabupaten Serang'], photos: [
         { k: 'g1767', alt: 'Totem UPT Puskesmas Petir, totem informasi malam', w: 600, h: 800, fx: 0.454, fy: 0.451, region: 'Kabupaten Serang', evidence: 'teks foto: "...UPT Puskesmas Petir | totem informasi malam | men..."' },
@@ -3375,7 +3375,7 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'klinik-bilal-medika', name: 'KLINIK BILAL MEDIKA', cat: 'Kesehatan & Pendidikan', photoCount: 7, jobCount: 3, regions: [],
+    slug: 'klinik-bilal-medika', name: 'KLINIK BILAL MEDIKA', cat: 'Kesehatan & Pendidikan', caseSlug: 'klinik-bilal-medika', photoCount: 7, jobCount: 3, regions: [],
     jobs: [
       { label: 'Huruf timbul atap klinik malam', regions: [], photos: [
         { k: 'g0758', alt: 'Huruf timbul led KLINIK BILAL MEDIKA, Huruf timbul atap klinik malam', w: 600, h: 800, fx: 0.561, fy: 0.629 },
@@ -3393,7 +3393,7 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'smkn-1-gunungkencana', name: 'SMKN 1 Gunungkencana', cat: 'Kesehatan & Pendidikan', photoCount: 7, jobCount: 6, regions: ['Lebak (Rangkasbitung)'],
+    slug: 'smkn-1-gunungkencana', name: 'SMKN 1 Gunungkencana', cat: 'Kesehatan & Pendidikan', caseSlug: 'smkn-1-gunungkencana', photoCount: 7, jobCount: 6, regions: ['Lebak (Rangkasbitung)'],
     jobs: [
       { label: 'huruf sekolah malam', regions: ['Lebak (Rangkasbitung)'], photos: [
         { k: 'g1097', alt: 'Huruf timbul led SMKN 1 Gunungkencana, huruf sekolah malam', w: 800, h: 600, fx: 0.537, fy: 0.537, region: 'Lebak (Rangkasbitung)', evidence: 'teks foto: "...SMKN 1 GUNUNGKENCANA | huruf sekolah malam | huruf..."' },
@@ -3550,7 +3550,7 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'smkn-3-kota-serang', name: 'SMKN 3 KOTA SERANG', cat: 'Kesehatan & Pendidikan', photoCount: 4, jobCount: 2, regions: ['Kota Serang'],
+    slug: 'smkn-3-kota-serang', name: 'SMKN 3 KOTA SERANG', cat: 'Kesehatan & Pendidikan', caseSlug: 'smkn-3-kota-serang', photoCount: 4, jobCount: 2, regions: ['Kota Serang'],
     jobs: [
       { label: 'dinding nama SMKN 3 Kota Serang', regions: ['Kota Serang'], photos: [
         { k: 'g1251', alt: 'Huruf timbul SMKN 3 KOTA SERANG, dinding nama SMKN 3 Kota Serang', w: 800, h: 600, fx: 0.585, fy: 0.54, region: 'Kota Serang', evidence: 'teks foto: "...SMKN 3 KOTA SERANG | dinding nama SMKN 3 Kota Se..."' },

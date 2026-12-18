@@ -44,8 +44,10 @@ export type SectorId =
   | 'kesehatan'
   | 'hotel'
   | 'industri'
+  | 'properti'
   | 'perusahaan'
-  | 'wisata';
+  | 'wisata'
+  | 'ibadah';
 
 export const SECTORS: { id: SectorId; label: string; blurb: string }[] = [
   { id: 'kuliner', label: 'Kuliner & F&B', blurb: 'Kedai minuman, kopi, restoran, dan brand makanan' },
@@ -55,9 +57,11 @@ export const SECTORS: { id: SectorId; label: string; blurb: string }[] = [
   { id: 'pendidikan', label: 'Pendidikan', blurb: 'Sekolah dan fasilitas pendidikan' },
   { id: 'kesehatan', label: 'Kesehatan', blurb: 'Klinik, apotek, dan praktik kesehatan' },
   { id: 'hotel', label: 'Hotel & Hospitality', blurb: 'Hotel, function hall, dan venue acara' },
-  { id: 'industri', label: 'Industri & Energi', blurb: 'BUMN energi dan fasilitas utilitas' },
+  { id: 'industri', label: 'Industri & Energi', blurb: 'Pabrik, BUMN energi, dan fasilitas utilitas' },
+  { id: 'properti', label: 'Properti & Perumahan', blurb: 'Gerbang kawasan, show unit, dan kantor pemasaran perumahan' },
   { id: 'perusahaan', label: 'Perusahaan & Jasa', blurb: 'Kantor perusahaan dan usaha jasa' },
-  { id: 'wisata', label: 'Wisata & Rekreasi', blurb: 'Kawasan wisata dan fasilitas publik' },
+  { id: 'wisata', label: 'Wisata, Taman & Ruang Publik', blurb: 'Kawasan wisata, taman kota, dan ruang publik' },
+  { id: 'ibadah', label: 'Rumah Ibadah & Komunitas', blurb: 'Masjid, musholla, dan sign komunitas warga' },
 ];
 
 export interface CaseStudy {
@@ -596,6 +600,105 @@ export const CASE_STUDIES: CaseStudy[] = [
     desc: 'Huruf timbul stainless mirror bertuliskan Sagara Lugina Function Hall dengan logo backlit menyala di dinding lobi. Kilau stainless dan cahaya belakangnya memberi kesan mewah yang sesuai untuk venue acara dan pernikahan.',
     photoKey: 'sagara-lugina',
     photoAlt: 'Huruf timbul stainless mirror Sagara Lugina Function Hall dengan logo backlit menyala di dinding lobi',
+  },
+  {
+    title: 'Berlian City, huruf timbul gerbang kawasan perumahan',
+    client: 'Berlian City',
+    sector: 'properti',
+    region: '',
+    type: 'Huruf timbul LED gerbang kawasan, logo dinding backlit',
+    desc: 'Untuk kawasan Berlian City, Talenta mengerjakan huruf timbul LED pada gerbang dan sign kawasan yang menyala di malam hari, serta logo dinding backlit di kantor pemasarannya. Sign kawasan yang terbaca dari jalan membantu calon penghuni dan tamu menemukan gerbang kawasan dengan mudah.',
+    collage: [
+      { key: 'g1078', alt: 'Huruf timbul led Berlian City, gerbang Berlian City malam', w: 800, h: 450, fx: 0.537, fy: 0.53 },
+      { key: 'g1082', alt: 'Huruf timbul led Berlian City, sign kawasan Berlian City malam', w: 800, h: 450, fx: 0.567, fy: 0.407 },
+      { key: 'g1758', alt: 'Logo dinding Berlian City, logo backlit kantor pemasaran', w: 800, h: 600, fx: 0.503, fy: 0.577 },
+    ],
+  },
+  {
+    title: 'UPT Puskesmas Petir, totem informasi dan penanda UGD 24 Jam',
+    client: 'UPT Puskesmas Petir',
+    sector: 'kesehatan',
+    region: 'Kabupaten Serang',
+    type: 'Totem informasi, huruf timbul loket, papan ruangan',
+    desc: 'Di UPT Puskesmas Petir, Talenta mengerjakan totem informasi termasuk penanda UGD 24 Jam, huruf timbul di loket pendaftaran, dan papan ruangan di koridor. Penanda yang jelas membantu pasien menemukan layanan sejak dari halaman sampai ke ruang tujuan.',
+    collage: [
+      { key: 'g1747', alt: 'Totem UPT Puskesmas Petir, totem informasi UGD 24 Jam', w: 600, h: 800, fx: 0.451, fy: 0.442 },
+      { key: 'g1712', alt: 'Huruf timbul UPT Puskesmas Petir, huruf di loket puskesmas', w: 800, h: 600, fx: 0.532, fy: 0.698 },
+      { key: 'g1714', alt: 'Wayfinding UPT Puskesmas Petir, papan ruangan koridor', w: 600, h: 800, fx: 0.327, fy: 0.46 },
+    ],
+  },
+  {
+    title: 'Klinik Bilal Medika, huruf timbul LED atap klinik',
+    client: 'Klinik Bilal Medika',
+    sector: 'kesehatan',
+    region: '',
+    type: 'Huruf timbul LED atap klinik, papan nama praktik',
+    desc: 'Klinik Bilal Medika memakai huruf timbul LED di atap bangunannya agar nama klinik terbaca dari jalan pada malam hari, dilengkapi papan nama praktik di depan klinik. Identitas yang menyala membuat klinik mudah ditemukan pasien yang datang di luar jam terang.',
+    collage: [
+      { key: 'g0758', alt: 'Huruf timbul led KLINIK BILAL MEDIKA, Huruf timbul atap klinik malam', w: 600, h: 800, fx: 0.561, fy: 0.629 },
+      { key: 'g1692', alt: 'Papan nama praktik KLINIK BILAL MEDIKA, papan klinik malam', w: 800, h: 600, fx: 0.531, fy: 0.564 },
+    ],
+  },
+  {
+    title: 'BPBD Kota Cilegon, neon box bulat logo dan huruf Pusdalops',
+    client: 'BPBD',
+    sector: 'pemerintahan',
+    region: 'Cilegon',
+    type: 'Neon box bulat logo, huruf timbul stainless',
+    desc: 'Untuk BPBD Kota Cilegon, Talenta memasang neon box bulat berlogo BPBD dan huruf timbul stainless Pusdalops Kota Cilegon. Dokumentasinya termasuk foto saat pemasangan logo di lokasi.',
+    collage: [
+      { key: 'g0476', alt: 'Neon box bulat BPBD, Logo BPBD', w: 800, h: 450, fx: 0.509, fy: 0.392 },
+      { key: 'g0484', alt: 'Huruf timbul stainless BPBD, Pusda Ops Kota Cilegon', w: 450, h: 800, fx: 0.522, fy: 0.437 },
+      { key: 'g0480', alt: 'Neon box bulat BPBD, Pemasangan logo BPBD', w: 600, h: 800, fx: 0.407, fy: 0.465 },
+    ],
+  },
+  {
+    title: 'Kantor Pertanahan Kota Serang, huruf timbul fasad dan logo dinding',
+    client: 'Kantor Pertanahan Kota Serang',
+    sector: 'pemerintahan',
+    region: 'Kota Serang',
+    type: 'Huruf timbul fasad, logo dinding stainless',
+    desc: 'Kantor Pertanahan Kota Serang memakai huruf timbul pada fasad gedungnya dan logo dinding stainless di area layanannya. Signage instansi yang rapi dan terbaca jelas membantu masyarakat mengenali kantor dan menemukan titik layanan pertanahan.',
+    collage: [
+      { key: 'g1430', alt: 'Huruf timbul Kantor Pertanahan Kota Serang, fasad Kantor Pertanahan Kota Serang', w: 800, h: 600, fx: 0.479, fy: 0.485 },
+      { key: 'g1433', alt: 'Huruf timbul stainless Kantor Pertanahan Kota Serang, logo dinding Kantor Pertanahan', w: 600, h: 800, fx: 0.509, fy: 0.394 },
+    ],
+  },
+  {
+    title: 'SMKN 1 Gunungkencana, huruf timbul nama sekolah',
+    client: 'SMKN 1 Gunungkencana',
+    sector: 'pendidikan',
+    region: 'Lebak (Rangkasbitung)',
+    type: 'Huruf timbul nama sekolah, huruf LED',
+    desc: 'SMKN 1 Gunungkencana di Lebak memakai huruf timbul nama sekolah di pagar dan atap bangunannya, termasuk huruf LED yang menyala di malam hari. Dokumentasinya mencakup foto saat pemasangan huruf sekolah di lokasi.',
+    collage: [
+      { key: 'g1097', alt: 'Huruf timbul led SMKN 1 Gunungkencana, huruf sekolah malam', w: 800, h: 600, fx: 0.537, fy: 0.537 },
+      { key: 'g1096', alt: 'Huruf timbul SMKN 1 Gunungkencana, pemasangan huruf sekolah', w: 800, h: 600, fx: 0.471, fy: 0.375 },
+    ],
+  },
+  {
+    title: 'PT Flextech Packaging Indonesia, huruf timbul fasad pabrik',
+    client: 'PT Flextech Packaging Indonesia',
+    sector: 'industri',
+    region: '',
+    type: 'Huruf timbul fasad pabrik, huruf LED dinding pagar',
+    desc: 'PT Flextech Packaging Indonesia memakai huruf timbul pada fasad pabriknya dan huruf LED di dinding pagar kawasan pabrik. Identitas perusahaan yang besar dan terbaca dari jalan memudahkan tamu, pemasok, dan armada logistik menemukan gerbang yang benar.',
+    collage: [
+      { key: 'g1452', alt: 'Huruf timbul PT. FLEXTECH PACKAGING INDONESIA, huruf timbul fasad pabrik', w: 800, h: 600, fx: 0.523, fy: 0.606 },
+      { key: 'g1473', alt: 'Huruf timbul led PT. FLEXTECH PACKAGING INDONESIA, huruf LED dinding pagar pabrik', w: 800, h: 360, fx: 0.461, fy: 0.473 },
+    ],
+  },
+  {
+    title: 'Krakatau Posco, huruf timbul stainless Energy Center',
+    client: 'Krakatau Posco',
+    sector: 'industri',
+    region: '',
+    type: 'Huruf timbul stainless',
+    desc: 'Di Krakatau Posco, Talenta mengerjakan huruf timbul stainless untuk Energy Center. Huruf stainless memberi identitas fasilitas yang tegas dan tahan cuaca untuk lingkungan industri baja.',
+    collage: [
+      { key: 'g1354', alt: 'Huruf timbul stainless Krakatau Posco, Energy Center Krakatau Posco', w: 800, h: 600, fx: 0.354, fy: 0.577 },
+      { key: 'g1355', alt: 'Huruf timbul stainless Krakatau Posco, Energy Center Krakatau Posco', w: 800, h: 600, fx: 0.515, fy: 0.528 },
+    ],
   },
 ];
 
