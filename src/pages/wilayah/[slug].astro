@@ -4,7 +4,6 @@ import { REGIONS } from '../../data/regions';
 import { SERVICES } from '../../data/services';
 import { waRegion } from '../../config';
 import { GALLERY } from '../../data/gallery';
-import { COUNTS } from '../../data/gallery-counts';
 import { photoFrameStyle } from '../../data/projects';
 
 // Putaran 18: foto pengerjaan yang wilayahnya terbukti dari foto itu
@@ -90,7 +89,7 @@ const regionBrands = [...new Map(regionPhotos.map((p) => [p.brand, p])).values()
     )}
     {regionPhotos.length > 0 && (
       <>
-        <p class="prose" style="margin-top:18px">Dari {COUNTS.photosText}, sebanyak {regionPhotos.length} foto terbukti berlokasi di {region.name} karena alamat atau penanda wilayahnya terbaca pada foto itu sendiri. Brand dengan foto terverifikasi di wilayah ini antara lain {regionBrands.slice(0, 6).map((b) => b.name).join(', ')}.</p>
+        <p class="prose" style="margin-top:18px">Foto-foto berikut terbukti berlokasi di {region.name} karena alamat atau penanda wilayahnya terbaca pada foto itu sendiri. Brand dengan foto terverifikasi di wilayah ini antara lain {regionBrands.slice(0, 6).map((b) => b.name).join(', ')}.</p>
         <div class="gal-grid" style="margin-top:14px">
           {shownPhotos.map((p) => (
             <figure class="gal-item">

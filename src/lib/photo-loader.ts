@@ -40,6 +40,8 @@ const modules = import.meta.glob([
   '!../data/photos/g1447.ts',
   '!../data/photos/g1448.ts',
   '!../data/photos/g1450.ts',
+  // 2026-12-18: foto KC Purwakarta (bukan karya CV. TDK) dikeluarkan dari build.
+  '!../data/photos/bank-woori-saudara-p1.ts',
 ]) as Record<
   string,
   () => Promise<Record<string, string>>

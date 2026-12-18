@@ -63,10 +63,6 @@ export const PHOTO_DIMS: Record<string, { w: number; h: number }> = {
   "h": 304,
   "w": 800
  },
- "bank-woori-saudara-p1": {
-  "h": 450,
-  "w": 800
- },
  "bank-woori-saudara-p2": {
   "h": 1067,
   "w": 800

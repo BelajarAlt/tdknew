@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import { REGIONS } from '../../data/regions';
 import { WA_DEFAULT, AREAS } from '../../config';
-import { COUNTS, REGION_COUNTS } from '../../data/gallery-counts';
+import { REGION_COUNTS } from '../../data/gallery-counts';
 ---
 <Layout
   title="Wilayah Layanan: Banten, Jakarta, Jawa Barat | Talenta"
@@ -54,19 +54,13 @@ import { COUNTS, REGION_COUNTS } from '../../data/gallery-counts';
       <h2 id="bukti-wilayah-judul">Bukti pengerjaan per wilayah</h2>
       <div class="ruler" aria-hidden="true"></div>
     </div>
-    <p class="prose">Dari {COUNTS.photosText}, sebanyak {COUNTS.located} foto memuat bukti wilayah yang terbaca dari foto itu sendiri, seperti alamat pada papan nama atau nama cabang. Berikut sebarannya; foto tanpa bukti lokasi tidak kami tebak wilayahnya.</p>
-    <div class="table-wrap">
-      <table>
-        <caption class="spec-label">Foto pengerjaan dengan wilayah terverifikasi dari bukti foto</caption>
-        <thead><tr><th scope="col">Wilayah</th><th scope="col">Foto terverifikasi</th></tr></thead>
-        <tbody>
-          {REGION_COUNTS.map((r) => (
-            <tr><th scope="row">{r.name}</th><td>{r.photos} foto</td></tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <p class="prose" style="margin-top:14px">Untuk Jawa Barat, bukti foto kami mencakup Bogor Botanical Garden dan JOS Jangkar Offroad Sukamakmur di Bogor, serta Bank Woori Saudara KC Purwakarta. Jelajahi foto per wilayah melalui filter wilayah di <a href="/galeri/">galeri pengerjaan</a>.</p>
+    <p class="prose">Sebagian dokumentasi pengerjaan kami memuat bukti wilayah yang terbaca dari foto itu sendiri, seperti alamat pada papan nama atau nama cabang. Berikut wilayah dengan bukti foto terverifikasi; foto tanpa bukti lokasi tidak kami tebak wilayahnya.</p>
+    <ul class="ruled-list two-col">
+      {REGION_COUNTS.map((r) => (
+        <li>{r.name}</li>
+      ))}
+    </ul>
+    <p class="prose" style="margin-top:14px">Untuk Jawa Barat, bukti foto kami mencakup Bogor Botanical Garden dan JOS Jangkar Offroad Sukamakmur di Bogor. Jelajahi foto per wilayah melalui filter wilayah di <a href="/galeri/">galeri pengerjaan</a>.</p>
   </section>
 
   <section class="section wrap" aria-labelledby="tanya-judul">

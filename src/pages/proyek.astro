@@ -3,7 +3,6 @@ import Layout from '../layouts/Layout.astro';
 import { WA_DEFAULT, CLIENTS, OTHER_CLIENTS, MAPS_URL, GOOGLE_RATING } from '../config';
 
 import { CASE_STUDIES, caseStudyPhotos, photoFrameStyle, singleSlotStyle, singleImgStyle } from '../data/projects';
-import { COUNTS } from '../data/gallery-counts';
 import { GALLERY } from '../data/gallery';
 
 const brandSlugByCase = new Map(
@@ -34,7 +33,7 @@ const extraRest = Object.fromEntries(
   <section class="wrap page-head">
     <h1>Portofolio dan klien yang pernah kami layani</h1>
     <div class="ruler" aria-hidden="true"></div>
-    <p class="lead prose">Sejak 2008, CV. Talenta Daya Kreasi telah melayani 1.000+ klien, dari UMKM sampai brand besar dan instansi, dan menjadi vendor signage berulang untuk jaringan F&amp;B, perusahaan, dan instansi di Banten. Dokumentasi pengerjaan kami memuat {COUNTS.photosText} dari {COUNTS.brandsText}. Di Google Maps, pelanggan memberi kami rating {GOOGLE_RATING}. <a href={MAPS_URL} target="_blank" rel="noopener">Baca ulasannya di Google Maps</a>.</p>
+    <p class="lead prose">Sejak 2008, CV. Talenta Daya Kreasi telah melayani 1.000+ klien, dari UMKM sampai brand besar dan instansi, dan menjadi vendor signage berulang untuk jaringan F&amp;B, perusahaan, dan instansi di Banten. Galeri kami memuat sebagian dokumentasi pengerjaan tersebut. Di Google Maps, pelanggan memberi kami rating {GOOGLE_RATING}. <a href={MAPS_URL} target="_blank" rel="noopener">Baca ulasannya di Google Maps</a>.</p>
     <p class="name-list">{CLIENTS.join(' · ')}</p>
   </section>
 
@@ -43,7 +42,7 @@ const extraRest = Object.fromEntries(
       <h2 id="studi-judul">Studi kasus proyek</h2>
       <div class="ruler" aria-hidden="true"></div>
     </div>
-    <p class="prose">Berikut pekerjaan nyata dari portofolio foto kami. Setiap studi kasus di bawah menampilkan foto asli pekerjaannya, dan brand dengan pengerjaan lebih dari satu ditampilkan sebagian pengerjaannya dalam kolase foto. Kami tidak memakai foto stok yang seolah-olah proyek kami. Seluruh {COUNTS.photosText} dapat Anda jelajahi per kategori, brand, dan wilayah di <a href="/galeri/">galeri pengerjaan</a>.</p>
+    <p class="prose">Berikut pekerjaan nyata dari portofolio foto kami. Setiap studi kasus di bawah menampilkan foto asli pekerjaannya, dan brand dengan pengerjaan lebih dari satu ditampilkan sebagian pengerjaannya dalam kolase foto. Kami tidak memakai foto stok yang seolah-olah proyek kami. Dokumentasi pengerjaan kami dapat Anda jelajahi per kategori, brand, dan wilayah di <a href="/galeri/">galeri pengerjaan</a>.</p>
     <p class="pdf-download">
       <button type="button" class="btn" data-portofolio-pdf>Unduh portofolio (PDF)</button>
       <span class="pdf-note">Seluruh {CASE_STUDIES.length} studi kasus dalam satu berkas PDF untuk disimpan atau dibagikan.</span>
@@ -83,7 +82,7 @@ const extraRest = Object.fromEntries(
           {cs.extraPhotos && cs.extraPhotos.length > 0 && (
             <div class="case-extra" data-extra={caseSlug(cs.client)}>
               <h4>Beberapa hasil pengerjaan kami untuk {cs.client}</h4>
-              <p class="gal-brand-meta">{cs.extraPhotos.length} foto pengerjaan terdokumentasi{brandSlugByCase.get(caseSlug(cs.client)) && <> · <a href={`/galeri/#brand-${brandSlugByCase.get(caseSlug(cs.client))}`}>Lihat semua di galeri</a></>}</p>
+              <p class="gal-brand-meta">{cs.extraPhotos.length} foto pengerjaan{brandSlugByCase.get(caseSlug(cs.client)) && <> · <a href={`/galeri/#brand-${brandSlugByCase.get(caseSlug(cs.client))}`}>Lihat semua di galeri</a></>}</p>
               <div class="gal-grid" data-extra-grid>
                 {cs.extraPhotos.slice(0, EXTRA_FIRST).map((p) => (
                   <figure class="gal-item">
@@ -109,7 +108,7 @@ const extraRest = Object.fromEntries(
     </div>
     <p>Selain studi kasus di atas, portofolio foto kami juga memuat pekerjaan untuk:</p>
     <p class="name-list">{OTHER_CLIENTS.join(' · ')}</p>
-    <p class="prose">Seluruhnya, dokumentasi pengerjaan kami mencakup {COUNTS.photosText} dari {COUNTS.brandsText}. Jelajahi semuanya per kategori usaha, brand, dan wilayah pemasangan di <a href="/galeri/">galeri pengerjaan</a>.</p>
+    <p class="prose">Jelajahi dokumentasi pengerjaan kami per kategori usaha, brand, dan wilayah pemasangan di <a href="/galeri/">galeri pengerjaan</a>.</p>
 
     <div class="contact-block">
       <div class="ruler" aria-hidden="true"></div>

@@ -94,7 +94,7 @@ export const SERVICES: Service[] = [
       ] },
     ],
     examples: [
-      { label: 'DAP: 237 foto pengerjaan jaringan toko HP', href: '/galeri/#brand-dap', note: 'Neon box tiang dan branding toko di puluhan gerai' },
+      { label: 'DAP: neon box dan branding jaringan toko HP', href: '/galeri/#brand-dap', note: 'Neon box tiang dan branding toko di puluhan gerai' },
       { label: 'Es Teh Indonesia: neon box bulat dan branding gerai', href: '/galeri/#brand-es-teh-indonesia', note: 'Bentuk bulat dua sisi untuk outlet minuman' },
       { label: 'Duren Story: neon box custom gelembung', href: '/proyek/#duren-story', note: 'Bentuk bebas mengikuti karakter brand' },
       { label: 'Bank Woori Saudara: neon box fasad bank', href: '/galeri/#brand-bank-woori-saudara', note: 'Neon box kotak menyala malam hari' },

@@ -2,7 +2,6 @@
 import Layout from '../../layouts/Layout.astro';
 import ProductViewer from '../../components/ProductViewer.astro';
 import { SERVICES, SERVICE_MAP } from '../../data/services';
-import { COUNTS } from '../../data/gallery-counts';
 import { waService, SITE_URL } from '../../config';
 
 export function getStaticPaths() {
@@ -108,7 +107,7 @@ const serviceSchema = {
         <h2 id="contoh-judul">Contoh pengerjaan {service.name}</h2>
         <div class="ruler" aria-hidden="true"></div>
       </div>
-      <p class="prose">Lihat hasil nyatanya di galeri pengerjaan kami. {COUNTS.photosText} dari {COUNTS.brands} brand dan instansi terdokumentasi dengan foto asli.</p>
+      <p class="prose">Lihat hasil nyatanya di galeri pengerjaan kami: sebagian dokumentasi pengerjaan kami sejak 2008 untuk 1.000+ klien, semuanya foto asli hasil kerja yang terpasang di lokasi klien.</p>
       <ol class="index-list">
         {service.examples.map((e, i) => (
           <li class="index-row">

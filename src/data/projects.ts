@@ -230,12 +230,12 @@ export const CASE_STUDIES: CaseStudy[] = [
     title: 'Bank Woori Saudara, neon box fasad dua kantor',
     client: 'Bank Woori Saudara',
     sector: 'keuangan',
-    region: 'Purwakarta dan Pandeglang',
+    region: 'Pandeglang dan Serang',
     type: 'Neon box fasad',
-    desc: 'Neon box fasad untuk Bank Woori Saudara KC Purwakarta dan KCP Pandeglang. Neon box menyala membuat kantor cabang bank mudah dikenali pada malam hari, termasuk foto pengerjaan saat pemasangan di KCP Pandeglang.',
+    desc: 'Neon box fasad untuk Bank Woori Saudara KCP Pandeglang dan KCP Serang. Neon box menyala membuat kantor cabang bank mudah dikenali pada malam hari, termasuk foto pengerjaan saat pemasangan di KCP Pandeglang.',
     collage: [
-      { key: 'bank-woori-saudara-p1', alt: 'Neon box fasad Bank Woori Saudara KC Purwakarta menyala di malam hari', w: PHOTO_DIMS['bank-woori-saudara-p1'].w, h: PHOTO_DIMS['bank-woori-saudara-p1'].h },
       { key: 'bank-woori-saudara-p2', alt: 'Neon box fasad Bank Woori Saudara KCP Pandeglang saat proses pemasangan', w: PHOTO_DIMS['bank-woori-saudara-p2'].w, h: PHOTO_DIMS['bank-woori-saudara-p2'].h },
+      { key: 'g0676', alt: 'Neon box fasad Bank Woori Saudara KCP Serang menyala di malam hari', w: PHOTO_DIMS['g0676'].w, h: PHOTO_DIMS['g0676'].h, fx: 0.438, fy: 0.575 },
     ],
   },
   {
