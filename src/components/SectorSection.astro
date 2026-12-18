@@ -10,7 +10,6 @@
 // dimuat malas oleh src/lib/photo-loader.ts, yang sudah diimpor halaman
 // pemakai (index.astro mengimpornya di akhir halaman).
 import { CASE_STUDIES, SECTORS, caseStudyPhotos } from '../data/projects';
-import { COUNTS, SECTOR_PHOTOS } from '../data/gallery-counts';
 
 // Jangkar studi kasus di /proyek/ memakai slug nama klien:
 // huruf kecil, rentetan bukan alfanumerik menjadi satu tanda hubung.
@@ -31,8 +30,6 @@ for (const cs of CASE_STUDIES) {
 const chips = SECTORS.filter((s) => (counts.get(s.id) ?? 0) > 0).map((s) => ({
   ...s,
   count: counts.get(s.id) ?? 0,
-  // Putaran 18: jumlah foto pengerjaan bidang ini di galeri penuh.
-  photos: SECTOR_PHOTOS[s.id] ?? 0,
 }));
 
 const total = CASE_STUDIES.length;
@@ -91,7 +88,7 @@ const cards = CASE_STUDIES.map((cs, i) => {
               aria-pressed="false"
             >
               <span>{chip.label}</span>
-              <span class="chip-count">{chip.count} proyek · {chip.photos} foto</span>
+              <span class="chip-count">{chip.count} proyek</span>
             </button>
           ))
         }
@@ -157,7 +154,7 @@ const cards = CASE_STUDIES.map((cs, i) => {
     <p class="sector-all">
       <a href="/proyek/">Baca semua {total} studi kasus proyek</a>
       <span class="sector-all-sep" aria-hidden="true">·</span>
-      <a href="/galeri/">Jelajahi {COUNTS.photosText}</a>
+      <a href="/galeri/">Jelajahi galeri pengerjaan</a>
       <span class="sector-all-sep" aria-hidden="true">·</span>
       <button type="button" class="sector-pdf" data-portofolio-pdf>
         Unduh portofolio (PDF)
