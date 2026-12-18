@@ -448,14 +448,14 @@ export const CASE_STUDIES: CaseStudy[] = [
     photoAlt: 'Huruf timbul LED Klinik Utama Sentra Medika saat proses pemasangan di malam hari',
   },
   {
-    title: 'Horison Hotel, signage hotel',
-    client: 'Horison Hotel',
+    title: 'Forbis Hotel, signage hotel',
+    client: 'Forbis Hotel',
     sector: 'hotel',
     region: '',
     type: 'Signage hotel',
-    desc: 'Signage Horison Hotel dari portofolio pekerjaan Talenta. Signage hotel yang terbaca jelas membantu tamu menemukan lokasi penginapan, terutama pada malam hari.',
-    photoKey: 'horison-hotel',
-    photoAlt: 'Signage Horison Hotel terpasang',
+    desc: 'Signage Forbis Hotel dari portofolio pekerjaan Talenta, termasuk huruf timbul LED nama hotel yang menyala di malam hari. Signage hotel yang terbaca jelas membantu tamu menemukan lokasi penginapan, terutama pada malam hari.',
+    photoKey: 'forbis-hotel',
+    photoAlt: 'Huruf timbul LED Forbis Hotel terpasang menyala di malam hari',
   },
   {
     title: 'Bogor Botanical Garden, signage kawasan wisata',
@@ -622,7 +622,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     type: 'Totem informasi, huruf timbul loket, papan ruangan',
     desc: 'Di UPT Puskesmas Petir, Talenta mengerjakan totem informasi termasuk penanda UGD 24 Jam, huruf timbul di loket pendaftaran, dan papan ruangan di koridor. Penanda yang jelas membantu pasien menemukan layanan sejak dari halaman sampai ke ruang tujuan.',
     collage: [
-      { key: 'g1747', alt: 'Totem UPT Puskesmas Petir, totem informasi UGD 24 Jam', w: 600, h: 800, fx: 0.451, fy: 0.442 },
+      { key: 'g1769', alt: 'Totem UPT Puskesmas Petir, totem informasi malam menyala', w: 600, h: 800, fx: 0.416, fy: 0.45 },
       { key: 'g1712', alt: 'Huruf timbul UPT Puskesmas Petir, huruf di loket puskesmas', w: 800, h: 600, fx: 0.532, fy: 0.698 },
       { key: 'g1714', alt: 'Wayfinding UPT Puskesmas Petir, papan ruangan koridor', w: 600, h: 800, fx: 0.327, fy: 0.46 },
     ],
@@ -635,7 +635,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     type: 'Huruf timbul LED atap klinik, papan nama praktik',
     desc: 'Klinik Bilal Medika memakai huruf timbul LED di atap bangunannya agar nama klinik terbaca dari jalan pada malam hari, dilengkapi papan nama praktik di depan klinik. Identitas yang menyala membuat klinik mudah ditemukan pasien yang datang di luar jam terang.',
     collage: [
-      { key: 'g0758', alt: 'Huruf timbul led KLINIK BILAL MEDIKA, Huruf timbul atap klinik malam', w: 600, h: 800, fx: 0.561, fy: 0.629 },
+      { key: 'g0758', alt: 'Huruf timbul led KLINIK BILAL MEDIKA, Huruf timbul atap klinik malam', w: 600, h: 800, fx: 0.55, fy: 0.05 },
       { key: 'g1692', alt: 'Papan nama praktik KLINIK BILAL MEDIKA, papan klinik malam', w: 800, h: 600, fx: 0.531, fy: 0.564 },
     ],
   },

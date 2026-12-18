@@ -6367,14 +6367,6 @@ export const PHOTO_DIMS: Record<string, { w: number; h: number }> = {
   "h": 800,
   "w": 600
  },
- "g1746": {
-  "h": 800,
-  "w": 600
- },
- "g1747": {
-  "h": 800,
-  "w": 600
- },
  "g1748": {
   "h": 600,
   "w": 800

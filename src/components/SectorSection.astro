@@ -121,59 +121,6 @@ const sectorPanels = SECTORS.map((s) => {
       </p>
     </div>
 
-    <div class="sector-grid" data-sector-grid>
-      {
-        cards.map(({ cs, order, photo, sectorLabel, href }) => (
-          <a
-            class="sector-card"
-            href={href}
-            data-sector-card
-            data-sector={cs.sector}
-            data-order={order}
-            aria-label={`${cs.client}, ${cs.type}, ${sectorLabel}${cs.region ? `, ${cs.region}` : ''}. Lihat studi kasus`}
-          >
-            <span class="sector-photo">
-              {photo ? (
-                <img
-                  data-photo={photo.key}
-                  width={photo.w}
-                  height={photo.h}
-                  alt={photo.alt}
-                  loading="lazy"
-                  decoding="async"
-                  style={
-                    photo.fx !== undefined || photo.fy !== undefined
-                      ? `object-position: ${Math.round((photo.fx ?? 0.5) * 100)}% ${Math.round((photo.fy ?? 0.5) * 100)}%`
-                      : undefined
-                  }
-                />
-              ) : (
-                <span class="sector-photo-empty">Foto proyek menyusul</span>
-              )}
-              <span class="sector-tag" aria-hidden="true">
-                Bidang Anda
-              </span>
-            </span>
-            <span class="sector-body">
-              <span class="sector-client">{cs.client}</span>
-              <span class="sector-type">{cs.type}</span>
-              <span class="sector-meta">
-                <span class="spec-label">{sectorLabel}</span>
-                {cs.region && <span class="sector-region">{cs.region}</span>}
-              </span>
-              <span class="sector-more">Lihat studi kasus</span>
-            </span>
-          </a>
-        ))
-      }
-    </div>
-
-    <p class="sector-expand-wrap" data-sector-expand-wrap hidden>
-      <button type="button" class="sector-expand" data-sector-expand aria-expanded="false">
-        Tampilkan semua proyek
-      </button>
-    </p>
-
     <div class="sector-panels">
       {
         sectorPanels.map(({ sector, stripBrands, archiveCards, hasMore }) => (
@@ -226,6 +173,59 @@ const sectorPanels = SECTORS.map((s) => {
         ))
       }
     </div>
+
+    <div class="sector-grid" data-sector-grid>
+      {
+        cards.map(({ cs, order, photo, sectorLabel, href }) => (
+          <a
+            class="sector-card"
+            href={href}
+            data-sector-card
+            data-sector={cs.sector}
+            data-order={order}
+            aria-label={`${cs.client}, ${cs.type}, ${sectorLabel}${cs.region ? `, ${cs.region}` : ''}. Lihat studi kasus`}
+          >
+            <span class="sector-photo">
+              {photo ? (
+                <img
+                  data-photo={photo.key}
+                  width={photo.w}
+                  height={photo.h}
+                  alt={photo.alt}
+                  loading="lazy"
+                  decoding="async"
+                  style={
+                    photo.fx !== undefined || photo.fy !== undefined
+                      ? `object-position: ${Math.round((photo.fx ?? 0.5) * 100)}% ${Math.round((photo.fy ?? 0.5) * 100)}%`
+                      : undefined
+                  }
+                />
+              ) : (
+                <span class="sector-photo-empty">Foto proyek menyusul</span>
+              )}
+              <span class="sector-tag" aria-hidden="true">
+                Bidang Anda
+              </span>
+            </span>
+            <span class="sector-body">
+              <span class="sector-client">{cs.client}</span>
+              <span class="sector-type">{cs.type}</span>
+              <span class="sector-meta">
+                <span class="spec-label">{sectorLabel}</span>
+                {cs.region && <span class="sector-region">{cs.region}</span>}
+              </span>
+              <span class="sector-more">Lihat studi kasus</span>
+            </span>
+          </a>
+        ))
+      }
+    </div>
+
+    <p class="sector-expand-wrap" data-sector-expand-wrap hidden>
+      <button type="button" class="sector-expand" data-sector-expand aria-expanded="false">
+        Tampilkan semua proyek
+      </button>
+    </p>
 
     <p class="sector-all">
       <a href="/proyek/">Baca semua studi kasus proyek</a>
@@ -321,7 +321,7 @@ const sectorPanels = SECTORS.map((s) => {
      Tanpa JavaScript semua panel tampil berurutan; dengan JavaScript
      hanya panel bidang terpilih yang tampil. */
   .sector-panel-extra {
-    margin-top: 22px;
+    margin: 4px 0 22px;
     padding-top: 18px;
     border-top: 1px solid rgba(255, 246, 233, 0.35);
   }
@@ -766,9 +766,13 @@ const sectorPanels = SECTORS.map((s) => {
         const label = chip.dataset.sectorLabel;
         const blurb = chip.dataset.sectorBlurb || '';
         const blurbText = blurb ? `: ${blurb.charAt(0).toLowerCase()}${blurb.slice(1)}` : '';
+        const matchCount = cards.filter((c) => c.dataset.sector === sectorId).length;
         status.textContent =
-          `Menampilkan studi kasus bidang ${label} terlebih dahulu${blurbText}. ` +
-          `Studi kasus bidang lain menyusul di bawahnya.`;
+          matchCount > 0
+            ? `Menampilkan studi kasus bidang ${label} terlebih dahulu${blurbText}. ` +
+              `Studi kasus bidang lain menyusul di bawahnya.`
+            : `Bidang ${label}${blurbText}: contoh dokumentasi pengerjaannya tampil di bawah ini, ` +
+              `dan dokumentasi lengkapnya dapat dijelajahi di galeri. Studi kasus bidang lain menyusul di bawahnya.`;
       }
     };
 

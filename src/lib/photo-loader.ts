@@ -42,6 +42,11 @@ const modules = import.meta.glob([
   '!../data/photos/g1450.ts',
   // 2026-12-18: foto KC Purwakarta (bukan karya CV. TDK) dikeluarkan dari build.
   '!../data/photos/bank-woori-saudara-p1.ts',
+  // 2026-12-19: foto totem lama UPT Puskesmas Petir sebelum pengerjaan TDK dikeluarkan dari build.
+  '!../data/photos/g1746.ts',
+  '!../data/photos/g1747.ts',
+  // Foto lama bertanda Horison tidak lagi dirujuk (kasus menjadi Forbis Hotel).
+  '!../data/photos/horison-hotel.ts',
 ]) as Record<
   string,
   () => Promise<Record<string, string>>

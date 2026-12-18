@@ -3349,7 +3349,7 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'upt-puskesmas-petir', name: 'UPT Puskesmas Petir', cat: 'Kesehatan & Pendidikan', caseSlug: 'upt-puskesmas-petir', photoCount: 11, jobCount: 5, regions: ['Kabupaten Serang'],
+    slug: 'upt-puskesmas-petir', name: 'UPT Puskesmas Petir', cat: 'Kesehatan & Pendidikan', caseSlug: 'upt-puskesmas-petir', photoCount: 9, jobCount: 4, regions: ['Kabupaten Serang'],
     jobs: [
       { label: 'totem informasi malam', regions: ['Kabupaten Serang'], photos: [
         { k: 'g1767', alt: 'Totem UPT Puskesmas Petir, totem informasi malam', w: 600, h: 800, fx: 0.454, fy: 0.451, region: 'Kabupaten Serang', evidence: 'teks foto: "...UPT Puskesmas Petir | totem informasi malam | men..."' },
@@ -3367,10 +3367,6 @@ export const GALLERY: GalleryBrand[] = [
       ] },
       { label: 'totem informasi puskesmas', regions: ['Kabupaten Serang'], photos: [
         { k: 'g1745', alt: 'Totem UPT Puskesmas Petir, totem informasi puskesmas', w: 600, h: 800, fx: 0.403, fy: 0.576, region: 'Kabupaten Serang', evidence: 'teks foto: "...UPT Puskesmas Petir | totem informasi puskesmas |..."' },
-        { k: 'g1746', alt: 'Totem UPT Puskesmas Petir, totem informasi puskesmas', w: 600, h: 800, fx: 0.439, fy: 0.388, region: 'Kabupaten Serang', evidence: 'teks foto: "...UPT Puskesmas Petir | totem informasi puskesmas |..."' },
-      ] },
-      { label: 'totem informasi UGD 24 Jam', regions: ['Kabupaten Serang'], photos: [
-        { k: 'g1747', alt: 'Totem UPT Puskesmas Petir, totem informasi UGD 24 Jam', w: 600, h: 800, fx: 0.451, fy: 0.442, region: 'Kabupaten Serang', evidence: 'teks foto: "...UPT Puskesmas Petir | totem informasi UGD 24 Jam ..."' },
       ] },
     ],
   },
@@ -3378,11 +3374,11 @@ export const GALLERY: GalleryBrand[] = [
     slug: 'klinik-bilal-medika', name: 'KLINIK BILAL MEDIKA', cat: 'Kesehatan & Pendidikan', caseSlug: 'klinik-bilal-medika', photoCount: 7, jobCount: 3, regions: [],
     jobs: [
       { label: 'Huruf timbul atap klinik malam', regions: [], photos: [
-        { k: 'g0758', alt: 'Huruf timbul led KLINIK BILAL MEDIKA, Huruf timbul atap klinik malam', w: 600, h: 800, fx: 0.561, fy: 0.629 },
-        { k: 'g0759', alt: 'Huruf timbul led KLINIK BILAL MEDIKA, Huruf timbul atap klinik malam', w: 600, h: 800, fx: 0.551, fy: 0.472 },
-        { k: 'g0760', alt: 'Huruf timbul led KLINIK BILAL MEDIKA, Huruf timbul atap klinik malam', w: 600, h: 800, fx: 0.545, fy: 0.518 },
-        { k: 'g0767', alt: 'Huruf timbul led KLINIK BILAL MEDIKA, Huruf timbul atap klinik malam', w: 600, h: 800, fx: 0.468, fy: 0.407 },
-        { k: 'g0770', alt: 'Huruf timbul led KLINIK BILAL MEDIKA, Huruf timbul atap klinik malam', w: 600, h: 800, fx: 0.495, fy: 0.412 },
+        { k: 'g0758', alt: 'Huruf timbul led KLINIK BILAL MEDIKA, Huruf timbul atap klinik malam', w: 600, h: 800, fx: 0.561, fy: 0.05 },
+        { k: 'g0759', alt: 'Huruf timbul led KLINIK BILAL MEDIKA, Huruf timbul atap klinik malam', w: 600, h: 800, fx: 0.551, fy: 0.05 },
+        { k: 'g0760', alt: 'Huruf timbul led KLINIK BILAL MEDIKA, Huruf timbul atap klinik malam', w: 600, h: 800, fx: 0.545, fy: 0.05 },
+        { k: 'g0767', alt: 'Huruf timbul led KLINIK BILAL MEDIKA, Huruf timbul atap klinik malam', w: 600, h: 800, fx: 0.468, fy: 0.02 },
+        { k: 'g0770', alt: 'Huruf timbul led KLINIK BILAL MEDIKA, Huruf timbul atap klinik malam', w: 600, h: 800, fx: 0.495, fy: 0.02 },
       ] },
       { label: 'Huruf timbul atap klinik', regions: [], photos: [
         { k: 'g0769', alt: 'Huruf timbul led KLINIK BILAL MEDIKA, Huruf timbul atap klinik', w: 800, h: 600, fx: 0.369, fy: 0.584 },
@@ -3819,41 +3815,44 @@ export const GALLERY: GalleryBrand[] = [
     ],
   },
   {
-    slug: 'horison-hotel-forbis', name: 'Horison Hotel (Forbis)', cat: 'Hotel, Venue & Hiburan', caseSlug: 'horison-hotel', photoCount: 18, jobCount: 8, regions: [],
+    slug: 'forbis-hotel', name: 'Forbis Hotel', cat: 'Hotel, Venue & Hiburan', caseSlug: 'forbis-hotel', photoCount: 19, jobCount: 9, regions: [],
     jobs: [
       { label: 'totem Spabis for Joy', regions: [], photos: [
-        { k: 'g1737', alt: 'Totem Horison Hotel (Forbis), totem Spabis for Joy', w: 600, h: 800, fx: 0.627, fy: 0.32 },
-        { k: 'g1738', alt: 'Totem Horison Hotel (Forbis), totem Spabis for Joy', w: 600, h: 800, fx: 0.627, fy: 0.316 },
-        { k: 'g1739', alt: 'Totem Horison Hotel (Forbis), totem Spabis for Joy', w: 600, h: 800, fx: 0.467, fy: 0.359 },
-        { k: 'g1740', alt: 'Totem Horison Hotel (Forbis), totem Spabis for Joy', w: 800, h: 600, fx: 0.55, fy: 0.289 },
-        { k: 'g1733', alt: 'Totem Horison Hotel (Forbis), totem Spabis for Joy', w: 600, h: 800, fx: 0.507, fy: 0.504 },
-        { k: 'g1734', alt: 'Totem Horison Hotel (Forbis), totem Spabis for Joy', w: 600, h: 800, fx: 0.473, fy: 0.402 },
-        { k: 'g1735', alt: 'Totem Horison Hotel (Forbis), totem Spabis for Joy', w: 600, h: 800, fx: 0.56, fy: 0.517 },
-        { k: 'g1736', alt: 'Totem Horison Hotel (Forbis), totem Spabis for Joy', w: 600, h: 800, fx: 0.358, fy: 0.532 },
+        { k: 'g1737', alt: 'Totem Forbis Hotel, totem Spabis for Joy', w: 600, h: 800, fx: 0.627, fy: 0.32 },
+        { k: 'g1738', alt: 'Totem Forbis Hotel, totem Spabis for Joy', w: 600, h: 800, fx: 0.627, fy: 0.316 },
+        { k: 'g1739', alt: 'Totem Forbis Hotel, totem Spabis for Joy', w: 600, h: 800, fx: 0.467, fy: 0.359 },
+        { k: 'g1740', alt: 'Totem Forbis Hotel, totem Spabis for Joy', w: 800, h: 600, fx: 0.55, fy: 0.289 },
+        { k: 'g1733', alt: 'Totem Forbis Hotel, totem Spabis for Joy', w: 600, h: 800, fx: 0.507, fy: 0.504 },
+        { k: 'g1734', alt: 'Totem Forbis Hotel, totem Spabis for Joy', w: 600, h: 800, fx: 0.473, fy: 0.402 },
+        { k: 'g1735', alt: 'Totem Forbis Hotel, totem Spabis for Joy', w: 600, h: 800, fx: 0.56, fy: 0.517 },
+        { k: 'g1736', alt: 'Totem Forbis Hotel, totem Spabis for Joy', w: 600, h: 800, fx: 0.358, fy: 0.532 },
       ] },
       { label: 'huruf Forbis Hotel malam', regions: [], photos: [
-        { k: 'g1131', alt: 'Huruf timbul led Horison Hotel (Forbis), huruf Forbis Hotel malam', w: 800, h: 600, fx: 0.488, fy: 0.3 },
-        { k: 'g1132', alt: 'Huruf timbul led Horison Hotel (Forbis), huruf Forbis Hotel malam', w: 800, h: 600, fx: 0.61, fy: 0.33 },
-        { k: 'g1134', alt: 'Huruf timbul led Horison Hotel (Forbis), huruf Forbis Hotel malam', w: 800, h: 600, fx: 0.419, fy: 0.511 },
+        { k: 'g1131', alt: 'Huruf timbul led Forbis Hotel, huruf Forbis Hotel malam', w: 800, h: 600, fx: 0.488, fy: 0.3 },
+        { k: 'g1132', alt: 'Huruf timbul led Forbis Hotel, huruf Forbis Hotel malam', w: 800, h: 600, fx: 0.61, fy: 0.33 },
+        { k: 'g1134', alt: 'Huruf timbul led Forbis Hotel, huruf Forbis Hotel malam', w: 800, h: 600, fx: 0.419, fy: 0.511 },
       ] },
       { label: 'sign atap Forbis Hotel malam', regions: [], photos: [
-        { k: 'g1147', alt: 'Huruf timbul led Horison Hotel (Forbis), sign atap Forbis Hotel malam', w: 800, h: 600, fx: 0.5, fy: 0.474 },
-        { k: 'g1156', alt: 'Huruf timbul led Horison Hotel (Forbis), sign atap Forbis Hotel malam', w: 800, h: 600, fx: 0.508, fy: 0.668 },
+        { k: 'g1147', alt: 'Huruf timbul led Forbis Hotel, sign atap Forbis Hotel malam', w: 800, h: 600, fx: 0.5, fy: 0.474 },
+        { k: 'g1156', alt: 'Huruf timbul led Forbis Hotel, sign atap Forbis Hotel malam', w: 800, h: 600, fx: 0.508, fy: 0.668 },
       ] },
       { label: 'billboard Forbis Hotel', regions: [], photos: [
-        { k: 'g0998', alt: 'Papan nama Horison Hotel (Forbis), billboard Forbis Hotel', w: 649, h: 487, fx: 0.519, fy: 0.364 },
+        { k: 'g0998', alt: 'Papan nama Forbis Hotel, billboard Forbis Hotel', w: 649, h: 487, fx: 0.519, fy: 0.364 },
       ] },
       { label: 'papan Forbis Hotel vertikal', regions: [], photos: [
-        { k: 'g1005', alt: 'Papan nama Horison Hotel (Forbis), papan Forbis Hotel vertikal', w: 450, h: 800, fx: 0.76, fy: 0.532 },
+        { k: 'g1005', alt: 'Papan nama Forbis Hotel, papan Forbis Hotel vertikal', w: 450, h: 800, fx: 0.76, fy: 0.532 },
       ] },
       { label: 'huruf Forbis Hotel di tanah', regions: [], photos: [
-        { k: 'g1129', alt: 'Huruf timbul stainless Horison Hotel (Forbis), huruf Forbis Hotel di tanah', w: 800, h: 600, fx: 0.524, fy: 0.41 },
+        { k: 'g1129', alt: 'Huruf timbul stainless Forbis Hotel, huruf Forbis Hotel di tanah', w: 800, h: 600, fx: 0.524, fy: 0.41 },
       ] },
       { label: 'pemasangan huruf Forbis Hotel', regions: [], photos: [
-        { k: 'g1130', alt: 'Huruf timbul stainless Horison Hotel (Forbis), pemasangan huruf Forbis Hotel', w: 600, h: 800, fx: 0.523, fy: 0.453 },
+        { k: 'g1130', alt: 'Huruf timbul stainless Forbis Hotel, pemasangan huruf Forbis Hotel', w: 600, h: 800, fx: 0.523, fy: 0.453 },
       ] },
       { label: 'huruf Forbis Hotel jauh', regions: [], photos: [
-        { k: 'g1133', alt: 'Huruf timbul led Horison Hotel (Forbis), huruf Forbis Hotel jauh', w: 800, h: 600, fx: 0.454, fy: 0.385 },
+        { k: 'g1133', alt: 'Huruf timbul led Forbis Hotel, huruf Forbis Hotel jauh', w: 800, h: 600, fx: 0.454, fy: 0.385 },
+      ] },
+      { label: 'sign atap dan rangka Forbis Hotel', regions: [], photos: [
+        { k: 'g1145', alt: 'Huruf timbul Forbis Hotel, sign atap dan rangka Forbis Hotel', w: 800, h: 600, fx: 0.511, fy: 0.514 },
       ] },
     ],
   },
@@ -3953,14 +3952,6 @@ export const GALLERY: GalleryBrand[] = [
       ] },
       { label: 'standing sign Teras', regions: [], photos: [
         { k: 'g1359', alt: 'Standing sign Teras', w: 600, h: 800, fx: 0.487, fy: 0.53 },
-      ] },
-    ],
-  },
-  {
-    slug: 'horison', name: 'Horison', cat: 'Hotel, Venue & Hiburan', photoCount: 1, jobCount: 1, regions: [],
-    jobs: [
-      { label: 'sign atap Horison dan rangka Forbis Hotel', regions: [], photos: [
-        { k: 'g1145', alt: 'Huruf timbul Horison, sign atap Horison dan rangka Forbis Hotel', w: 800, h: 600, fx: 0.511, fy: 0.514 },
       ] },
     ],
   },

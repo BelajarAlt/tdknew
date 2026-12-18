@@ -50,6 +50,7 @@ const extraRest = Object.fromEntries(
     <div class="ledger">
       {CASE_STUDIES.map((cs, i) => (
         <article class="ledger-entry" id={caseSlug(cs.client)}>
+          {cs.client === 'Forbis Hotel' && <span id="horison-hotel" aria-hidden="true"></span>}
           <p class="ledger-num">P-{String(i + 1).padStart(2, '0')}</p>
           <h3>{cs.title}</h3>
           <div class="ledger-meta">

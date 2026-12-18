@@ -71,6 +71,7 @@ const brandData = Object.fromEntries(
         const firstPhotos = b.jobs.flatMap((j) => j.photos.map((p) => ({ ...p, job: j.label }))).slice(0, FIRST);
         return (
           <article class="gal-brand" id={`brand-${b.slug}`} data-brand={b.slug} data-cat={b.cat} data-regions={b.regions.join('|')}>
+            {b.slug === 'forbis-hotel' && <><span id="brand-horison-hotel-forbis" aria-hidden="true"></span><span id="brand-horison" aria-hidden="true"></span></>}
             <div class="gal-brand-head">
               <h3>{b.name}</h3>
               <p class="gal-brand-meta">

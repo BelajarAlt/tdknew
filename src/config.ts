@@ -70,7 +70,7 @@ export const BRAND_CLIENTS = [
   'Absolutea',
   'ELA! Greek Doughnuts',
   'Klinik Utama Sentra Medika',
-  'Horison Hotel',
+  'Forbis Hotel',
   'LUXCO',
   'Bangor',
   'Le Semar Hotel',
