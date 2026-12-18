@@ -262,8 +262,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   });
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0a2129);
-  scene.fog = new THREE.Fog(0x0a2129, 18, 36);
+  scene.background = new THREE.Color(0x08222a);
+  scene.fog = new THREE.Fog(0x08222a, 18, 36);
 
   // Seluruh konten toko (mesh, glow, bintang, dan lampu) tinggal di
   // shopGroup agar bisa disembunyikan saat kamera terbang ke adegan
@@ -367,10 +367,10 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
     if (ctx) {
-      ctx.fillStyle = '#12363f';
+      ctx.fillStyle = '#0a2831';
       ctx.fillRect(0, 0, c.width, c.height);
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#ffeed9';
+      ctx.fillStyle = '#fff6e9';
       ctx.font = '700 150px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
       ctx.fillText('TALENTA', c.width / 2, 320);
     }
@@ -408,8 +408,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   const wallMat = new THREE.MeshStandardMaterial({ color: 0x17414e, roughness: 0.92, metalness: 0.02 });
   const darkTealMat = new THREE.MeshStandardMaterial({ color: 0x0f2e38, roughness: 0.9, metalness: 0.05 });
   const boardMat = new THREE.MeshStandardMaterial({ color: 0x0d2831, roughness: 0.95, metalness: 0.02 });
-  const copperMat = new THREE.MeshStandardMaterial({ color: 0xc18652, roughness: 0.38, metalness: 0.65 });
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0x12363f, roughness: 0.6, metalness: 0.3 });
+  const amberMat = new THREE.MeshStandardMaterial({ color: 0xffb020, roughness: 0.38, metalness: 0.65 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x0a2831, roughness: 0.6, metalness: 0.3 });
 
   function box(
     w: number,
@@ -434,7 +434,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // Papan nama: selalu ada sebagai bidang gelap. Pada keadaan tanpa
   // signage papan ini kosong dan tidak memancarkan cahaya.
   box(9.2, 1.55, 0.16, boardMat, 0, 4.18, 0.08);
-  box(9.2, 0.045, 0.02, copperMat, 0, 3.43, 0.17);
+  box(9.2, 0.045, 0.02, amberMat, 0, 3.43, 0.17);
   // Frame kotak standar TDK mengelilingi papan nama: rel silver
   // bergaris dengan siku sudut abu terang, sama seperti frame neon
   // box kotak dari bengkel. Panel belakang frame berada di dalam
@@ -471,13 +471,13 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   [-4.4, -2.2, 0, 2.2, 4.4].forEach((x) => box(0.09, 2.6, 0.08, mullionMat, x, 1.42, 0.07));
   box(8.9, 0.12, 0.08, mullionMat, 0, 2.72, 0.07);
   box(8.9, 0.12, 0.08, mullionMat, 0, 0.14, 0.07);
-  box(0.05, 0.5, 0.05, copperMat, 3.05, 1.35, 0.12);
+  box(0.05, 0.5, 0.05, amberMat, 3.05, 1.35, 0.12);
 
-  // Kanopi dengan tepi copper seperti plat potong.
-  const canopyMat = new THREE.MeshStandardMaterial({ color: 0x1a4c59, roughness: 0.8, metalness: 0.12 });
+  // Kanopi dengan tepi amber seperti plat potong.
+  const canopyMat = new THREE.MeshStandardMaterial({ color: 0x0e3540, roughness: 0.8, metalness: 0.12 });
   const canopy = box(9.6, 0.12, 1.7, canopyMat, 0, 2.92, 0.85);
   canopy.rotation.x = 0.05;
-  const canopyEdge = box(9.6, 0.06, 0.04, copperMat, 0, 2.878, 1.695);
+  const canopyEdge = box(9.6, 0.06, 0.04, amberMat, 0, 2.878, 1.695);
   canopyEdge.rotation.x = 0.05;
 
   await yieldToMain();
@@ -494,7 +494,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   shopGroup.add(switchGroup);
   const switchFrame = new THREE.Mesh(
     new THREE.BoxGeometry(0.3, 0.44, 0.03),
-    new THREE.MeshStandardMaterial({ color: 0x12363f, roughness: 0.6, metalness: 0.3 }),
+    new THREE.MeshStandardMaterial({ color: 0x0a2831, roughness: 0.6, metalness: 0.3 }),
   );
   switchFrame.position.z = 0.005;
   switchGroup.add(switchFrame);
@@ -519,13 +519,13 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   switchGroup.add(switchLeverPivot);
   const switchLever = new THREE.Mesh(
     new THREE.BoxGeometry(0.09, 0.17, 0.06),
-    new THREE.MeshStandardMaterial({ color: 0x8a5a30, roughness: 0.35, metalness: 0.45 }),
+    new THREE.MeshStandardMaterial({ color: 0x8a5800, roughness: 0.35, metalness: 0.45 }),
   );
   switchLever.position.y = 0.05;
   switchLeverPivot.add(switchLever);
   const switchLeverTip = new THREE.Mesh(
     new THREE.BoxGeometry(0.09, 0.045, 0.065),
-    new THREE.MeshStandardMaterial({ color: 0xffeed9, roughness: 0.4, metalness: 0.1 }),
+    new THREE.MeshStandardMaterial({ color: 0xfff6e9, roughness: 0.4, metalness: 0.1 }),
   );
   switchLeverTip.position.y = 0.125;
   switchLeverPivot.add(switchLeverTip);
@@ -563,7 +563,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     metalness: 0.05,
   });
   const letterSideMat = new THREE.MeshStandardMaterial({
-    color: 0x8a5a30,
+    color: 0x8a5800,
     emissive: new THREE.Color(0xffb36b),
     emissiveIntensity: 0,
     roughness: 0.45,
@@ -590,7 +590,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     metalness: 0.05,
   });
   const openSideMat = new THREE.MeshStandardMaterial({
-    color: 0x8a5a30,
+    color: 0x8a5800,
     emissive: new THREE.Color(0xffb36b),
     emissiveIntensity: 0,
     roughness: 0.45,
@@ -1046,7 +1046,13 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     half: Vec3Like;
   }
   const wideBox: FocusBox = { center: { x: 1.35, y: 2.2, z: 0.3 }, half: { x: 4.9, y: 2.5, z: 2.2 } };
-  const zoomBox: FocusBox = { center: { x: 1.35, y: 3.75, z: 0.5 }, half: { x: 4.9, y: 1.05, z: 2.0 } };
+  // Box zoom fase 2 dipersempit dan ditinggikan (putaran 5):
+  // bingkai lama selebar fasad penuh memaksa kamera mundur jauh
+  // di potret, sehingga bangunan mungil di sepertiga atas layar
+  // dengan tanah hitam luas di bawahnya. Box yang lebih sempit
+  // dan tinggi membingkai neonbox beserta fasad di sekitarnya
+  // lebih besar dan lebih ke tengah.
+  const zoomBox: FocusBox = { center: { x: 1.35, y: 3.2, z: 0.5 }, half: { x: 3.8, y: 1.7, z: 2.0 } };
   const closeBox: FocusBox = { center: { x: 5.0, y: 3.55, z: 1.25 }, half: { x: 0.9, y: 0.85, z: 1.2 } };
 
   function lerpBox(a: FocusBox, b: FocusBox, t: number): FocusBox {
@@ -1084,10 +1090,10 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   }
 
   // Pita framing menurut unit dan faktor penerbangan. Potret
-  // (aspek < 1): titik tahan membingkai subjek di 62 persen atas
-  // viewport (NDC -0.24 sampai 0.92), di atas panel caption.
+  // (aspek < 1): titik tahan membingkai subjek di bagian atas
+  // viewport (NDC -0.30 sampai 0.92), di atas panel caption.
   // Selama penerbangan antar adegan pita menyempit (margin vertikal
-  // lebih besar: 0.82 sampai -0.08) agar puncak adegan tidak pernah
+  // lebih besar: 0.82 sampai -0.14) agar puncak adegan tidak pernah
   // keluar tepi atas saat kamera bergerak. Fase 4 panel headline
   // jauh lebih tinggi daripada panel caption, jadi pita bawah
   // dinaikkan ke 0.26 selama panel tampil: toko duduk di strip
@@ -1096,7 +1102,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     if (camera.aspect >= 1) return { top: 0.94, bottom: -0.94 };
     const f = THREE.MathUtils.clamp(flight, 0, 1);
     let top = 0.92 - 0.1 * f;
-    let bottom = -0.24 + 0.16 * f;
+    let bottom = -0.3 + 0.16 * f;
     const p4 =
       smooth01((unit - 3.3) / 0.6) * (1 - smooth01((unit - 4.15) / 0.35));
     bottom = bottom + (0.26 - bottom) * p4;
@@ -1144,31 +1150,37 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   function shopProgress(unit: number): number {
     return THREE.MathUtils.clamp(unit / 4, 0, 1);
   }
-  const SHOP_BG = new THREE.Color(0x0a2129);
+  const SHOP_BG = new THREE.Color(0x08222a);
   interface CamKey {
     u: number;
     box: FocusBox;
     az: number;
     pol: number;
     bg: InstanceType<typeof THREE.Color>;
+    // Indeks adegan produk untuk kunci produk; -1 untuk kunci toko.
+    // Dipakai penskalaan busur azimut penerbangan (adegan interior
+    // studio didekati lebih frontal di lanskap).
+    scene: number;
   }
   // Kunci toko digeser lebih renggang dan ayunan azimut close-up
   // dikecilkan (0,95 ke 0,74): dorongan zoom pembuka menempuh
   // jarak yang sama dalam rentang scroll yang lebih panjang,
   // sehingga terasa meluncur, bukan terburu-buru.
   const camKeys: CamKey[] = [
-    { u: 0, box: wideBox, az: 0.16, pol: 1.32, bg: SHOP_BG },
-    { u: 1.35, box: wideBox, az: 0.2, pol: 1.32, bg: SHOP_BG },
-    { u: 2.4, box: zoomBox, az: 0.3, pol: 1.3, bg: SHOP_BG },
-    { u: 3.35, box: closeBox, az: 0.74, pol: 1.32, bg: SHOP_BG },
-    { u: 3.98, box: wideBox, az: 0.16, pol: 1.32, bg: SHOP_BG },
-    // Kunci dwell produk di c+/-0,15 (sebelumnya 0,3): segmen
-    // penerbangan antar adegan menjadi 0,7 unit (sebelumnya 0,4)
-    // dan penerbangan toko ke produk pertama 0,37 unit
-    // (sebelumnya 0,15), sehingga pelebaran gabungan dan ayunan
-    // pusat kamera tersebar pada rentang scroll yang lebih
-    // panjang dan jarak kamera tidak lagi melonjak 30 ke 124
-    // lalu runtuh dalam sekejap.
+    { u: 0, box: wideBox, az: 0.16, pol: 1.32, bg: SHOP_BG, scene: -1 },
+    { u: 1.35, box: wideBox, az: 0.2, pol: 1.32, bg: SHOP_BG, scene: -1 },
+    { u: 2.4, box: zoomBox, az: 0.3, pol: 1.3, bg: SHOP_BG, scene: -1 },
+    { u: 3.35, box: closeBox, az: 0.74, pol: 1.32, bg: SHOP_BG, scene: -1 },
+    // Kunci lebar fase 4 digeser dari 3,98 ke 3,78 (putaran 5):
+    // penerbangan toko ke produk pertama memanjang dari 0,37 ke
+    // 0,57 unit, mendekati penerbangan antar produk (0,7), sehingga
+    // perpindahan fasad malam ke adegan siang pertama tidak lagi
+    // terasa melompat dalam satu langkah scroll pendek.
+    { u: 3.78, box: wideBox, az: 0.16, pol: 1.32, bg: SHOP_BG, scene: -1 },
+    // Kunci dwell produk di c+/-0,15: segmen penerbangan antar
+    // adegan 0,7 unit, sehingga pelebaran gabungan dan ayunan
+    // pusat kamera tersebar pada rentang scroll yang panjang dan
+    // jarak kamera tidak melonjak lalu runtuh dalam sekejap.
     ...deck.scenes.flatMap((s, i) => {
       const c = 4.5 + i;
       const box: FocusBox = {
@@ -1176,8 +1188,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
         half: s.focusHalf,
       };
       return [
-        { u: c - 0.15, box, az: s.az + 0.18, pol: s.pol, bg: s.bg },
-        { u: c + 0.15, box, az: s.az - 0.05, pol: s.pol, bg: s.bg },
+        { u: c - 0.15, box, az: s.az + 0.18, pol: s.pol, bg: s.bg, scene: i },
+        { u: c + 0.15, box, az: s.az - 0.05, pol: s.pol, bg: s.bg, scene: i },
       ];
     }),
   ];
@@ -1210,8 +1222,16 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     // sedang ditinggalkan lalu berayun ke adegan tujuan, sehingga
     // titik tengah penerbangan yang pusat bingkainya kosong
     // (langit dan tanah di antara dua adegan) dilewati cepat dan
-    // adegan terdekat selalu mengisi bingkai.
-    const tb = smoother01(THREE.MathUtils.clamp(0.5 + (t - 0.5) * 1.45, 0, 1));
+    // adegan terdekat selalu mengisi bingkai. Bias lanskap lebih
+    // tajam (1,7) daripada potret (1,45), dan suku sinus kecil
+    // (-0,08) menahan pusat sedikit lebih lama di adegan asal
+    // pada paruh pertama penerbangan: subjek fase yang sedang
+    // tampil tetap substansial sampai batas fase, lalu subjek
+    // tujuan mengambil alih (putaran 5).
+    const centerBias = camera.aspect < 1 ? 1.45 : 1.7;
+    const tb = smoother01(
+      THREE.MathUtils.clamp(0.5 + (t - 0.5) * centerBias - 0.08 * Math.sin(Math.PI * t), 0, 1),
+    );
     box.center.x = a.box.center.x + (b.box.center.x - a.box.center.x) * tb;
     box.center.y = a.box.center.y + (b.box.center.y - a.box.center.y) * tb;
     box.center.z = a.box.center.z + (b.box.center.z - a.box.center.z) * tb;
@@ -1267,22 +1287,39 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       box.half.y += w * Math.max(halfYNeed - box.half.y, 0);
       // Horizontal: gabungan dari rata-rata bentangan kedua ujung
       // (setara setengah lebar gabungan), agar kebutuhan tidak
-      // membengkak saat pusat kamera mendekati adegan tujuan. Di
-      // potret gabungan dipakai penuh (faktor 1): bingkai sempit
-      // membuat pusat penerbangan mudah terlihat kosong (langit dan
-      // tanah di antara dua adegan) bila kamera hanya mundur 65
-      // persen kebutuhan, jadi kedua adegan ujung dibingkai utuh
-      // selama penerbangan. Lanskap cukup 65 persen karena
-      // bingkainya lebar.
+      // membengkak saat pusat kamera mendekati adegan tujuan.
+      // Faktor gabungan hanya 0,2 (putaran 5): kamera tidak lagi
+      // mundur jauh di tengah penerbangan hanya demi menampung
+      // kedua adegan sekaligus — pendekatan menyamping seperti itu
+      // menyisakan pusat bingkai kosong dengan kedua subjek mungil
+      // di tepi. Sebagai gantinya busur azimut di bawah memutar
+      // kamera mengorbit, sehingga kedua adegan bertumpuk dalam
+      // kedalaman dan subjek tujuan mengisi bingkai.
       const needX = (camExtent(a.box, right) + camExtent(b.box, right)) / 2;
       const halfXNeed =
         (needX - (ownExtent(right) - box.half.x * Math.abs(right.x))) / Math.max(Math.abs(right.x), 0.2);
-      const unionFactor = camera.aspect < 1 ? 0.55 : 0.65;
-      box.half.x += w * unionFactor * Math.max(halfXNeed - box.half.x, 0);
+      box.half.x += w * 0.2 * Math.max(halfXNeed - box.half.x, 0);
+    }
+    // Busur azimut penerbangan antar adegan (putaran 5): kamera
+    // mengorbit menyamping selama penerbangan (sinus terhadap
+    // kemajuan segmen, nol di kedua ujung) sehingga adegan asal
+    // dan tujuan bertumpuk dalam kedalaman, bukan berjajar
+    // menyamping dengan pusat kosong. Amplitudo potret 1,3 rad,
+    // lanskap 0,6 rad; adegan interior studio (indeks 3) didekati
+    // lebih frontal di lanskap (skala 0,35 masuk, 0,5 keluar)
+    // karena kamera akhirnya berada di dalam ruangan. Busur hanya
+    // berlaku pada segmen antar box yang dimulai pada kunci lebar
+    // fase 4 atau sesudahnya, agar segmen toko awal tidak berubah.
+    let az = a.az + (b.az - a.az) * t;
+    if (a.box !== b.box && a.u >= 3.78) {
+      const bumpAmp = camera.aspect < 1 ? 1.3 : 0.6;
+      const bumpScale =
+        camera.aspect < 1 ? 1 : b.scene === 3 ? 0.35 : a.scene === 3 ? 0.5 : 1;
+      az += Math.sin(Math.PI * t) * bumpAmp * bumpScale;
     }
     return {
       box,
-      az: a.az + (b.az - a.az) * t,
+      az,
       pol: a.pol + (b.pol - a.pol) * t,
       bg: bgScratch,
       flight: w,
@@ -1383,7 +1420,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   function subjectBoxForUnit(unit: number): FocusBox {
     if (unit < 2.7) return unit < 1.7 ? wideBox : zoomBox;
     if (unit < 3.7) return closeBox;
-    if (unit < 4.2) return wideBox;
+    if (unit < 4.1) return wideBox;
     let best = deck.scenes[0];
     let bestD = Number.POSITIVE_INFINITY;
     deck.scenes.forEach((s, i) => {
@@ -1408,7 +1445,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     effPol: number,
     distance: number,
     shiftY: number,
-  ): { minX: number; maxX: number; minY: number; maxY: number; centerX: number; centerY: number } {
+  ): { minX: number; maxX: number; minY: number; maxY: number; centerX: number; centerY: number; minDepth: number; centerDepth: number } {
     const { right, up, toward } = cameraBasis(effAz, effPol);
     const tanHalf = Math.tan((camera.fov * Math.PI) / 360);
     const tgt = {
@@ -1420,14 +1457,16 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     let maxX = Number.NEGATIVE_INFINITY;
     let minY = Number.POSITIVE_INFINITY;
     let maxY = Number.NEGATIVE_INFINITY;
+    let minDepth = Number.POSITIVE_INFINITY;
     let centerX = 0;
     let centerY = 0;
-    const project = (p: Vec3Like): { x: number; y: number } => {
+    let centerDepth = 0;
+    const project = (p: Vec3Like): { x: number; y: number; depth: number } => {
       const rel = { x: p.x - tgt.x, y: p.y - tgt.y, z: p.z - tgt.z };
       const cx = rel.x * right.x + rel.y * right.y + rel.z * right.z;
       const cy = rel.x * up.x + rel.y * up.y + rel.z * up.z;
       const depth = distance - (rel.x * toward.x + rel.y * toward.y + rel.z * toward.z);
-      return { x: cx / (depth * tanHalf * camera.aspect), y: cy / (depth * tanHalf) };
+      return { x: cx / (depth * tanHalf * camera.aspect), y: cy / (depth * tanHalf), depth };
     };
     boundsCorners(subject.center, subject.half).forEach((corner) => {
       const n = project(corner);
@@ -1435,11 +1474,47 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       maxX = Math.max(maxX, n.x);
       minY = Math.min(minY, n.y);
       maxY = Math.max(maxY, n.y);
+      minDepth = Math.min(minDepth, n.depth);
     });
     const c = project(subject.center);
     centerX = c.x;
     centerY = c.y;
-    return { minX, maxX, minY, maxY, centerX, centerY };
+    centerDepth = c.depth;
+    return { minX, maxX, minY, maxY, centerX, centerY, minDepth, centerDepth };
+  }
+
+  // Cakupan layar subjek: luas AABB terproyeksi yang terpotong
+  // viewport, sebagai fraksi luas viewport. Dipakai optimasi
+  // framing penerbangan (putaran 5) untuk memastikan subjek fase
+  // yang sedang tampil selalu mengisi bingkai secara substansial.
+  // Bila sebagian sudut box berada di belakang bidang kamera
+  // (subjek sangat dekat), AABB sudut tidak valid; cakupan
+  // diperkirakan dari bentangan box pada kedalaman pusatnya.
+  function coverageOf(
+    subject: FocusBox,
+    box: FocusBox,
+    effAz: number,
+    effPol: number,
+    distance: number,
+    shiftY: number,
+  ): number {
+    const p = projectBoxNdc(subject, box, effAz, effPol, distance, shiftY);
+    const clipped = (minX: number, maxX: number, minY: number, maxY: number): number => {
+      const w = Math.max(Math.min(maxX, 1) - Math.max(minX, -1), 0);
+      const h = Math.max(Math.min(maxY, 1) - Math.max(minY, -1), 0);
+      return (w * h) / 4;
+    };
+    if (p.minDepth > 1) return clipped(p.minX, p.maxX, p.minY, p.maxY);
+    if (p.centerDepth <= 0.5) return 0;
+    const { right, up } = cameraBasis(effAz, effPol);
+    const tanHalf = Math.tan((camera.fov * Math.PI) / 360);
+    const extR =
+      subject.half.x * Math.abs(right.x) + subject.half.y * Math.abs(right.y) + subject.half.z * Math.abs(right.z);
+    const extU =
+      subject.half.x * Math.abs(up.x) + subject.half.y * Math.abs(up.y) + subject.half.z * Math.abs(up.z);
+    const hw = extR / (p.centerDepth * tanHalf * camera.aspect);
+    const hh = extU / (p.centerDepth * tanHalf);
+    return clipped(p.centerX - hw, p.centerX + hw, p.centerY - hh, p.centerY + hh);
   }
 
   // Jarak kamera ter-render dihaluskan dengan peredaman: jarak
@@ -1498,17 +1573,21 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
         // penerbangan dengan margin frustum yang menyusut
         // bertahap: adegan tujuan belum wajib terlihat di awal
         // penerbangan dan adegan asal tidak lagi wajib di akhir,
-        // dan peralihannya kontinu (margin menyusut dari 2,5 ke 0
+        // dan peralihannya kontinu (margin menyusut dari 9 ke 0
         // sepanjang flightT 0,3-0,6 untuk ujung tujuan, membesar
-        // lagi untuk ujung asal sesudah 0,4). Tanpa pemfasean ini
-        // pengaman memaksa kamera mundur sangat jauh tepat di
-        // awal segmen (jarak melonjak dari sekitar 30 ke 170
-        // dalam satu frame).
+        // lagi untuk ujung asal sesudah 0,4). Margin maksimum 9
+        // (putaran 5, sebelumnya 2,5): dengan busur azimut kamera
+        // mengorbit, adegan ujung yang jauh memang berada jauh di
+        // luar frustum pada sebagian penerbangan; margin kecil
+        // memaksa kamera mundur sangat jauh demi menampungnya,
+        // yang justru membuat pusat bingkai kosong. Kehadiran
+        // subjek dijamin optimasi cakupan di bawah, bukan margin
+        // ini.
         const endsOk = ends.every((subject, idx) => {
           const margin =
             idx === 0
-              ? smooth01((flightT - 0.4) / 0.3) * 2.5
-              : (1 - smooth01((flightT - 0.3) / 0.3)) * 2.5;
+              ? smooth01((flightT - 0.4) / 0.3) * 9
+              : (1 - smooth01((flightT - 0.3) / 0.3)) * 9;
           const p = projectBoxNdc(subject, box, effAz, effPol, r, shiftY);
           return (
             p.maxX >= -1 - margin && p.minX <= 1 + margin &&
@@ -1521,6 +1600,128 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
         const next = framingFor(box, effAz, effPol, band);
         r = next.distance;
         shiftY = next.shiftY;
+      }
+      // Finalisasi kandidat framing (putaran 5): kamera tidak
+      // boleh berada di dalam box adegan yang diperluas (geometri
+      // adegan melampaui box fokusnya) dan subjek fase tidak boleh
+      // terpotong bidang dekat kamera; jarak digeser keluar
+      // sepanjang sinar pandang sampai keduanya terpenuhi. Skor
+      // kandidat adalah cakupan layar subjek fase terdekat
+      // ditambah sebagian kecil cakupan gabungan kedua ujung.
+      const unit = scrollP * PHASE_COUNT;
+      const { up: upV, toward } = cameraBasis(effAz, effPol);
+      const finalize = (
+        trialBox: FocusBox,
+        trialR: number,
+        trialShift: number,
+      ): { r: number; shiftY: number; score: number; valid: boolean } => {
+        const tgt = {
+          x: trialBox.center.x + upV.x * trialShift,
+          y: trialBox.center.y + upV.y * trialShift,
+          z: trialBox.center.z + upV.z * trialShift,
+        };
+        const camPos = (rr: number): Vec3Like => ({
+          x: tgt.x + rr * toward.x,
+          y: tgt.y + rr * toward.y,
+          z: tgt.z + rr * toward.z,
+        });
+        const inside = (pos: Vec3Like): boolean =>
+          [...ends, nearest].some(
+            (e) =>
+              Math.abs(pos.x - e.center.x) < e.half.x + 2.6 &&
+              Math.abs(pos.z - e.center.z) < e.half.z + 2.6 &&
+              pos.y < e.center.y + e.half.y + 1.6 &&
+              pos.y > e.center.y - e.half.y - 2.6,
+          );
+        let rr = trialR;
+        for (let i = 0; i < 14 && inside(camPos(rr)); i += 1) rr *= 1.18;
+        for (let i = 0; i < 10; i += 1) {
+          if (projectBoxNdc(nearest, trialBox, effAz, effPol, rr, trialShift).minDepth >= 1) break;
+          rr *= 1.15;
+        }
+        const pnT = projectBoxNdc(nearest, trialBox, effAz, effPol, rr, trialShift);
+        const cov = ends.reduce(
+          (s, e) => s + coverageOf(e, trialBox, effAz, effPol, rr, trialShift),
+          0,
+        );
+        const phaseCov = coverageOf(nearest, trialBox, effAz, effPol, rr, trialShift);
+        const anyIntersects = ends.some((e) => {
+          const p = projectBoxNdc(e, trialBox, effAz, effPol, rr, trialShift);
+          return p.maxX >= -1 && p.minX <= 1 && p.maxY >= -1 && p.minY <= 1;
+        });
+        const valid =
+          pnT.centerDepth >= 1 &&
+          anyIntersects &&
+          pnT.maxY <= 1.5 &&
+          pnT.minY >= -1.5 &&
+          !inside(camPos(rr));
+        // Penalti keterpusatan: cakupan besar di tepi bingkai
+        // (subjek terpotong di sisi layar) tidak sebaik subjek
+        // yang sama besar di dekat pusat. Tanpa penalti ini
+        // optimizer memilih framing tepi pada titik tengah
+        // penerbangan dan pusat bingkai tetap terasa kosong.
+        const centerPen =
+          0.6 *
+          (Math.max(0, Math.abs(pnT.centerX) - 0.45) +
+            0.5 * Math.max(0, Math.abs(pnT.centerY - (camera.aspect < 1 ? 0.31 : 0)) - 0.55));
+        return { r: rr, shiftY: trialShift, score: phaseCov + 0.05 * cov - centerPen, valid };
+      };
+      const baseFin = finalize(box, r, shiftY);
+      r = baseFin.r;
+      shiftY = baseFin.shiftY;
+      // Optimasi cakupan penerbangan: pada segmen antar adegan,
+      // cari kombinasi geseran pusat sepanjang sumbu segmen,
+      // skala box, dan pengali jarak yang memaksimalkan cakupan
+      // subjek fase, dengan penalti kecil terhadap penyimpangan
+      // dari framing dasar agar pilihan tidak melompat antar
+      // frame. Ini yang menjamin subjek yang sedang tampil
+      // (sesuai penghitung fase) selalu substansial di bingkai,
+      // termasuk tepat sebelum dan sesudah batas fase.
+      if (
+        unit >= 3.9 &&
+        flightT > 0.06 &&
+        flightT < 0.94 &&
+        ends.length === 2 &&
+        ends[0] !== ends[1]
+      ) {
+        let best = baseFin.valid ? baseFin.score : Number.NEGATIVE_INFINITY;
+        const seg = {
+          x: ends[1].center.x - ends[0].center.x,
+          y: ends[1].center.y - ends[0].center.y,
+          z: ends[1].center.z - ends[0].center.z,
+        };
+        const segLen = Math.hypot(seg.x, seg.y, seg.z) || 1;
+        const baseCenter = { ...box.center };
+        const baseHalf = { ...box.half };
+        for (const shift of [-12, -7.5, -5, -2.5, 0, 2.5, 5, 7.5, 12]) {
+          for (const f of [0.65, 0.8, 0.95, 1.15, 1.4]) {
+            const trial: FocusBox = {
+              center: {
+                x: baseCenter.x + (seg.x / segLen) * shift,
+                y: baseCenter.y + (seg.y / segLen) * shift,
+                z: baseCenter.z + (seg.z / segLen) * shift,
+              },
+              half: { x: baseHalf.x * f, y: baseHalf.y * f, z: baseHalf.z },
+            };
+            const fr = framingFor(trial, effAz, effPol, band);
+            for (const rMul of [0.85, 1, 1.3, 1.6]) {
+              const fin = finalize(trial, fr.distance * rMul, fr.shiftY);
+              if (!fin.valid) continue;
+              const score =
+                fin.score -
+                0.0015 * Math.abs(shift) -
+                0.008 * Math.abs(Math.log(f)) -
+                0.01 * Math.abs(Math.log(rMul));
+              if (score > best + 0.001) {
+                best = score;
+                box.center = trial.center;
+                box.half = trial.half;
+                r = fin.r;
+                shiftY = fin.shiftY;
+              }
+            }
+          }
+        }
       }
     }
     if (scrollMode) {

@@ -228,14 +228,14 @@ const cards = CASE_STUDIES.map((cs, i) => {
     transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
   }
   .sector-chip:hover {
-    background: rgba(255, 238, 217, 0.14);
+    background: rgba(255, 246, 233, 0.14);
     transform: translateY(-1px);
   }
   .sector-chip[aria-pressed='true'] {
     background: var(--cream);
     color: var(--teal-deep);
     border-color: var(--cream);
-    box-shadow: inset 0 -4px 0 var(--copper);
+    box-shadow: inset 0 -4px 0 var(--amber);
   }
   .chip-count {
     font-size: 0.82rem;
@@ -245,7 +245,7 @@ const cards = CASE_STUDIES.map((cs, i) => {
     white-space: nowrap;
   }
   .sector-chip[aria-pressed='true'] .chip-count {
-    color: var(--copper-deep);
+    color: var(--amber-deep);
   }
   .sector-status {
     margin: 14px 0 18px;
@@ -272,7 +272,7 @@ const cards = CASE_STUDIES.map((cs, i) => {
     transition: border-color 0.2s ease, opacity 0.3s ease;
   }
   .sector-card:hover {
-    border-color: var(--copper);
+    border-color: var(--amber);
     color: var(--ink);
   }
   .sector-photo {
@@ -309,7 +309,7 @@ const cards = CASE_STUDIES.map((cs, i) => {
     left: 8px;
     padding: 3px 8px;
     border-radius: var(--radius);
-    background: var(--copper-deep);
+    background: var(--amber-deep);
     color: var(--cream);
     font-size: 0.78rem;
     font-weight: 700;
@@ -318,8 +318,8 @@ const cards = CASE_STUDIES.map((cs, i) => {
     transition: opacity 0.25s ease;
   }
   .sector-card.is-match {
-    border-color: var(--copper);
-    box-shadow: inset 0 0 0 1px var(--copper);
+    border-color: var(--amber);
+    box-shadow: inset 0 0 0 1px var(--amber);
     z-index: 1;
   }
   .sector-card.is-match .sector-tag {
@@ -350,7 +350,7 @@ const cards = CASE_STUDIES.map((cs, i) => {
     cursor: pointer;
   }
   .sector-expand:hover {
-    border-color: var(--copper);
+    border-color: var(--amber);
     color: var(--tan);
   }
   .sector-pdf {
@@ -416,7 +416,7 @@ const cards = CASE_STUDIES.map((cs, i) => {
     font-size: 0.94rem;
     color: var(--teal);
     text-decoration: underline;
-    text-decoration-color: var(--copper);
+    text-decoration-color: var(--amber);
     text-underline-offset: 3px;
   }
   .sector-card:hover .sector-more {

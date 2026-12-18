@@ -136,7 +136,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
   }
 
   const scene = new THREE.Scene();
-  const bgNight = new THREE.Color(0x0d232c);
+  const bgNight = new THREE.Color(0x0b2a33);
   const bgDay = new THREE.Color(0x51707b);
   scene.background = bgNight.clone();
   scene.environment = makeEnvironment();
@@ -397,7 +397,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
   // Siku sudut abu terang membulat.
   const elbowMat = std({ color: 0xd9dee1, roughness: 0.52, metalness: 0.3 });
   const backPanelMat = std({ color: 0x8f979c, roughness: 0.6, metalness: 0.7 });
-  const frameMat = std({ color: 0x12363f, roughness: 0.6, metalness: 0.3 });
+  const frameMat = std({ color: 0x0a2831, roughness: 0.6, metalness: 0.3 });
   const darkMetalMat = std({ color: 0x2b3a40, roughness: 0.55, metalness: 0.6 });
 
   // Frame kotak: rel empat sisi profil bergaris, empat siku sudut membulat
@@ -443,20 +443,20 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
   function faceTexture(lines: string[], sub: string, matte: boolean) {
     return canvasTexture(768, 512, (ctx, w, h) => {
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = matte ? '#f2e7d3' : '#ffeed9';
+      ctx.fillStyle = matte ? '#f2e7d3' : '#fff6e9';
       ctx.beginPath();
       ctx.roundRect(10, 10, w - 20, h - 20, 26);
       ctx.fill();
-      ctx.strokeStyle = '#c18652';
+      ctx.strokeStyle = '#ffb020';
       ctx.lineWidth = 6;
       ctx.beginPath();
       ctx.roundRect(36, 36, w - 72, h - 72, 20);
       ctx.stroke();
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#1a4c59';
+      ctx.fillStyle = '#0e3540';
       ctx.font = '700 124px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
       lines.forEach((line, i) => ctx.fillText(line, w / 2, 190 + i * 124));
-      ctx.fillStyle = '#8a5a30';
+      ctx.fillStyle = '#8a5800';
       ctx.font = '600 44px "Barlow", Arial, sans-serif';
       ctx.fillText(sub, w / 2, h - 78);
     });
@@ -524,7 +524,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     // Kanopi sederhana di atas etalase.
     const canopy = box(10.4, 0.1, 1.5, std({ color: 0x17414e, roughness: 0.7, metalness: 0.25 }), 0, 0.32, 0.15);
     canopy.rotation.x = 0.07;
-    box(10.4, 0.16, 0.06, std({ color: 0xc18652, roughness: 0.45, metalness: 0.5 }), 0, 0.24, 0.88);
+    box(10.4, 0.16, 0.06, std({ color: 0xffb020, roughness: 0.45, metalness: 0.5 }), 0, 0.24, 0.88);
     [-4.6, 4.6].forEach((x) => {
       box(0.05, 0.05, 1.3, darkMetalMat, x, 0.62, 0.12);
     });
@@ -594,7 +594,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     });
     // Meja resepsionis siluet.
     box(4.8, 1.05, 0.95, std({ color: 0x14333e, roughness: 0.6, metalness: 0.1 }), 0, -1.68, 0.45);
-    box(5.1, 0.1, 1.1, std({ color: 0xc18652, roughness: 0.4, metalness: 0.45 }), 0, -1.11, 0.45);
+    box(5.1, 0.1, 1.1, std({ color: 0xffb020, roughness: 0.4, metalness: 0.45 }), 0, -1.11, 0.45);
     box(0.7, 0.45, 0.05, std({ color: 0x0e222a, roughness: 0.4 }), -1.4, -0.85, 0.45);
     // Tanaman pot siluet.
     const pot = new THREE.Mesh(
@@ -630,7 +630,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
       scene.add(cord);
       const shade = new THREE.Mesh(
         new THREE.ConeGeometry(0.36, 0.34, 20, 1, true),
-        std({ color: 0x8a5a30, roughness: 0.45, metalness: 0.55, side: THREE.DoubleSide }),
+        std({ color: 0x8a5800, roughness: 0.45, metalness: 0.55, side: THREE.DoubleSide }),
       );
       shade.position.set(x, 2.78, 0.4);
       scene.add(shade);
@@ -950,12 +950,12 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     });
     geo.translate(0, 0, -depth / 2);
     // Emas jenuh mendekati emas logo resmi di header: warna dasar
-    // dalam (0xb97e1e) dan emisi oranye emas (0xffa028) pada intensitas
+    // dalam (0xb97e1e) dan emisi oranye emas (0xffb020) pada intensitas
     // moderat, agar tone mapping tidak mencuci muka menjadi krem lemon
     // pucat saat menyala.
     const faceMat = std({
       color: 0xb97e1e,
-      emissive: new THREE.Color(0xffa028),
+      emissive: new THREE.Color(0xffb020),
       emissiveIntensity: 0,
       roughness: 0.34,
       metalness: 0.35,
@@ -994,7 +994,7 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     const pavingTex = canvasTexture(512, 512, (ctx, w, h) => {
       ctx.fillStyle = '#33484f';
       ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = 'rgba(13,35,44,0.8)';
+      ctx.strokeStyle = 'rgba(11,42,51,0.8)';
       ctx.lineWidth = 4;
       for (let i = 0; i <= 4; i++) {
         ctx.beginPath();
@@ -1147,8 +1147,8 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
 
   function buildHurufTimbul(): void {
     const { lampMat } = addGovFacade();
-    const face = std({ color: 0xffeed9, roughness: 0.5, metalness: 0.05 });
-    const side = std({ color: 0xc18652, roughness: 0.45, metalness: 0.4 });
+    const face = std({ color: 0xfff6e9, roughness: 0.5, metalness: 0.05 });
+    const side = std({ color: 0xffb020, roughness: 0.45, metalness: 0.4 });
     addLettersAt('KANTOR DINAS', 7.6, 0.3, face, side, 0, 2.35, -0.38);
     const glow = glowPlane(9.4, 2.6, 0xffd9a0, 0, 2.35, -0.36);
     spot.position.set(0, -1.7, 3.4);
@@ -1174,13 +1174,13 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
   function buildHurufLed(): void {
     addShopFacade();
     const face = std({
-      color: 0x1a4c59,
+      color: 0x0e3540,
       emissive: new THREE.Color(0xffdca6),
       emissiveIntensity: 0,
       roughness: 0.4,
       metalness: 0.2,
     });
-    const side = std({ color: 0x12363f, roughness: 0.5, metalness: 0.3 });
+    const side = std({ color: 0x0a2831, roughness: 0.5, metalness: 0.3 });
     addLettersAt('TALENTA', 6.4, 0.3, face, side, 0, 2.0, -0.42);
     const glow = glowPlane(8.6, 3.0, 0xffd9a0, 0, 2.0, -0.46);
     point.position.set(0, 2.0, 1.4);
@@ -1415,16 +1415,16 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     scene.add(pole);
     box(2.4, 0.12, 0.12, frameMat, 0, 1.6, -0.4);
     const tex = canvasTexture(1024, 420, (ctx, w, h) => {
-      ctx.fillStyle = '#ffeed9';
+      ctx.fillStyle = '#fff6e9';
       ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#1a4c59';
+      ctx.fillStyle = '#0e3540';
       ctx.fillRect(0, 0, w, 26);
       ctx.fillRect(0, h - 26, w, 26);
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#1a4c59';
+      ctx.fillStyle = '#0e3540';
       ctx.font = '700 168px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
       ctx.fillText('REKLAME', w / 2, 205);
-      ctx.fillStyle = '#8a5a30';
+      ctx.fillStyle = '#8a5800';
       ctx.font = '600 58px "Barlow", Arial, sans-serif';
       ctx.fillText('T A L E N T A   S E R A N G', w / 2, 310);
     });

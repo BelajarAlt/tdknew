@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/build-og-image.mjs && node scripts/build-fonts.mjs",
+    "prebuild": "node scripts/build-og-image.mjs && node scripts/build-fonts.mjs && node scripts/build-icons.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"

@@ -91,7 +91,7 @@ faceBack.position.z = -0.195;
 faceBack.rotation.y = Math.PI;
 discGroup.add(faceBack);
 // Bracket: lengan dari fasad, gantungan, dan plat dinding.
-const bracketMat = std({ color: 0x12363f, roughness: 0.6, metalness: 0.35 });
+const bracketMat = std({ color: 0x0a2831, roughness: 0.6, metalness: 0.35 });
 box(g, 0.08, 0.08, 1.95, bracketMat, 1.7, 2.38, 0.35);
 box(g, 0.06, 0.32, 0.06, bracketMat, 1.7, 2.2, 1.25);
 strut(g, 1.7, 2.38, -0.45, 1.7, 1.95, 1.05, 0.028, bracketMat);

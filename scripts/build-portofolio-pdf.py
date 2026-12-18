@@ -43,12 +43,12 @@ TS_OUT = os.path.join(ROOT, "src/data/portofolio-pdf.ts")
 JSON_OUT = os.path.join(ROOT, "scripts/portofolio-data.json")
 SIZE_BUDGET = 2_500_000
 
-TEAL = HexColor("#1A4C59")
-TEAL_D = HexColor("#10303A")
-COPPER = HexColor("#C18652")
-TAN = HexColor("#E9C5A2")
-CREAM = HexColor("#FFEED9")
-INK = HexColor("#14313A")
+TEAL = HexColor("#0E3540")
+TEAL_D = HexColor("#0A2831")
+AMBER = HexColor("#FFB020")
+TAN = HexColor("#F2DCBE")
+CREAM = HexColor("#FFF6E9")
+INK = HexColor("#0C1E24")
 GREY = HexColor("#5C6E74")
 CARD = white
 
@@ -132,7 +132,7 @@ def blur_fill_jpeg(im: Image.Image, bw: int, bh: int, quality: int) -> io.BytesI
     x0, y0 = (bw - fg.width) // 2, (bh - fg.height) // 2
     bg.paste(fg, (x0, y0))
     d = ImageDraw.Draw(bg)
-    d.rectangle([x0, y0, x0 + fg.width - 1, y0 + fg.height - 1], outline=(193, 134, 82), width=max(2, bw // 300))
+    d.rectangle([x0, y0, x0 + fg.width - 1, y0 + fg.height - 1], outline=(255, 176, 32), width=max(2, bw // 300))
     buf = io.BytesIO()
     bg.save(buf, "JPEG", quality=quality, optimize=True)
     buf.seek(0)
@@ -199,7 +199,7 @@ class NumberedCanvas(canvas.Canvas):
 def header_strip(c):
     c.setFillColor(TEAL)
     c.rect(0, PH - 34, PW, 34, stroke=0, fill=1)
-    c.setFillColor(COPPER)
+    c.setFillColor(AMBER)
     c.rect(0, PH - 37, PW, 3, stroke=0, fill=1)
     c.setFillColor(white)
     c.setFont(F_B, 8.5)
@@ -214,7 +214,7 @@ def photo_box(c, key, x, y_top, w, h, scale, quality):
     from reportlab.lib.utils import ImageReader
     buf = blur_fill_jpeg(load_photo(key), int(w * scale), int(h * scale), quality)
     c.drawImage(ImageReader(buf), x, y_top - h, w, h)
-    c.setStrokeColor(COPPER)
+    c.setStrokeColor(AMBER)
     c.setLineWidth(0.8)
     c.rect(x, y_top - h, w, h, stroke=1, fill=0)
 
@@ -243,9 +243,9 @@ def case_geo(case):
 def draw_label_chip(c, y):
     label = "Beberapa hasil pengerjaan kami"
     lw = pdfmetrics.stringWidth(label, F_B, 7.5) + 18
-    c.setFillColor(COPPER)
+    c.setFillColor(AMBER)
     c.roundRect(MARGIN, y - 15, lw, 15, 7.5, stroke=0, fill=1)
-    c.setFillColor(white)
+    c.setFillColor(INK)
     c.setFont(F_B, 7.5)
     c.drawString(MARGIN + 9, y - 10.5, label)
     return y - 20
@@ -263,7 +263,7 @@ def draw_case(c, case, y, new_page, scale, quality):
     c.setFont(F_B, 13)
     c.drawString(MARGIN, y - 13, case["client"])
     y -= 16
-    c.setFillColor(COPPER)
+    c.setFillColor(AMBER)
     c.setFont(F_B, 8.2)
     for ln in meta_lines:
         y -= 10.5
@@ -308,7 +308,7 @@ def draw_cover(c, scale, quality):
     c._dark_footer = True
     c.setFillColor(TEAL)
     c.rect(0, 0, PW, PH, stroke=0, fill=1)
-    c.setFillColor(COPPER)
+    c.setFillColor(AMBER)
     c.rect(0, PH - 7, PW, 7, stroke=0, fill=1)
     # logo
     from reportlab.lib.utils import ImageReader
@@ -368,9 +368,9 @@ def draw_cover(c, scale, quality):
         c.setFont(F_R, 7.8)
         c.drawString(x + 10, y - 34, b)
     y -= 46 + 18
-    c.setFillColor(COPPER)
+    c.setFillColor(AMBER)
     c.roundRect(MARGIN, y - 38, CW, 38, 19, stroke=0, fill=1)
-    c.setFillColor(white)
+    c.setFillColor(INK)
     c.setFont(F_B, 12.5)
     c.drawCentredString(PW / 2, y - 24, "Konsultasi & penawaran: WhatsApp 0818-767-999")
     y -= 38 + 22
@@ -423,7 +423,7 @@ def draw_closing(c, sectors):
               "Huruf timbul stainless, LED, akrilik, dan galvanis",
               "Totem dan papan nama, termasuk papan nama praktik",
               "Branding toko, reklame, dan standing sign"]:
-        c.setFillColor(COPPER)
+        c.setFillColor(AMBER)
         c.circle(MARGIN + 4, y + 3, 3, stroke=0, fill=1)
         c.setFillColor(INK)
         c.drawString(MARGIN + 14, y, s)
@@ -437,7 +437,7 @@ def draw_closing(c, sectors):
               "Pengerjaan dan pemasangan oleh tim sendiri",
               "Dipercaya 1.000+ klien, dari UMKM hingga brand dan instansi besar",
               "Melayani seluruh Banten, DKI Jakarta, dan Jawa Barat"]:
-        c.setFillColor(COPPER)
+        c.setFillColor(AMBER)
         c.circle(MARGIN + 4, y + 3, 3, stroke=0, fill=1)
         c.setFillColor(INK)
         for ln in wrap(s, F_R, 10, CW - 20):

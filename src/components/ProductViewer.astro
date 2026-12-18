@@ -90,10 +90,10 @@ const uid = Math.random().toString(36).slice(2, 9);
   .product-stage {
     position: relative;
     aspect-ratio: 16 / 10;
-    background: #0d232c;
+    background: #0b2a33;
     border-radius: var(--radius, 2px);
     overflow: hidden;
-    box-shadow: 0 14px 28px rgba(18, 54, 63, 0.28);
+    box-shadow: 0 14px 28px rgba(10, 40, 49, 0.28);
   }
   @media (max-width: 760px) {
     .product-stage {
@@ -102,7 +102,7 @@ const uid = Math.random().toString(36).slice(2, 9);
   }
   .product-viewer.is-compact .product-stage {
     aspect-ratio: 4 / 3;
-    box-shadow: 0 8px 18px rgba(18, 54, 63, 0.22);
+    box-shadow: 0 8px 18px rgba(10, 40, 49, 0.22);
   }
   .product-viewer canvas {
     position: absolute;
@@ -134,7 +134,7 @@ const uid = Math.random().toString(36).slice(2, 9);
     gap: 12px;
     padding: 24px;
     text-align: center;
-    background: var(--teal-deep, #12363f);
+    background: var(--teal-deep, #0a2831);
   }
   .product-fallback[hidden] {
     display: none;
@@ -146,10 +146,10 @@ const uid = Math.random().toString(36).slice(2, 9);
     font-size: clamp(1.8rem, 6vw, 3rem);
     letter-spacing: 0.05em;
     line-height: 1.05;
-    color: var(--cream, #ffeed9);
+    color: var(--cream, #fff6e9);
     text-shadow:
-      0 0 6px rgba(255, 238, 217, 0.85),
-      0 0 22px rgba(233, 197, 162, 0.7);
+      0 0 6px rgba(255, 246, 233, 0.85),
+      0 0 22px rgba(242, 220, 190, 0.7);
   }
   .product-viewer.is-compact .fallback-title {
     font-size: clamp(1.1rem, 3.4vw, 1.6rem);
@@ -157,7 +157,7 @@ const uid = Math.random().toString(36).slice(2, 9);
   .fallback-note {
     margin: 0;
     max-width: 46ch;
-    color: var(--tan, #e9c5a2);
+    color: var(--tan, #f2dcbe);
     font-size: 0.9rem;
   }
   .product-viewer.is-compact .fallback-note {
@@ -174,7 +174,7 @@ const uid = Math.random().toString(36).slice(2, 9);
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.04em;
-    color: var(--tan, #e9c5a2);
+    color: var(--tan, #f2dcbe);
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
     pointer-events: none;
     opacity: 0;
@@ -201,10 +201,10 @@ const uid = Math.random().toString(36).slice(2, 9);
     min-height: 44px;
     min-width: 96px;
     padding: 10px 16px;
-    border: 2px solid var(--teal, #1a4c59);
+    border: 2px solid var(--teal, #0e3540);
     border-radius: var(--radius, 2px);
     background: transparent;
-    color: var(--teal, #1a4c59);
+    color: var(--teal, #0e3540);
     font-family: inherit;
     font-size: 1rem;
     font-weight: 600;
@@ -221,32 +221,32 @@ const uid = Math.random().toString(36).slice(2, 9);
     font-size: 0.9rem;
   }
   .product-controls button:hover {
-    background: var(--tan-soft, rgba(233, 197, 162, 0.45));
+    background: var(--tan-soft, rgba(242, 220, 190, 0.45));
   }
   .product-controls button[aria-pressed="true"] {
-    background: var(--teal, #1a4c59);
-    color: var(--cream, #ffeed9);
+    background: var(--teal, #0e3540);
+    color: var(--cream, #fff6e9);
   }
   .product-controls button:focus-visible {
-    outline: 2px solid var(--copper-deep, #8a5a30);
+    outline: 2px solid var(--amber-deep, #8a5800);
     outline-offset: 2px;
   }
   .product-viewer figcaption {
     margin-top: 12px;
-    color: var(--ink, #12262c);
+    color: var(--ink, #0c1e24);
     font-size: 0.98rem;
   }
   .product-viewer.is-compact figcaption {
     margin-top: 8px;
     font-size: 0.85rem;
-    color: var(--teal, #1a4c59);
+    color: var(--teal, #0e3540);
   }
   .product-viewer .spec-label {
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--teal, #1a4c59);
+    color: var(--teal, #0e3540);
   }
   .sr-only {
     position: absolute;

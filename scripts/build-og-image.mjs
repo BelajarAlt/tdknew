@@ -43,10 +43,10 @@ const logoInfo = await sharp(logoResized).metadata();
 const bandH = 150;
 const band = Buffer.from(
   `<svg width="${W}" height="${bandH}" xmlns="http://www.w3.org/2000/svg">
-    <rect width="${W}" height="${bandH}" fill="#1A4C59"/>
-    <rect y="0" width="${W}" height="4" fill="#C18652"/>
-    <text x="${48 + logoInfo.width + 22}" y="66" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-size="46" font-weight="700" fill="#FFEED9" letter-spacing="1">TALENTA NEON BOX</text>
-    <text x="${48 + logoInfo.width + 22}" y="104" font-family="Barlow, Arial, sans-serif" font-size="25" fill="#E9C5A2">Neon Box &amp; Huruf Timbul Murah Berkualitas · Serang, Banten · Sejak 2008</text>
+    <rect width="${W}" height="${bandH}" fill="#0E3540"/>
+    <rect y="0" width="${W}" height="4" fill="#FFB020"/>
+    <text x="${48 + logoInfo.width + 22}" y="66" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-size="46" font-weight="700" fill="#FFF6E9" letter-spacing="1">TALENTA NEON BOX</text>
+    <text x="${48 + logoInfo.width + 22}" y="104" font-family="Barlow, Arial, sans-serif" font-size="25" fill="#F2DCBE">Neon Box &amp; Huruf Timbul Murah Berkualitas · Serang, Banten · Sejak 2008</text>
   </svg>`,
 );
 

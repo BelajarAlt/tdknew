@@ -137,6 +137,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     <footer class="site-footer">
       <div class="wrap">
         <p class="footer-brand"><img class="footer-logo" src={LOGO_TDK} alt="Logo TDK Talenta Neon Box" width="95" height="44" /><span class="footer-sign" aria-hidden="true">TALENTA NEON BOX</span></p>
+        <p class="footer-tagline">Apapun Usahanya, Talenta Tandanya.</p>
         <p class="footer-legal">{BUSINESS_NAME}. Jasa pembuatan dan pemasangan neon box, huruf timbul, dan reklame sejak {FOUNDED}.</p>
         <div class="footer-facts">
           <p><span class="spec-label on-dark">Workshop</span><br />{ADDRESS}</p>
@@ -192,19 +193,19 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
      - Barlow Condensed untuk judul karena huruf signage Indonesia berbentuk condensed; tipografinya sendiri mendemonstrasikan huruf timbul.
      - Motif penggaris ukur karena signage dijual per sentimeter; pengukuran adalah gestur harian bengkel.
      - Radius 2px karena plat yang dipotong bersudut hampir siku.
-     - Copper hanya aksen garis dan tepi glow, tidak pernah teks di atas krem (kontras 2.72:1, gagal AA).
+     - Amber #FFB020 hanya aksen garis, isian, dan teks di latar gelap; teks aksen kecil di atas krem memakai amber-deep #8A5800 (5,64:1, lolos AA).
      - Glow hanya satu tempat: huruf menyala di hero, karena produknya sendiri yang menyala. */
   :root {
-    --teal: #1A4C59;
-    --teal-deep: #12363f;
-    --ink: #12262c;
-    --muted: #3d5a63;
-    --copper: #C18652;
-    --copper-deep: #8a5a30;
-    --tan: #E9C5A2;
-    --tan-soft: rgba(233, 197, 162, .45);
-    --cream: #FFEED9;
-    --rule: #d8bd97;
+    --teal: #0e3540;
+    --teal-deep: #0a2831;
+    --ink: #0c1e24;
+    --muted: #33525c;
+    --amber: #ffb020;
+    --amber-deep: #8a5800;
+    --tan: #f2dcbe;
+    --tan-soft: rgba(242, 220, 190, .45);
+    --cream: #fff6e9;
+    --rule: #dcc39e;
     --radius: 2px;
     --wa: #25D366;
     --wa-hover: #1EBE5D;
@@ -227,7 +228,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   }
   a[href], button, summary, select, label[for], input[type="checkbox"], input[type="radio"] { cursor: pointer; }
   button:disabled, input:disabled, select:disabled, textarea:disabled { cursor: not-allowed; }
-  :focus-visible { outline: 2px solid var(--copper-deep); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--amber-deep); outline-offset: 2px; }
   .site-header :focus-visible, .site-footer :focus-visible, .sign-panel :focus-visible, .contact-block :focus-visible { outline-color: var(--tan); }
 
   h1, h2, h3 { font-family: var(--font-display); color: var(--teal); line-height: 1.05; margin: 0 0 .45em; font-weight: 700; }
@@ -235,7 +236,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); margin-top: 0; }
   h3 { font-size: 1.35rem; }
   p { margin: 0 0 1em; }
-  a { color: var(--teal); text-decoration-color: var(--copper); text-underline-offset: 3px; }
+  a { color: var(--teal); text-decoration-color: var(--amber); text-underline-offset: 3px; }
   a:hover { color: var(--teal-deep); text-decoration-thickness: 2px; }
   ul, ol { padding-left: 1.2em; margin: 0 0 1em; }
   li { margin-bottom: .35em; }
@@ -245,13 +246,13 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   .spec-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); }
   .spec-label.on-dark { color: var(--tan); }
 
-  /* Motif penggaris ukur: garis copper dengan tick kecil tiap 10px dan tick panjang tiap 50px. */
+  /* Motif penggaris ukur: garis amber dengan tick kecil tiap 10px dan tick panjang tiap 50px. */
   .ruler {
     height: 9px;
     background:
-      repeating-linear-gradient(to right, var(--copper) 0 1px, transparent 1px 50px) top left / 100% 9px no-repeat,
-      repeating-linear-gradient(to right, var(--copper) 0 1px, transparent 1px 10px) top left / 100% 5px no-repeat,
-      linear-gradient(var(--copper), var(--copper)) bottom left / 100% 1px no-repeat;
+      repeating-linear-gradient(to right, var(--amber) 0 1px, transparent 1px 50px) top left / 100% 9px no-repeat,
+      repeating-linear-gradient(to right, var(--amber) 0 1px, transparent 1px 10px) top left / 100% 5px no-repeat,
+      linear-gradient(var(--amber), var(--amber)) bottom left / 100% 1px no-repeat;
   }
   .section-head { margin-bottom: 22px; }
   .section-head .ruler { margin-top: 10px; max-width: 340px; }
@@ -267,7 +268,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   .brand-sub { font-size: 11px; font-weight: 600; letter-spacing: .14em; color: var(--tan); margin-top: 2px; }
   .main-nav { display: flex; gap: 2px; flex-wrap: wrap; margin-left: auto; }
   .main-nav a { color: var(--cream); text-decoration: none; font-weight: 500; padding: 11px 9px; border-bottom: 2px solid transparent; }
-  .main-nav a:hover { color: #fff; border-bottom-color: var(--copper); }
+  .main-nav a:hover { color: #fff; border-bottom-color: var(--amber); }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -297,12 +298,12 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin: 22px 0 6px; }
   .sign-panel {
     background: var(--teal-deep); border-radius: var(--radius); padding: 34px 26px 20px; text-align: center;
-    box-shadow: 0 14px 28px rgba(18, 54, 63, .28);
+    box-shadow: 0 14px 28px rgba(10, 40, 49, .28);
   }
   .lit-letters {
     font-family: var(--font-display); font-weight: 700; text-transform: uppercase;
     font-size: clamp(2.6rem, 7vw, 4.4rem); letter-spacing: .06em; color: var(--cream); line-height: 1;
-    text-shadow: 0 0 6px rgba(255, 238, 217, .9), 0 0 22px rgba(233, 197, 162, .75), 0 0 44px rgba(193, 134, 82, .55);
+    text-shadow: 0 0 6px rgba(255, 246, 233, .9), 0 0 22px rgba(242, 220, 190, .75), 0 0 44px rgba(255, 176, 32, .55);
     animation: sign-flicker 1.4s steps(1, end) 1;
   }
   @keyframes sign-flicker {
@@ -328,7 +329,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   .index-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 6px 20px; align-items: baseline; padding: 16px 6px; border-bottom: 1px solid var(--rule); }
   .index-row > * { min-width: 0; overflow-wrap: break-word; }
   .index-row:hover { background: var(--tan-soft); }
-  .index-num { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; color: var(--teal); border-left: 3px solid var(--copper); padding-left: 10px; line-height: 1; }
+  .index-num { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; color: var(--teal); border-left: 3px solid var(--amber); padding-left: 10px; line-height: 1; }
   .index-main h3 { margin: 0 0 2px; font-size: 1.5rem; text-transform: uppercase; }
   .index-main p { margin: 0; color: var(--muted); }
   .index-link { font-weight: 600; white-space: nowrap; padding: 10px 4px; }
@@ -360,16 +361,16 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   /* Langkah proses: daftar bernomor bergaris. */
   .steps { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--teal); counter-reset: step; }
   .steps li { display: grid; grid-template-columns: 64px 1fr; gap: 6px 20px; padding: 15px 6px; border-bottom: 1px solid var(--rule); margin: 0; }
-  .steps .step-num { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; color: var(--teal); border-left: 3px solid var(--copper); padding-left: 10px; line-height: 1.1; }
+  .steps .step-num { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; color: var(--teal); border-left: 3px solid var(--amber); padding-left: 10px; line-height: 1.1; }
   .steps h3 { margin: 0 0 2px; font-size: 1.3rem; text-transform: uppercase; }
   .steps p { margin: 0; }
 
-  /* Tabel spesifikasi: garis header copper, zebra tan tipis. */
+  /* Tabel spesifikasi: garis header amber, zebra tan tipis. */
   .table-wrap { overflow-x: auto; margin-bottom: 8px; }
   table { border-collapse: collapse; width: 100%; }
   caption { text-align: left; padding: 0 0 8px; }
   th, td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
-  thead th { border-bottom: 2px solid var(--copper); color: var(--teal); font-family: var(--font-display); font-size: 1.05rem; text-transform: uppercase; letter-spacing: .04em; }
+  thead th { border-bottom: 2px solid var(--amber); color: var(--teal); font-family: var(--font-display); font-size: 1.05rem; text-transform: uppercase; letter-spacing: .04em; }
   tbody tr:nth-child(even) td { background: var(--tan-soft); }
   tbody th { color: var(--teal); width: 240px; }
 
@@ -401,13 +402,13 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
 
   /* Formulir lembar ukur. */
   form.worksheet { border-top: 2px solid var(--teal); padding-top: 8px; }
-  .spec-preview { border: 1px dashed var(--copper); border-radius: 12px; padding: 14px 16px; margin: 16px 0; background: #fff; }
+  .spec-preview { border: 1px dashed var(--amber); border-radius: 12px; padding: 14px 16px; margin: 16px 0; background: #fff; }
   .spec-preview p { margin: 4px 0 0; }
   /* Putaran 18: galeri pengerjaan */
   .filter-block { margin: 0 0 14px; }
   .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .chip { border: 1px solid var(--teal); background: #fff; color: var(--teal); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: .92rem; cursor: pointer; }
-  .chip:hover { background: var(--cream, #FFEED9); }
+  .chip:hover { background: var(--cream, #fff6e9); }
   .chip.is-active { background: var(--teal); color: #fff; }
   .gal-brand { margin: 28px 0 8px; scroll-margin-top: 90px; }
   .gal-brand-head h3 { margin: 0 0 2px; }
@@ -417,7 +418,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
      tablet, dan HP. Titik fokus object-position tetap dari data foto. */
   .gal-grid { columns: 4 230px; column-gap: 14px; }
   .gal-item { margin: 0 0 14px; break-inside: avoid; }
-  .gal-item img { width: 100%; height: auto; display: block; border-radius: 10px; object-fit: cover; background: var(--tan, #E9C5A2); }
+  .gal-item img { width: 100%; height: auto; display: block; border-radius: 10px; object-fit: cover; background: var(--tan, #f2dcbe); }
   .gal-item figcaption { font-size: .85rem; color: var(--muted, #4c5a5e); margin-top: 5px; }
   .btn-more { margin-top: 12px; }
   @media (max-width: 900px) { .gal-grid { columns: 3 190px; } }
@@ -438,16 +439,17 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   .footer-brand { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 0 0 6px; }
   .footer-logo { height: 44px; width: auto; display: block; }
   .footer-sign { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: .03em; line-height: 1; }
+  .footer-tagline { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; letter-spacing: .02em; color: #ffb020; margin: 4px 0 6px; }
   .footer-legal { color: var(--tan); max-width: 62ch; }
   .footer-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px 30px; margin: 20px 0 6px; }
   .footer-facts p { margin: 0 0 14px; }
   .site-footer a { color: var(--tan); }
   .site-footer a:hover { color: #fff; }
   .footer-wa { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--cream); text-decoration: none; }
-  .footer-wa:hover { color: #fff; text-decoration: underline; text-decoration-color: var(--copper); }
+  .footer-wa:hover { color: #fff; text-decoration: underline; text-decoration-color: var(--amber); }
   .footer-links { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 16px 0 4px; }
   .footer-links a { padding: 8px 2px; font-weight: 500; }
-  .footer-bottom { border-top: 1px solid rgba(233, 197, 162, .4); padding-top: 14px; font-size: .9rem; color: var(--tan); }
+  .footer-bottom { border-top: 1px solid rgba(242, 220, 190, .4); padding-top: 14px; font-size: .9rem; color: var(--tan); }
 
   /* Tombol WhatsApp melayang: bulat karena affordance chat, satu-satunya pill di situs. */
   .wa-float {
@@ -455,7 +457,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     display: inline-flex; align-items: center; gap: 8px; min-height: 48px;
     background: var(--wa); color: var(--wa-ink); text-decoration: none; font-weight: 600;
     padding: 12px 18px; border-radius: 999px; border: 2px solid var(--wa-ink);
-    box-shadow: 0 8px 24px rgba(18, 54, 63, .35);
+    box-shadow: 0 8px 24px rgba(10, 40, 49, .35);
   }
   .wa-float:hover { background: var(--wa-hover); color: var(--wa-ink); }
   .wa-float:active { transform: translateY(1px); }
@@ -473,7 +475,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   .carousel-dots::-webkit-scrollbar { display: none; }
   .carousel-dot { flex: none; width: 30px; height: 30px; border: 0; background: transparent; padding: 0; display: grid; place-items: center; }
   .carousel-dot span { display: block; width: 22px; height: 3px; background: var(--rule); }
-  .carousel-dot[aria-current="true"] span { background: var(--copper-deep); }
+  .carousel-dot[aria-current="true"] span { background: var(--amber-deep); }
   .carousel-count { font-family: var(--font-display); font-weight: 700; color: var(--teal); font-size: 1.1rem; }
 
   /* Kelompok klien: dua ledger nama teks condensed, bukan logo karangan. */
@@ -484,7 +486,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   /* Ulasan Google: kutipan bergaris dengan bintang. */
   .rating-big { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
   .rating-num { font-family: var(--font-display); font-weight: 700; font-size: clamp(3rem, 8vw, 4.6rem); color: var(--teal); line-height: 1; }
-  .stars { color: var(--copper-deep); letter-spacing: .12em; font-size: 1.15rem; }
+  .stars { color: var(--amber-deep); letter-spacing: .12em; font-size: 1.15rem; }
   .reviews-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
   .review-item { border-top: 1px solid var(--rule); padding: 16px 2px; margin: 0; }
   .review-item blockquote { margin: 6px 0 8px; }
