@@ -124,6 +124,70 @@ export interface BandFit {
   shiftY: number;
 }
 
+// Versi bebas alokasi dari fitDistanceBand untuk jalur panas
+// placeCamera (optimizer framing memanggilnya puluhan kali per
+// frame): sudut box dihitung langsung ke array scratch modul dan
+// hasil ditulis ke objek `out` milik pemanggil. Matematika identik
+// dengan fitDistanceBand.
+const fitScratch = new Float64Array(24);
+export function fitDistanceBandBox(
+  center: Vec3Like,
+  half: Vec3Like,
+  basis: CameraBasis,
+  tanHalf: number,
+  aspect: number,
+  marginX: number,
+  bandTop: number,
+  bandBottom: number,
+  out: BandFit,
+): BandFit {
+  const { right, up, toward } = basis;
+  let n = 0;
+  for (let sx = -1; sx <= 1; sx += 2) {
+    for (let sy = -1; sy <= 1; sy += 2) {
+      for (let sz = -1; sz <= 1; sz += 2) {
+        const rx = sx * half.x;
+        const ry = sy * half.y;
+        const rz = sz * half.z;
+        fitScratch[n] = rx * right.x + ry * right.y + rz * right.z;
+        fitScratch[n + 1] = rx * up.x + ry * up.y + rz * up.z;
+        fitScratch[n + 2] = rx * toward.x + ry * toward.y + rz * toward.z;
+        n += 3;
+      }
+    }
+  }
+  const limitX = 1 - marginX;
+  const bandH = bandTop - bandBottom;
+  let required = 0;
+  for (let i = 0; i < 8; i += 1) {
+    const x = fitScratch[i * 3];
+    const z = fitScratch[i * 3 + 2];
+    required = Math.max(required, z + Math.abs(x) / (limitX * tanHalf * aspect), z + 0.5);
+  }
+  for (let i = 0; i < 8; i += 1) {
+    const yi = fitScratch[i * 3 + 1];
+    const zi = fitScratch[i * 3 + 2];
+    for (let j = 0; j < 8; j += 1) {
+      const yj = fitScratch[j * 3 + 1];
+      const zj = fitScratch[j * 3 + 2];
+      const need = (yi - yj + tanHalf * (bandTop * zi - bandBottom * zj)) / (bandH * tanHalf);
+      if (need > required) required = need;
+    }
+  }
+  const d = required;
+  let shiftLo = Number.NEGATIVE_INFINITY;
+  let shiftHi = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < 8; i += 1) {
+    const y = fitScratch[i * 3 + 1];
+    const z = fitScratch[i * 3 + 2];
+    shiftLo = Math.max(shiftLo, y - bandTop * (d - z) * tanHalf);
+    shiftHi = Math.min(shiftHi, y - bandBottom * (d - z) * tanHalf);
+  }
+  out.distance = d;
+  out.shiftY = (shiftLo + shiftHi) / 2;
+  return out;
+}
+
 export function fitDistanceBand(
   corners: Vec3Like[],
   target: Vec3Like,

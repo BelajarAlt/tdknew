@@ -6,7 +6,7 @@
 // mengimpor modul ini tidak membebani halaman sebelum adegan dibutuhkan.
 
 import { NEONBOX_FACE } from '../data/neonbox-face';
-import { boundsCorners, cameraBasis, fitDistanceBand, type Vec3Like } from './camera-fit';
+import { cameraBasis, fitDistanceBandBox, type Vec3Like } from './camera-fit';
 import { createStageDeck } from './stage-scenes';
 
 type ThreeModule = typeof import('three');
@@ -258,6 +258,12 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     forceNextResize = true;
     resize();
     renderOnce();
+    // Konteks baru: program dan buffer GPU hilang, jadi semua
+    // adegan terbangun perlu di-warm ulang di waktu idle.
+    warmedKeys.clear();
+    deck.scenes.forEach((s) => {
+      if (s.built) warmScene(s);
+    });
     if (wantVisible) startLoop();
   });
 
@@ -1074,19 +1080,18 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     top: number;
     bottom: number;
   }
-  function framingFor(box: FocusBox, az: number, pol: number, band: Band): { distance: number; shiftY: number } {
-    const fit = fitDistanceBand(
-      boundsCorners(box.center, box.half),
-      box.center,
-      az,
-      pol,
-      camera.fov,
-      camera.aspect,
-      0.06,
-      band.top,
-      band.bottom,
-    );
-    return { distance: THREE.MathUtils.clamp(fit.distance, 3, 400), shiftY: fit.shiftY };
+  const fitScratch: { distance: number; shiftY: number } = { distance: 0, shiftY: 0 };
+  function framingFor(
+    box: FocusBox,
+    basis: ProjBasis,
+    band: Band,
+  ): { distance: number; shiftY: number } {
+    // Bebas alokasi: optimizer framing memanggil ini puluhan kali
+    // per frame; versi lama mengalokasikan sudut + titik proyeksi
+    // pada setiap panggilan dan memicu lonjakan GC di transisi.
+    fitDistanceBandBox(box.center, box.half, basis, basis.tanHalf, camera.aspect, 0.06, band.top, band.bottom, fitScratch);
+    fitScratch.distance = THREE.MathUtils.clamp(fitScratch.distance, 3, 400);
+    return fitScratch;
   }
 
   // Pita framing menurut unit dan faktor penerbangan. Potret
@@ -1194,6 +1199,28 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     }),
   ];
   const bgScratch = new THREE.Color();
+  // Penghitung performa opsional (?perf=1): dipakai harness lokal untuk
+  // mengukur biaya JS jalur panas (placeCamera, updateStage, render)
+  // tanpa mengubah perilaku produksi bila tidak aktif.
+  const PERF = typeof location !== 'undefined' && location.search.includes('perf');
+  const perf = {
+    placeCamera: { n: 0, total: 0, max: 0 },
+    updateStage: { n: 0, total: 0, max: 0 },
+    render: { n: 0, total: 0, max: 0 },
+    builds: (): Array<{ key: string; buildMs: number; buildMaxChunkMs: number; buildMaxChunkLabel: string; built: boolean }> =>
+      deck.scenes.map((s) => ({ key: s.key, buildMs: s.buildMs, buildMaxChunkMs: s.buildMaxChunkMs, buildMaxChunkLabel: s.buildMaxChunkLabel, built: s.built })),
+  };
+  if (PERF) (window as unknown as { __tdkPerf: typeof perf }).__tdkPerf = perf;
+  const perfWrap = <T,>(bucket: { n: number; total: number; max: number }, fn: () => T): T => {
+    if (!PERF) return fn();
+    const t0 = performance.now();
+    const r = fn();
+    const d = performance.now() - t0;
+    bucket.n += 1;
+    bucket.total += d;
+    if (d > bucket.max) bucket.max = d;
+    return r;
+  };
   function scrollCameraParams(): { box: FocusBox; az: number; pol: number; bg: InstanceType<typeof THREE.Color>; flight: number; flightT: number; endBoxes: FocusBox[] } {
     const unit = scrollP * PHASE_COUNT;
     // Segmen kunci dipilih dengan penjepit ujung: unit di luar
@@ -1341,6 +1368,42 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   const queuedKeys = new Set<string>();
   let buildScheduled = false;
   type StageSceneLike = (typeof deck.scenes)[number];
+  // Pre-warm GPU per adegan: kompilasi program shader dan unggah
+  // buffer geometri + tekstur canvas dilakukan sekali di waktu
+  // idle dengan render 1x1 ke render target memakai kamera
+  // sementara yang mengarah ke adegan itu. Tanpa ini, frame
+  // pertama adegan tampil membayar kompilasi + unggah sekaligus
+  // tepat di tengah pergantian scene (lag transisi).
+  const warmedKeys = new Set<string>();
+  let warmTarget: InstanceType<typeof THREE.WebGLRenderTarget> | null = null;
+  let warmCamera: InstanceType<typeof THREE.PerspectiveCamera> | null = null;
+  function warmScene(s: StageSceneLike): void {
+    if (warmedKeys.has(s.key) || contextLost) return;
+    warmedKeys.add(s.key);
+    idleSlice(() => {
+      if (contextLost) return;
+      if (!warmTarget) warmTarget = new THREE.WebGLRenderTarget(1, 1);
+      if (!warmCamera) warmCamera = new THREE.PerspectiveCamera(38, 1, 0.1, 600);
+      const cx = s.focusCenter.x + s.offsetX;
+      warmCamera.position.set(cx, s.focusCenter.y + 2, s.focusCenter.z + 22);
+      warmCamera.lookAt(cx, s.focusCenter.y, s.focusCenter.z);
+      const wasVisible = s.group.visible;
+      s.group.visible = true;
+      const finish = (): void => {
+        renderer.setRenderTarget(warmTarget);
+        renderer.render(scene, warmCamera!);
+        renderer.setRenderTarget(null);
+        s.group.visible = wasVisible;
+        updateStage(scrollP * PHASE_COUNT);
+        needsRender = true;
+      };
+      if (typeof renderer.compileAsync === 'function') {
+        void renderer.compileAsync(scene, warmCamera).then(finish).catch(finish);
+      } else {
+        finish();
+      }
+    });
+  }
   function scheduleBuilds(): void {
     if (buildScheduled) return;
     buildScheduled = true;
@@ -1350,6 +1413,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       if (!s) return;
       void Promise.resolve(s.build()).then(() => {
         needsRender = true;
+        warmScene(s);
         if (buildQueue.length > 0) scheduleBuilds();
       });
     });
@@ -1359,6 +1423,17 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     queuedKeys.add(s.key);
     buildQueue.push(s);
     scheduleBuilds();
+  }
+  // Bangun satu adegan antrean pada frame dwell (scroll menetap):
+  // anggaran frame sedang bebas, jadi biaya buildInto tidak
+  // bertabrakan dengan penerbangan kamera.
+  function buildOneQueued(): void {
+    const s = buildQueue.shift();
+    if (!s) return;
+    void Promise.resolve(s.build()).then(() => {
+      needsRender = true;
+      warmScene(s);
+    });
   }
 
   function updateStage(unit: number): void {
@@ -1371,17 +1446,21 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     deck.scenes.forEach((s, i) => {
       const c = 4.5 + i;
       const dist = Math.abs(unit - c);
-      // Bangun lebih awal (2.3 unit dari pusat fase, dua arah
-      // scroll) lewat antrean idle, dan tampilkan selama
+      // Bangun jauh lebih awal (4,6 unit dari pusat fase, dua arah
+      // scroll) lewat antrean idle/dwell, dan tampilkan selama
       // penerbangan masuk maupun keluar (1.7 unit), jadi adegan
       // tujuan sudah terlihat sebelum kamera meninggalkan adegan
-      // sebelumnya.
-      if (dist < 3.5) s.prefetch();
-      if (dist < 2.3) queueBuild(s);
+      // sebelumnya. Seluruh dek juga diantrekan sejak adegan toko
+      // pertama tampil (lihat enqueueAllScenes), sehingga pada
+      // scroll normal semua adegan selesai dibangun dan ter-warm
+      // sebelum kameranya tiba.
+      if (dist < 5) s.prefetch();
+      if (dist < 4.6) queueBuild(s);
       if (dist < 1.15 && !s.built) {
         queuedKeys.add(s.key);
         void Promise.resolve(s.build()).then(() => {
           needsRender = true;
+          warmScene(s);
         });
       }
       // Adegan sebelumnya tetap tampil selama adegan tujuan belum
@@ -1438,49 +1517,82 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
 
   // Proyeksi box ke NDC untuk pengaman: mengembalikan AABB layar dan
   // NDC pusat box pada kamera kandidat.
+  interface ProjBasis {
+    right: Vec3Like;
+    up: Vec3Like;
+    toward: Vec3Like;
+    tanHalf: number;
+  }
+  interface BoxProj {
+    minX: number;
+    maxX: number;
+    minY: number;
+    maxY: number;
+    centerX: number;
+    centerY: number;
+    minDepth: number;
+    centerDepth: number;
+  }
+  // Proyeksi box ke NDC tanpa alokasi: basis kamera dihitung sekali
+  // per placeCamera dan sudut box diloop skalar. Jalur ini dipanggil
+  // ribuan kali per frame oleh pengaman + optimizer penerbangan;
+  // versi lama mengalokasikan array sudut, objek rel, dan basis baru
+  // pada setiap panggilan, yang menjadi beban GC utama saat
+  // pergantian scene (lag transisi, laporan Ma 2026-12-18).
   function projectBoxNdc(
     subject: FocusBox,
     box: FocusBox,
-    effAz: number,
-    effPol: number,
+    basis: ProjBasis,
     distance: number,
     shiftY: number,
-  ): { minX: number; maxX: number; minY: number; maxY: number; centerX: number; centerY: number; minDepth: number; centerDepth: number } {
-    const { right, up, toward } = cameraBasis(effAz, effPol);
-    const tanHalf = Math.tan((camera.fov * Math.PI) / 360);
-    const tgt = {
-      x: box.center.x + up.x * shiftY,
-      y: box.center.y + up.y * shiftY,
-      z: box.center.z + up.z * shiftY,
-    };
+    out: BoxProj,
+  ): BoxProj {
+    const { right, up, toward, tanHalf } = basis;
+    const tgtX = box.center.x + up.x * shiftY;
+    const tgtY = box.center.y + up.y * shiftY;
+    const tgtZ = box.center.z + up.z * shiftY;
+    const invTanAspect = 1 / (tanHalf * camera.aspect);
+    const invTan = 1 / tanHalf;
     let minX = Number.POSITIVE_INFINITY;
     let maxX = Number.NEGATIVE_INFINITY;
     let minY = Number.POSITIVE_INFINITY;
     let maxY = Number.NEGATIVE_INFINITY;
     let minDepth = Number.POSITIVE_INFINITY;
-    let centerX = 0;
-    let centerY = 0;
-    let centerDepth = 0;
-    const project = (p: Vec3Like): { x: number; y: number; depth: number } => {
-      const rel = { x: p.x - tgt.x, y: p.y - tgt.y, z: p.z - tgt.z };
-      const cx = rel.x * right.x + rel.y * right.y + rel.z * right.z;
-      const cy = rel.x * up.x + rel.y * up.y + rel.z * up.z;
-      const depth = distance - (rel.x * toward.x + rel.y * toward.y + rel.z * toward.z);
-      return { x: cx / (depth * tanHalf * camera.aspect), y: cy / (depth * tanHalf), depth };
-    };
-    boundsCorners(subject.center, subject.half).forEach((corner) => {
-      const n = project(corner);
-      minX = Math.min(minX, n.x);
-      maxX = Math.max(maxX, n.x);
-      minY = Math.min(minY, n.y);
-      maxY = Math.max(maxY, n.y);
-      minDepth = Math.min(minDepth, n.depth);
-    });
-    const c = project(subject.center);
-    centerX = c.x;
-    centerY = c.y;
-    centerDepth = c.depth;
-    return { minX, maxX, minY, maxY, centerX, centerY, minDepth, centerDepth };
+    const sc = subject.center;
+    const sh = subject.half;
+    for (let i = 0; i < 8; i += 1) {
+      const px = sc.x + (i & 1 ? sh.x : -sh.x);
+      const py = sc.y + (i & 2 ? sh.y : -sh.y);
+      const pz = sc.z + (i & 4 ? sh.z : -sh.z);
+      const relX = px - tgtX;
+      const relY = py - tgtY;
+      const relZ = pz - tgtZ;
+      const cx = relX * right.x + relY * right.y + relZ * right.z;
+      const cy = relX * up.x + relY * up.y + relZ * up.z;
+      const depth = distance - (relX * toward.x + relY * toward.y + relZ * toward.z);
+      const invDepth = 1 / depth;
+      const nx = cx * invDepth * invTanAspect;
+      const ny = cy * invDepth * invTan;
+      if (nx < minX) minX = nx;
+      if (nx > maxX) maxX = nx;
+      if (ny < minY) minY = ny;
+      if (ny > maxY) maxY = ny;
+      if (depth < minDepth) minDepth = depth;
+    }
+    const relX = sc.x - tgtX;
+    const relY = sc.y - tgtY;
+    const relZ = sc.z - tgtZ;
+    const cDepth = distance - (relX * toward.x + relY * toward.y + relZ * toward.z);
+    const invCDepth = 1 / cDepth;
+    out.minX = minX;
+    out.maxX = maxX;
+    out.minY = minY;
+    out.maxY = maxY;
+    out.centerX = (relX * right.x + relY * right.y + relZ * right.z) * invCDepth * invTanAspect;
+    out.centerY = (relX * up.x + relY * up.y + relZ * up.z) * invCDepth * invTan;
+    out.minDepth = minDepth;
+    out.centerDepth = cDepth;
+    return out;
   }
 
   // Cakupan layar subjek: luas AABB terproyeksi yang terpotong
@@ -1490,15 +1602,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // Bila sebagian sudut box berada di belakang bidang kamera
   // (subjek sangat dekat), AABB sudut tidak valid; cakupan
   // diperkirakan dari bentangan box pada kedalaman pusatnya.
-  function coverageOf(
-    subject: FocusBox,
-    box: FocusBox,
-    effAz: number,
-    effPol: number,
-    distance: number,
-    shiftY: number,
-  ): number {
-    const p = projectBoxNdc(subject, box, effAz, effPol, distance, shiftY);
+  function coverageOfProj(subject: FocusBox, p: BoxProj, basis: ProjBasis): number {
     const clipped = (minX: number, maxX: number, minY: number, maxY: number): number => {
       const w = Math.max(Math.min(maxX, 1) - Math.max(minX, -1), 0);
       const h = Math.max(Math.min(maxY, 1) - Math.max(minY, -1), 0);
@@ -1506,8 +1610,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     };
     if (p.minDepth > 1) return clipped(p.minX, p.maxX, p.minY, p.maxY);
     if (p.centerDepth <= 0.5) return 0;
-    const { right, up } = cameraBasis(effAz, effPol);
-    const tanHalf = Math.tan((camera.fov * Math.PI) / 360);
+    const { right, up, tanHalf } = basis;
     const extR =
       subject.half.x * Math.abs(right.x) + subject.half.y * Math.abs(right.y) + subject.half.z * Math.abs(right.z);
     const extU =
@@ -1530,13 +1633,27 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   let smoothShiftY = 0;
   let smoothInit = false;
   let snapCamera = true;
+  // Cache pilihan optimizer penerbangan: pilihan (shift, skala,
+  // pengali jarak) berubah lambat sepanjang penerbangan dan jarak
+  // kamera sendiri sudah diperedam, jadi pencarian penuh cukup
+  // diulang bila unit bergerak >0,01 dari pencarian terakhir.
+  // Frame di antaranya memakai pilihan tersimpan (satu finalize).
+  const optCache = { unit: -1, shift: 0, f: 1, rMul: 1, aspectSign: 0 };
 
   function placeCamera(boxIn: FocusBox, effAz: number, effPol: number, band: Band, endBoxes?: FocusBox[], flightT = 0): void {
     const box: FocusBox = {
       center: { ...boxIn.center },
       half: { ...boxIn.half },
     };
-    let { distance: r, shiftY } = framingFor(box, effAz, effPol, band);
+    // Basis kamera dihitung sekali per placeCamera dan dipakai
+    // framing, pengaman, finalisasi, optimizer, dan target.
+    const basis: ProjBasis = {
+      ...cameraBasis(effAz, effPol),
+      tanHalf: Math.tan((camera.fov * Math.PI) / 360),
+    };
+    const fr0 = framingFor(box, basis, band);
+    let r = fr0.distance;
+    let shiftY = fr0.shiftY;
     // Pengaman subjek dalam bingkai: pada unit antara (penerbangan
     // antar kunci) box interpolasi bisa menatap ruang kosong di
     // antara dua adegan, terutama di potret. Proyeksikan box subjek
@@ -1553,11 +1670,17 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       // kedua adegan mungil di tepi bingkai.
       const nearest = subjectBoxForUnit(scrollP * PHASE_COUNT);
       const ends = endBoxes ?? [];
+      const projScratch: BoxProj = {
+        minX: 0, maxX: 0, minY: 0, maxY: 0, centerX: 0, centerY: 0, minDepth: 0, centerDepth: 0,
+      };
+      const projEnd: BoxProj = {
+        minX: 0, maxX: 0, minY: 0, maxY: 0, centerX: 0, centerY: 0, minDepth: 0, centerDepth: 0,
+      };
       // Pelebaran pengaman dibuat lebih halus (x1,18, maks 16
       // iterasi): langkah kasar x1,45 membuat jarak kamera berubah
       // berundak-undak antar frame saat pengaman aktif.
       for (let iter = 0; iter < 16; iter += 1) {
-        const pn = projectBoxNdc(nearest, box, effAz, effPol, r, shiftY);
+        const pn = projectBoxNdc(nearest, box, basis, r, shiftY, projScratch);
         // Di tengah penerbangan (flightT 0,3-0,7) pusat kamera
         // memang sedang berayun antar adegan; memaksa subjek
         // terdekat tetap berpusat di fase itu membuat pengaman
@@ -1583,21 +1706,27 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
         // yang justru membuat pusat bingkai kosong. Kehadiran
         // subjek dijamin optimasi cakupan di bawah, bukan margin
         // ini.
-        const endsOk = ends.every((subject, idx) => {
+        let endsOk = true;
+        for (let idx = 0; idx < ends.length; idx += 1) {
           const margin =
             idx === 0
               ? smooth01((flightT - 0.4) / 0.3) * 9
               : (1 - smooth01((flightT - 0.3) / 0.3)) * 9;
-          const p = projectBoxNdc(subject, box, effAz, effPol, r, shiftY);
-          return (
-            p.maxX >= -1 - margin && p.minX <= 1 + margin &&
-            p.maxY >= -1 - margin && p.minY <= 1 + margin
-          );
-        });
+          const p = projectBoxNdc(ends[idx], box, basis, r, shiftY, projEnd);
+          if (
+            !(
+              p.maxX >= -1 - margin && p.minX <= 1 + margin &&
+              p.maxY >= -1 - margin && p.minY <= 1 + margin
+            )
+          ) {
+            endsOk = false;
+            break;
+          }
+        }
         if (nearestOk && endsOk) break;
         box.half.x *= 1.18;
         box.half.y *= 1.18;
-        const next = framingFor(box, effAz, effPol, band);
+        const next = framingFor(box, basis, band);
         r = next.distance;
         shiftY = next.shiftY;
       }
@@ -1609,52 +1738,59 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       // kandidat adalah cakupan layar subjek fase terdekat
       // ditambah sebagian kecil cakupan gabungan kedua ujung.
       const unit = scrollP * PHASE_COUNT;
-      const { up: upV, toward } = cameraBasis(effAz, effPol);
+      const upV = basis.up;
+      const toward = basis.toward;
+      const endsPlus: FocusBox[] = [...ends, nearest];
       const finalize = (
         trialBox: FocusBox,
         trialR: number,
         trialShift: number,
       ): { r: number; shiftY: number; score: number; valid: boolean } => {
-        const tgt = {
-          x: trialBox.center.x + upV.x * trialShift,
-          y: trialBox.center.y + upV.y * trialShift,
-          z: trialBox.center.z + upV.z * trialShift,
+        const tgtX = trialBox.center.x + upV.x * trialShift;
+        const tgtY = trialBox.center.y + upV.y * trialShift;
+        const tgtZ = trialBox.center.z + upV.z * trialShift;
+        const inside = (rr: number): boolean => {
+          const posX = tgtX + rr * toward.x;
+          const posY = tgtY + rr * toward.y;
+          const posZ = tgtZ + rr * toward.z;
+          for (const e of endsPlus) {
+            if (
+              Math.abs(posX - e.center.x) < e.half.x + 2.6 &&
+              Math.abs(posZ - e.center.z) < e.half.z + 2.6 &&
+              posY < e.center.y + e.half.y + 1.6 &&
+              posY > e.center.y - e.half.y - 2.6
+            ) {
+              return true;
+            }
+          }
+          return false;
         };
-        const camPos = (rr: number): Vec3Like => ({
-          x: tgt.x + rr * toward.x,
-          y: tgt.y + rr * toward.y,
-          z: tgt.z + rr * toward.z,
-        });
-        const inside = (pos: Vec3Like): boolean =>
-          [...ends, nearest].some(
-            (e) =>
-              Math.abs(pos.x - e.center.x) < e.half.x + 2.6 &&
-              Math.abs(pos.z - e.center.z) < e.half.z + 2.6 &&
-              pos.y < e.center.y + e.half.y + 1.6 &&
-              pos.y > e.center.y - e.half.y - 2.6,
-          );
         let rr = trialR;
-        for (let i = 0; i < 14 && inside(camPos(rr)); i += 1) rr *= 1.18;
+        for (let i = 0; i < 14 && inside(rr); i += 1) rr *= 1.18;
         for (let i = 0; i < 10; i += 1) {
-          if (projectBoxNdc(nearest, trialBox, effAz, effPol, rr, trialShift).minDepth >= 1) break;
+          if (projectBoxNdc(nearest, trialBox, basis, rr, trialShift, projScratch).minDepth >= 1) break;
           rr *= 1.15;
         }
-        const pnT = projectBoxNdc(nearest, trialBox, effAz, effPol, rr, trialShift);
-        const cov = ends.reduce(
-          (s, e) => s + coverageOf(e, trialBox, effAz, effPol, rr, trialShift),
-          0,
-        );
-        const phaseCov = coverageOf(nearest, trialBox, effAz, effPol, rr, trialShift);
-        const anyIntersects = ends.some((e) => {
-          const p = projectBoxNdc(e, trialBox, effAz, effPol, rr, trialShift);
-          return p.maxX >= -1 && p.minX <= 1 && p.maxY >= -1 && p.minY <= 1;
-        });
+        const pnT = projectBoxNdc(nearest, trialBox, basis, rr, trialShift, projScratch);
+        const pnCenterX = pnT.centerX;
+        const pnCenterY = pnT.centerY;
+        const pnMaxY = pnT.maxY;
+        const pnMinY = pnT.minY;
+        const pnCenterDepth = pnT.centerDepth;
+        let cov = 0;
+        let anyIntersects = false;
+        for (const e of ends) {
+          const pe = projectBoxNdc(e, trialBox, basis, rr, trialShift, projEnd);
+          cov += coverageOfProj(e, pe, basis);
+          if (pe.maxX >= -1 && pe.minX <= 1 && pe.maxY >= -1 && pe.minY <= 1) anyIntersects = true;
+        }
+        const phaseCov = coverageOfProj(nearest, pnT, basis);
         const valid =
-          pnT.centerDepth >= 1 &&
+          pnCenterDepth >= 1 &&
           anyIntersects &&
-          pnT.maxY <= 1.5 &&
-          pnT.minY >= -1.5 &&
-          !inside(camPos(rr));
+          pnMaxY <= 1.5 &&
+          pnMinY >= -1.5 &&
+          !inside(rr);
         // Penalti keterpusatan: cakupan besar di tepi bingkai
         // (subjek terpotong di sisi layar) tidak sebaik subjek
         // yang sama besar di dekat pusat. Tanpa penalti ini
@@ -1662,8 +1798,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
         // penerbangan dan pusat bingkai tetap terasa kosong.
         const centerPen =
           0.6 *
-          (Math.max(0, Math.abs(pnT.centerX) - 0.45) +
-            0.5 * Math.max(0, Math.abs(pnT.centerY - (camera.aspect < 1 ? 0.31 : 0)) - 0.55));
+          (Math.max(0, Math.abs(pnCenterX) - 0.45) +
+            0.5 * Math.max(0, Math.abs(pnCenterY - (camera.aspect < 1 ? 0.31 : 0)) - 0.55));
         return { r: rr, shiftY: trialShift, score: phaseCov + 0.05 * cov - centerPen, valid };
       };
       const baseFin = finalize(box, r, shiftY);
@@ -1684,7 +1820,6 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
         ends.length === 2 &&
         ends[0] !== ends[1]
       ) {
-        let best = baseFin.valid ? baseFin.score : Number.NEGATIVE_INFINITY;
         const seg = {
           x: ends[1].center.x - ends[0].center.x,
           y: ends[1].center.y - ends[0].center.y,
@@ -1693,34 +1828,86 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
         const segLen = Math.hypot(seg.x, seg.y, seg.z) || 1;
         const baseCenter = { ...box.center };
         const baseHalf = { ...box.half };
-        for (const shift of [-12, -7.5, -5, -2.5, 0, 2.5, 5, 7.5, 12]) {
-          for (const f of [0.65, 0.8, 0.95, 1.15, 1.4]) {
-            const trial: FocusBox = {
-              center: {
-                x: baseCenter.x + (seg.x / segLen) * shift,
-                y: baseCenter.y + (seg.y / segLen) * shift,
-                z: baseCenter.z + (seg.z / segLen) * shift,
-              },
-              half: { x: baseHalf.x * f, y: baseHalf.y * f, z: baseHalf.z },
-            };
-            const fr = framingFor(trial, effAz, effPol, band);
-            for (const rMul of [0.85, 1, 1.3, 1.6]) {
-              const fin = finalize(trial, fr.distance * rMul, fr.shiftY);
-              if (!fin.valid) continue;
-              const score =
-                fin.score -
-                0.0015 * Math.abs(shift) -
-                0.008 * Math.abs(Math.log(f)) -
-                0.01 * Math.abs(Math.log(rMul));
-              if (score > best + 0.001) {
-                best = score;
-                box.center = trial.center;
-                box.half = trial.half;
-                r = fin.r;
-                shiftY = fin.shiftY;
+        const applyTrial = (shift: number, f: number, rMul: number): { score: number; valid: boolean } => {
+          const trial: FocusBox = {
+            center: {
+              x: baseCenter.x + (seg.x / segLen) * shift,
+              y: baseCenter.y + (seg.y / segLen) * shift,
+              z: baseCenter.z + (seg.z / segLen) * shift,
+            },
+            half: { x: baseHalf.x * f, y: baseHalf.y * f, z: baseHalf.z },
+          };
+          const fr = framingFor(trial, basis, band);
+          const fin = finalize(trial, fr.distance * rMul, fr.shiftY);
+          if (!fin.valid) return { score: Number.NEGATIVE_INFINITY, valid: false };
+          const score =
+            fin.score -
+            0.0015 * Math.abs(shift) -
+            0.008 * Math.abs(Math.log(f)) -
+            0.01 * Math.abs(Math.log(rMul));
+          box.center = trial.center;
+          box.half = trial.half;
+          r = fin.r;
+          shiftY = fin.shiftY;
+          return { score, valid: true };
+        };
+        const aspectSign = camera.aspect < 1 ? -1 : 1;
+        const cacheFresh =
+          Math.abs(unit - optCache.unit) < 0.01 && optCache.aspectSign === aspectSign;
+        if (cacheFresh) {
+          // Pilihan tersimpan diterapkan langsung; bila ternyata
+          // tidak valid lagi, jatuh ke framing dasar (baseFin).
+          const savedBox = { center: { ...box.center }, half: { ...box.half } };
+          const savedR = r;
+          const savedShift = shiftY;
+          const res = applyTrial(optCache.shift, optCache.f, optCache.rMul);
+          if (!res.valid || res.score <= (baseFin.valid ? baseFin.score : Number.NEGATIVE_INFINITY)) {
+            box.center = savedBox.center;
+            box.half = savedBox.half;
+            r = savedR;
+            shiftY = savedShift;
+          }
+        } else {
+          let best = baseFin.valid ? baseFin.score : Number.NEGATIVE_INFINITY;
+          let bestShift = 0;
+          let bestF = 1;
+          let bestRMul = 1;
+          const savedBox = { center: { ...box.center }, half: { ...box.half } };
+          const savedR = r;
+          const savedShiftY = shiftY;
+          for (const shift of [-10, -5, 0, 5, 10]) {
+            for (const f of [0.7, 0.9, 1.1, 1.35]) {
+              for (const rMul of [0.9, 1.15, 1.45]) {
+                // Kembalikan box ke dasar sebelum tiap kandidat:
+                // applyTrial menimpa box saat kandidat valid.
+                box.center = { ...savedBox.center };
+                box.half = { ...savedBox.half };
+                r = savedR;
+                shiftY = savedShiftY;
+                const res = applyTrial(shift, f, rMul);
+                if (res.valid && res.score > best + 0.001) {
+                  best = res.score;
+                  bestShift = shift;
+                  bestF = f;
+                  bestRMul = rMul;
+                }
               }
             }
           }
+          // Terapkan pemenang (atau framing dasar bila tidak ada
+          // kandidat yang mengalahkannya).
+          box.center = { ...savedBox.center };
+          box.half = { ...savedBox.half };
+          r = savedR;
+          shiftY = savedShiftY;
+          if (best > (baseFin.valid ? baseFin.score : Number.NEGATIVE_INFINITY)) {
+            applyTrial(bestShift, bestF, bestRMul);
+          }
+          optCache.unit = unit;
+          optCache.shift = bestShift;
+          optCache.f = bestF;
+          optCache.rMul = bestRMul;
+          optCache.aspectSign = aspectSign;
         }
       }
     }
@@ -1751,7 +1938,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     // Target digeser sepanjang sumbu up kamera sebesar shiftY:
     // di potret shiftY negatif, target turun dan subjek terproyeksi
     // di pita atas viewport di atas panel caption.
-    const { up } = cameraBasis(effAz, effPol);
+    const up = basis.up;
     target.set(
       box.center.x + up.x * shiftY,
       box.center.y + up.y * shiftY,
@@ -1771,11 +1958,13 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       const k = scrollCameraParams();
       if (scene.background instanceof THREE.Color) scene.background.copy(k.bg);
       if (scene.fog instanceof THREE.Fog) scene.fog.color.copy(k.bg);
-      updateStage(scrollP * PHASE_COUNT);
+      perfWrap(perf.updateStage, () => updateStage(scrollP * PHASE_COUNT));
       // Offset drag/parallax kecil di sekitar keyframe.
       const effAz = k.az + (baseAz - 0.16) + parAz * 0.5;
       const effPol = THREE.MathUtils.clamp(k.pol + (basePol - 1.32) + parPol * 0.5, 1.05, 1.52);
-      placeCamera(k.box, effAz, effPol, bandFor(scrollP * PHASE_COUNT, k.flight), k.endBoxes, k.flightT);
+      perfWrap(perf.placeCamera, () =>
+        placeCamera(k.box, effAz, effPol, bandFor(scrollP * PHASE_COUNT, k.flight), k.endBoxes, k.flightT),
+      );
       return;
     }
     const e = easeInOutCubic(zoomT);
@@ -1786,7 +1975,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   let lastRenderAt = 0;
   function renderOnce(): void {
     if (contextLost) return;
-    renderer.render(scene, camera);
+    perfWrap(perf.render, () => renderer.render(scene, camera));
     lastRenderAt = performance.now();
   }
 
@@ -1998,6 +2187,12 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     const litSettled = !flickerActive && Math.abs(litTarget - lit) < 0.001;
     const camSettled = Math.abs(azTarget - az) < 0.0005 && Math.abs(polTarget - pol) < 0.0005;
     if (scrollSettled && litSettled && camSettled && !zoomResolve && !needsRender) {
+      // Frame dwell: anggaran frame bebas. Pakai untuk membangun
+      // satu adegan antrean (bukan di tengah penerbangan kamera),
+      // lalu render ulang agar adegan yang baru tampil terunggah.
+      if (scrollMode && buildQueue.length > 0) {
+        buildOneQueued();
+      }
       return;
     }
     if (Math.abs(v - lastLitApplied) > 0.001 || flickerActive) {
@@ -2115,17 +2310,27 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // compileAsync akan memaksa kompilasi sinkron dalam satu tugas
   // panjang); fallback render sesudah 2,5 detik bila kompilasi
   // tidak kunjung selesai.
+  // Antrekan seluruh dek adegan produk sejak awal: pembangunan
+  // berjalan satu per satu pada irisan idle dan frame dwell,
+  // sehingga saat pengguna mulai scroll semua adegan sudah
+  // dibangun dan ter-warm GPU. Urutan antrean mengikuti urutan
+  // dek (fase terdekat lebih dulu dari posisi awal).
+  const enqueueAllScenes = (): void => {
+    deck.scenes.forEach((s) => queueBuild(s));
+  };
   if (typeof renderer.compileAsync === 'function') {
     let firstRendered = false;
     const firstRender = (): void => {
       if (firstRendered) return;
       firstRendered = true;
       renderOnce();
+      enqueueAllScenes();
     };
     void renderer.compileAsync(scene, camera).then(firstRender).catch(firstRender);
     window.setTimeout(firstRender, 2500);
   } else {
     renderOnce();
+    enqueueAllScenes();
   }
   // Watchdog canvas: bila stage seharusnya terlihat tetapi tidak
   // ada frame berhasil digambar lebih dari 600ms (rAF kelaparan

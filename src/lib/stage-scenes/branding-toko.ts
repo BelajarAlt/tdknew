@@ -3,8 +3,8 @@
 import type { Group, StageHelpers, StdMat, ThreeModule } from '../stage-helpers';
 import { FONT_STACK, GROUND_Y, ROUND_FONT, SCRIPT_FONT } from '../stage-helpers';
 
-export function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): (v: number) => void {
-  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
+export async function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): Promise<(v: number) => void> {
+  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, maybeYield, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
 g.add(new THREE.HemisphereLight(0x33525e, 0x0b181d, 0.4));
 const moon = new THREE.DirectionalLight(0x8fb4c0, 0.3);
 moon.position.set(6, 9, 6);
@@ -18,6 +18,7 @@ g.add(tubeLight);
 
 // Fasad toko gelap dan atap seng bergelombang di atas.
 box(g, 9.6, 5.0, 0.6, std({ color: 0x1a242c, roughness: 0.95 }), 0, 0.3, -0.85);
+await maybeYield();
 const roofTex = canvasTexture(512, 128, (c2, w, h) => {
   c2.fillStyle = '#3a444c';
   c2.fillRect(0, 0, w, h);
@@ -36,6 +37,7 @@ const roof = box(g, 9.8, 0.08, 1.8, std({ map: roofTex, roughness: 0.6, metalnes
 roof.rotation.x = 0.18;
 
 // Pita atas magenta dengan slogan dan empat badge produk.
+await maybeYield();
 const bandTex = canvasTexture(2048, 380, (c2, w, h) => {
   const grad = c2.createLinearGradient(0, 0, w, 0);
   grad.addColorStop(0, '#d81b60');
@@ -115,6 +117,7 @@ box(g, 5.8, 0.07, 0.22, std({ color: 0xd8dde0, roughness: 0.5, metalness: 0.3 })
 const tubeGlow = glowPlane(g, 6.4, 1.1, 0xffffff, 0, 2.8, -0.12);
 
 // Pintu folding navy bergelombang vertikal berhuruf Hannochs.
+await maybeYield();
 const doorTex = canvasTexture(1800, 900, (c2, w, h) => {
   c2.fillStyle = '#0a1e5a';
   c2.fillRect(0, 0, w, h);
@@ -187,6 +190,7 @@ box(g, 8.8, 0.12, 0.5, std({ color: 0x8f969a, roughness: 0.95 }), 0, GROUND_Y + 
 
 ground(g, std({ color: 0x5a5f5c, roughness: 1 }), 26, 12, 2.8);
 const spill = spillPlane(g, 9, 4.5, 0xff9ec4, 0, 1.6);
+await maybeYield();
 return (v) => {
   bandMat.emissiveIntensity = 0.12 + 1.15 * v;
   doorMat.emissiveIntensity = 0.03 + 0.14 * v;

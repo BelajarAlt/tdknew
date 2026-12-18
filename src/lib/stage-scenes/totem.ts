@@ -3,8 +3,8 @@
 import type { Group, StageHelpers, StdMat, ThreeModule } from '../stage-helpers';
 import { FONT_STACK, GROUND_Y, ROUND_FONT, SCRIPT_FONT } from '../stage-helpers';
 
-export function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): (v: number) => void {
-  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
+export async function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): Promise<(v: number) => void> {
+  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, maybeYield, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
 g.add(new THREE.HemisphereLight(0x33525e, 0x0b181d, 0.45));
 const moon = new THREE.DirectionalLight(0x8fb4c0, 0.35);
 moon.position.set(5, 8, 6);
@@ -57,6 +57,7 @@ const sideMat = std({
   roughness: 0.6,
 });
 box(g, 1.35, 4.52, 0.5, sideMat, 0, GROUND_Y + 1.28 + 2.26, 0);
+await maybeYield();
 const faceTex = canvasTexture(512, 1856, (c2, w, h) => {
   const grad = c2.createLinearGradient(0, 0, 0, h);
   grad.addColorStop(0, '#00c853');
@@ -147,6 +148,7 @@ plane(g, 1.28, 4.44, faceMat, 0, GROUND_Y + 1.28 + 2.26, 0.256);
 const back = plane(g, 1.28, 4.44, faceMat, 0, GROUND_Y + 1.28 + 2.26, -0.256);
 back.rotation.y = Math.PI;
 const spill = spillPlane(g, 5.5, 4.5, 0x5fe08a, 0, 1.8);
+await maybeYield();
 return (v) => {
   faceMat.emissiveIntensity = 0.15 + 1.25 * v;
   sideMat.emissiveIntensity = 0.1 + 0.7 * v;

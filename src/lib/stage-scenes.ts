@@ -23,6 +23,9 @@ export interface StageScene {
   pol: number;
   bg: InstanceType<ThreeModule['Color']>;
   built: boolean;
+  buildMs: number;
+  buildMaxChunkMs: number;
+  buildMaxChunkLabel: string;
   prefetch: () => void;
   build: () => Promise<void>;
   applyState: (v: number) => void;
@@ -40,7 +43,7 @@ interface SceneMeta {
   az: number;
   pol: number;
   bg: number;
-  load: () => Promise<{ buildInto: (THREE: ThreeModule, h: ReturnType<typeof createStageHelpers>, g: Group) => (v: number) => void }>;
+  load: () => Promise<{ buildInto: (THREE: ThreeModule, h: ReturnType<typeof createStageHelpers>, g: Group) => Promise<(v: number) => void> | ((v: number) => void) }>;
 }
 
 const DECK_ORDER = [
@@ -76,6 +79,11 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
   const group = new THREE.Group();
   group.visible = false;
   const helpers = createStageHelpers(THREE, ctx);
+  let contourWarmed = false;
+  // Pembangunan diserialkan: dua buildInto yang berjalan bersamaan
+  // saling mengacaukan statistik potongan dan berebut anggaran
+  // frame yang sama.
+  let buildChain: Promise<void> = Promise.resolve();
 
   const scenes: StageScene[] = METAS.map((meta, i) => {
     // Jarak antar adegan 36 satuan: cukup agar tanah terlebar (30)
@@ -100,6 +108,9 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
       pol: meta.pol,
       bg: new THREE.Color(meta.bg),
       built: false,
+      buildMs: 0,
+      buildMaxChunkMs: 0,
+      buildMaxChunkLabel: '',
       prefetch() {
         // Unduh + parse chunk adegan lebih awal pada waktu idle
         // agar pembangunan geometri tidak membayar biaya parse.
@@ -109,9 +120,31 @@ export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): Sta
         if (scene.built) return;
         scene.built = true;
         scene.prefetch();
-        const mod = await modulePromise!;
-        apply = mod.buildInto(THREE, helpers, sceneGroup);
-        apply(lastV);
+        const run = async (): Promise<void> => {
+          const mod = await modulePromise!;
+          // Pemanasan pipeline kontur huruf sekali saja: panggilan
+          // pertama membayar kompilasi JIT + rasterisasi font canvas
+          // yang dingin; lakukan pada teks dummy kecil di waktu
+          // pembangunan pertama (idle/dwell) agar adegan huruf
+          // pertama tidak menanggungnya sebagai satu potongan besar.
+          if (!contourWarmed) {
+            contourWarmed = true;
+            await helpers.textContours('Ag', '700 {S}px Arial, sans-serif', 4).catch(() => []);
+          }
+          // buildInto adegan huruf bersifat async dan terpotong
+          // yield; buildMs mengukur total waktu sinkronnya dan
+          // buildMaxChunkMs potongan sinkron terpanjang (metrik
+          // harness perf untuk membuktikan tidak ada tugas panjang).
+          helpers.resetChunkStats();
+          apply = await mod.buildInto(THREE, helpers, sceneGroup);
+          const stats = helpers.chunkStats();
+          scene.buildMs = stats.totalMs;
+          scene.buildMaxChunkMs = stats.maxMs;
+          scene.buildMaxChunkLabel = stats.maxLabel;
+          apply(lastV);
+        };
+        buildChain = buildChain.then(run, run);
+        await buildChain;
       },
       applyState(v: number) {
         lastV = v;

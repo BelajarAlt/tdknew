@@ -3,8 +3,8 @@
 import type { Group, StageHelpers, StdMat, ThreeModule } from '../stage-helpers';
 import { FONT_STACK, GROUND_Y, ROUND_FONT, SCRIPT_FONT } from '../stage-helpers';
 
-export function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): (v: number) => void {
-  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
+export async function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): Promise<(v: number) => void> {
+  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, maybeYield, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
 g.add(new THREE.HemisphereLight(0xd8e8ee, 0x5a5a4a, 0.9));
 const sun = new THREE.DirectionalLight(0xffe8c8, 1.4);
 sun.position.set(-5, 8, 6);
@@ -17,6 +17,7 @@ g.add(lamp);
 box(g, 7.5, 5.0, 0.6, std({ color: 0x9a5a34, roughness: 0.95 }), -1.6, 0.3, -2.0);
 box(g, 3.6, 5.0, 0.6, std({ color: 0xd96c2c, roughness: 0.95 }), 3.9, 0.3, -2.0);
 box(g, 11.1, 0.3, 0.9, std({ color: 0x6e3f22, roughness: 0.9 }), 0.2, 2.9, -2.0);
+await maybeYield();
 const stripeTex = canvasTexture(128, 512, (c2, w, h) => {
   c2.fillStyle = '#f2ece2';
   c2.fillRect(0, 0, w, h);
@@ -29,6 +30,7 @@ const winMat = std({ color: 0x222a2e, roughness: 0.3, metalness: 0.25 });
 box(g, 2.8, 2.2, 0.06, winMat, -2.4, -1.1, -1.68);
 box(g, 1.2, 2.2, 0.06, std({ color: 0x3a2a1a, roughness: 0.8 }), 0.9, -1.1, -1.68);
 // Spanduk kuning kecil di fasad kiri.
+await maybeYield();
 const spandukTex = canvasTexture(640, 160, (c2, w, h) => {
   c2.fillStyle = '#ffd60a';
   c2.fillRect(0, 0, w, h);
@@ -78,6 +80,7 @@ box(g, 0.5, 0.12, 0.5, std({ color: 0x9aa0a2, roughness: 0.9 }), 0, GROUND_Y + 0
 strut(g, 0, GROUND_Y + 1.15, 0, -0.95, 0.12, 0, 0.03, poleMat);
 strut(g, 0, GROUND_Y + 1.15, 0, 0.95, 0.12, 0, 0.03, poleMat);
 
+await maybeYield();
 const panelTex = canvasTexture(1600, 1250, (c2, w, h) => {
   c2.fillStyle = '#f8f9f7';
   c2.fillRect(0, 0, w, h);
@@ -178,6 +181,7 @@ const lampMat = std({
 box(g, 0.07, 0.3, 0.07, poleMat, 0, 2.15, 0);
 const lampHead = box(g, 0.46, 0.12, 0.32, lampMat, 0, 2.32, 0.08);
 lampHead.rotation.x = 0.35;
+await maybeYield();
 return (v) => {
   lamp.intensity = 6 * v;
   lampMat.emissiveIntensity = 2 * v;

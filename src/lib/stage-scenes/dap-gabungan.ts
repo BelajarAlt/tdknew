@@ -3,8 +3,8 @@
 import type { Group, StageHelpers, StdMat, ThreeModule } from '../stage-helpers';
 import { FONT_STACK, GROUND_Y, ROUND_FONT, SCRIPT_FONT } from '../stage-helpers';
 
-export function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): (v: number) => void {
-  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
+export async function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): Promise<(v: number) => void> {
+  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, maybeYield, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
 g.add(new THREE.HemisphereLight(0xdfe9ec, 0x5a6058, 1.0));
 const sun = new THREE.DirectionalLight(0xfff6e0, 1.1);
 sun.position.set(5, 9, 7);
@@ -14,6 +14,7 @@ g.add(sun);
 box(g, 12.4, 4.8, 0.6, std({ color: 0xd8d2c2, roughness: 0.95 }), -0.3, 0.1, -1.0);
 box(g, 12.8, 0.18, 1.7, std({ color: 0x8a8578, roughness: 0.9 }), -0.3, 2.58, -0.7);
 box(g, 9.8, 1.9, 0.1, std({ color: 0x232d33, roughness: 0.95 }), -0.6, -1.25, -0.66);
+await maybeYield();
 const awningTex = canvasTexture(512, 96, (c2, w, h) => {
   c2.fillStyle = '#7a6a55';
   c2.fillRect(0, 0, w, h);
@@ -101,6 +102,7 @@ const drawProductStrip = (c2: CanvasRenderingContext2D, x0: number, y0: number, 
 };
 
 // Papan nama fasad hijau besar: DAP DAY DAY UP dan ALUNK CELL.
+await maybeYield();
 const fasciaTex = canvasTexture(2048, 420, (c2, w, h) => {
   c2.fillStyle = '#46b41f';
   c2.fillRect(0, 0, w, h);
@@ -173,6 +175,7 @@ const spots: InstanceType<typeof THREE.SpotLight>[] = [];
 
 // Neonbox hijau menjorok tegak lurus fasad di ujung kanan,
 // dua sisi, pada tiang yang sama: pekerjaan kedua di lokasi ini.
+await maybeYield();
 const neonTex = canvasTexture(512, 1280, (c2, w, h) => {
   c2.fillStyle = '#46b41f';
   c2.fillRect(0, 0, w, h);
@@ -226,6 +229,7 @@ strut(g, 4.95, 0.4, 0.1, 4.2, 0.7, -0.3, 0.03, poleMat);
 const neonGlow = glowPlane(g, 3.4, 4.4, 0x7ee85a, 5.2, 1.5, 1.4);
 
 // Spanduk BNI agen46 di tengah dan spanduk depot di kiri.
+await maybeYield();
 const bniTex = canvasTexture(1400, 420, (c2, w, h) => {
   c2.fillStyle = '#ffffff';
   c2.fillRect(0, 0, w, h);
@@ -250,6 +254,7 @@ const bniTex = canvasTexture(1400, 420, (c2, w, h) => {
   c2.fillRect(0, h - 34, w, 34);
 });
 plane(g, 6.6, 1.95, std({ map: bniTex, roughness: 0.85, side: THREE.DoubleSide }), 0.7, -0.35, -0.28);
+await maybeYield();
 const depotTex = canvasTexture(760, 420, (c2, w, h) => {
   const grad = c2.createLinearGradient(0, 0, 0, h);
   grad.addColorStop(0, '#bfe6f2');
@@ -270,6 +275,7 @@ const depot = plane(g, 3.3, 1.82, std({ map: depotTex, roughness: 0.85, side: TH
 depot.rotation.y = 0.08;
 
 // Atap genteng tetangga kanan, jalan, dan kabel listrik atas.
+await maybeYield();
 const tileTex = canvasTexture(512, 256, (c2, w, h) => {
   c2.fillStyle = '#a8542e';
   c2.fillRect(0, 0, w, h);
@@ -299,6 +305,7 @@ const cableMat = std({ color: 0x1c2226, roughness: 0.8 });
   ]);
   g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.018, 5), cableMat));
 });
+await maybeYield();
 return (v) => {
   spots.forEach((s) => {
     s.intensity = 26 * v;

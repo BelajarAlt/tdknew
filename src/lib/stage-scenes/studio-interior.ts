@@ -3,8 +3,8 @@
 import type { Group, StageHelpers, StdMat, ThreeModule } from '../stage-helpers';
 import { FONT_STACK, GROUND_Y, ROUND_FONT, SCRIPT_FONT } from '../stage-helpers';
 
-export function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): (v: number) => void {
-  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
+export async function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): Promise<(v: number) => void> {
+  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, maybeYield, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
 g.add(new THREE.HemisphereLight(0xfff1dc, 0x4a4238, 0.85));
 const warm = new THREE.PointLight(0xffd9a0, 2.4, 13, 1.7);
 warm.position.set(0, 1.2, 3.2);
@@ -30,6 +30,7 @@ const ceilMat = std({
 ground(g, std({ color: 0xd9d5cc, roughness: 0.35, metalness: 0.05 }), 22, 12, 2.4);
 
 // Panel inset abu muda bertekstur dengan sudut kanan atas membulat.
+await maybeYield();
 const cementTex = canvasTexture(1024, 640, (c2, w, h) => {
   c2.fillStyle = '#b8b1a5';
   c2.fillRect(0, 0, w, h);
@@ -112,6 +113,7 @@ void loadGlbModel('raja', async () => (await import('../../data/models/raja')).R
     fallback.position.z = -0.08;
     crownGroup.add(fallback);
   });
+await maybeYield();
 const crownTex = canvasTexture(1500, 300, (c2, w, h) => {
   c2.fillStyle = '#ffe600';
   c2.fillRect(0, 0, w, h);
@@ -171,12 +173,12 @@ const register = (m: StdMat): void => {
   fallbackMats.push(m);
 };
 const SERIF_BOLD = '700 {S}px "DejaVu Serif", Georgia, "Times New Roman", serif';
-const rajaShadow = makeContourLetters('RAJA', SERIF_BOLD, 10, 4.5, 0.05, shadowMat, shadowMat);
+const rajaShadow = await makeContourLetters('RAJA', SERIF_BOLD, 10, 4.5, 0.05, shadowMat, shadowMat);
 if (rajaShadow) {
   rajaShadow.position.set(-0.63, -0.12, -0.7);
   g.add(rajaShadow);
 }
-const letters = makeContourLetters('RAJA', SERIF_BOLD, 10, 4.5, 0.24, faceMat, sideMat)
+const letters = (await makeContourLetters('RAJA', SERIF_BOLD, 10, 4.5, 0.24, faceMat, sideMat))
   ?? makeLetters('RAJA', 4.5, 0.24, faceMat, sideMat, register);
 letters.position.set(-0.7, -0.05, -0.66);
 g.add(letters);
@@ -185,6 +187,7 @@ const redSpill = glowPlane(g, 5.2, 1.8, 0xff5a6e, -0.7, -0.05, -0.42);
 
 // Dua bingkai foto emas di dinding kanan.
 const frameMat = std({ color: 0xc9a227, roughness: 0.35, metalness: 0.7 });
+await maybeYield();
 const photoTexA = canvasTexture(320, 400, (c2, w, h) => {
   const grad = c2.createLinearGradient(0, 0, 0, h);
   grad.addColorStop(0, '#dfe6ee');
@@ -206,6 +209,7 @@ const photoTexA = canvasTexture(320, 400, (c2, w, h) => {
   c2.fillStyle = '#1c1c1c';
   c2.fillRect(108, 66, 56, 12);
 });
+await maybeYield();
 const photoTexB = canvasTexture(420, 320, (c2, w, h) => {
   const grad = c2.createLinearGradient(0, 0, 0, h);
   grad.addColorStop(0, '#eef1f4');
@@ -241,6 +245,7 @@ box(g, 0.16, 0.82, 0.9, deskMat, 2.7, GROUND_Y + 0.41, 1.7);
 const monMat = std({ color: 0x14181c, roughness: 0.5 });
 box(g, 0.9, 0.55, 0.05, monMat, -0.4, GROUND_Y + 1.18, 1.75);
 box(g, 0.9, 0.55, 0.05, monMat, 1.1, GROUND_Y + 1.18, 1.75);
+await maybeYield();
 return (v) => {
   crownFaceMat.emissiveIntensity = 0.1 + 1.0 * v;
   crownBodyMat.emissiveIntensity = 0.1 + 0.8 * v;

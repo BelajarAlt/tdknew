@@ -99,6 +99,54 @@ function spillPlane(parent: Group, w: number, d: number, color: number, x: numbe
 
 // Huruf timbul 3D dari font bersama; bila font gagal, huruf canvas
 // texture didaftarkan ke register agar emisi cadangannya ikut naik.
+
+// Pembangunan adegan dipecah menjadi potongan sinkron pendek
+// (anggaran ~10ms) yang diselingi yield ke main thread, agar
+// pembangunan geometri huruf tidak pernah menjadi satu tugas
+// panjang ratusan milidetik yang membekukan scroll. Statistik
+// potongan dipakai harness perf (?perf=1).
+let chunkStart = 0;
+let chunkMaxMs = 0;
+let chunkTotalMs = 0;
+let chunkLabel = 'setup';
+let chunkMaxLabel = 'setup';
+function setChunkLabel(label: string): void {
+  chunkLabel = label;
+}
+function yieldMain(): Promise<void> {
+  const sched = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  if (sched && typeof sched.yield === 'function') return sched.yield();
+  return new Promise((res) => setTimeout(res, 0));
+}
+async function maybeYield(): Promise<void> {
+  const now = performance.now();
+  const seg = now - chunkStart;
+  if (seg > 10) {
+    chunkTotalMs += seg;
+    if (seg > chunkMaxMs) {
+      chunkMaxMs = seg;
+      chunkMaxLabel = chunkLabel;
+    }
+    await yieldMain();
+    chunkStart = performance.now();
+  }
+}
+function resetChunkStats(): void {
+  chunkStart = performance.now();
+  chunkMaxMs = 0;
+  chunkTotalMs = 0;
+  chunkLabel = 'setup';
+  chunkMaxLabel = 'setup';
+}
+function chunkStats(): { maxMs: number; totalMs: number; maxLabel: string } {
+  const seg = performance.now() - chunkStart;
+  return {
+    maxMs: Math.max(chunkMaxMs, seg),
+    totalMs: chunkTotalMs + seg,
+    maxLabel: seg > chunkMaxMs ? chunkLabel : chunkMaxLabel,
+  };
+}
+
 function makeLetters(
   text: string,
   width: number,
@@ -158,7 +206,7 @@ function makeLetters(
 // 3D bersama, agar bentuk huruf meniru signage aslinya. Kontur
 // diekstrak dengan marching squares dari alfa canvas, disederhanakan,
 // lalu diekstrusi; lubang huruf (R, A, O, D) dipertahankan.
-function textContours(text: string, font: string, strokePx: number): Array<Array<[number, number]>> {
+async function textContours(text: string, font: string, strokePx: number): Promise<Array<Array<[number, number]>>> {
   const fs = 220;
   const pad = 40;
   const meas = document.createElement('canvas').getContext('2d');
@@ -181,22 +229,40 @@ function textContours(text: string, font: string, strokePx: number): Array<Array
     c2.strokeText(text, pad, c.height / 2);
   }
   c2.fillText(text, pad, c.height / 2);
+  setChunkLabel('canvas-teks');
   const img = c2.getImageData(0, 0, c.width, c.height);
   const W = c.width;
   const H = c.height;
   const at = (x: number, y: number): boolean =>
     x >= 0 && y >= 0 && x < W && y < H && img.data[(y * W + x) * 4 + 3] > 128;
   // Segmen marching squares per sel, dirantai menurut titik ujung.
+  // Titik tepi sel adalah setengah-bilangan-bulat; titik dikodekan
+  // sebagai satu angka (x2 * 1024 + y2) agar loop panas tidak
+  // mengalokasikan string kunci dan array titik per segmen.
   type Pt = [number, number];
-  const segMap = new Map<string, Pt[]>();
-  const key = (p: Pt): string => `${p[0]},${p[1]}`;
-  const addSeg = (a: Pt, b: Pt): void => {
-    const k = key(a);
-    const arr = segMap.get(k);
+  const segMap = new Map<number, number[]>();
+  const addSeg = (a: number, b: number): void => {
+    const arr = segMap.get(a);
     if (arr) arr.push(b);
-    else segMap.set(k, [b]);
+    else segMap.set(a, [b]);
   };
+  // Tabel segmen marching squares sebagai pasangan indeks titik
+  // tepi sel (0=T, 1=R, 2=B, 3=L), diangkat keluar loop: versi
+  // lama membangun objek tabel + empat array titik pada setiap
+  // sel batas (~10 ribu alokasi per teks) dan memicu GC.
+  setChunkLabel('marching-squares');
+  const MS_TABLE: Record<number, number[]> = {
+    1: [3, 2], 2: [2, 1], 3: [3, 1], 4: [0, 1], 5: [3, 0, 2, 1],
+    6: [0, 2], 7: [3, 0], 8: [0, 3], 9: [0, 2], 10: [0, 1, 3, 2],
+    11: [0, 1], 12: [3, 1], 13: [2, 1], 14: [3, 2],
+  };
+  const msPt = [0, 0, 0, 0];
   for (let y = 0; y < H - 1; y += 1) {
+    // Marching squares atas ~1,2 juta sel adalah bagian terberat
+    // pembangunan huruf: yield berkala agar tidak menjadi satu
+    // tugas panjang.
+    if ((y & 7) === 0) await maybeYield();
+    const y2 = y * 2;
     for (let x = 0; x < W - 1; x += 1) {
       const tl = at(x, y);
       const tr = at(x + 1, y);
@@ -204,62 +270,75 @@ function textContours(text: string, font: string, strokePx: number): Array<Array
       const bl = at(x, y + 1);
       const idx = (tl ? 8 : 0) | (tr ? 4 : 0) | (br ? 2 : 0) | (bl ? 1 : 0);
       if (idx === 0 || idx === 15) continue;
-      const T: Pt = [x + 0.5, y];
-      const R: Pt = [x + 1, y + 0.5];
-      const B: Pt = [x + 0.5, y + 1];
-      const L: Pt = [x, y + 0.5];
-      const table: Record<number, Array<[Pt, Pt]>> = {
-        1: [[L, B]], 2: [[B, R]], 3: [[L, R]], 4: [[T, R]], 5: [[L, T], [B, R]],
-        6: [[T, B]], 7: [[L, T]], 8: [[T, L]], 9: [[T, B]], 10: [[T, R], [L, B]],
-        11: [[T, R]], 12: [[L, R]], 13: [[B, R]], 14: [[L, B]],
-      };
-      (table[idx] || []).forEach(([a, b]) => addSeg(a, b));
+      const x2 = x * 2;
+      msPt[0] = (x2 + 1) * 1024 + y2;
+      msPt[1] = (x2 + 2) * 1024 + y2 + 1;
+      msPt[2] = (x2 + 1) * 1024 + y2 + 2;
+      msPt[3] = x2 * 1024 + y2 + 1;
+      const segs = MS_TABLE[idx];
+      for (let s = 0; s < segs.length; s += 2) {
+        addSeg(msPt[segs[s]], msPt[segs[s + 1]]);
+      }
     }
   }
   // Rantai tak berarah: segmen dapat dilalui dua arah, di
   // persimpangan dipilih kelanjutan paling lurus. Rantai berarah
   // mudah putus karena arah tabel marching squares tidak konsisten
   // di sel pelana, menghasilkan poligon pecah.
-  const adj = new Map<string, Pt[]>();
-  segMap.forEach((ends, k) => {
-    const a = k.split(',').map(Number) as Pt;
-    ends.forEach((b) => {
-      if (!adj.has(key(a))) adj.set(key(a), []);
-      if (!adj.has(key(b))) adj.set(key(b), []);
-      adj.get(key(a))!.push(b);
-      adj.get(key(b))!.push(a);
-    });
-  });
-  const ekey = (a: Pt, b: Pt): string =>
-    key(a) < key(b) ? `${key(a)}|${key(b)}` : `${key(b)}|${key(a)}`;
+  setChunkLabel('adjacency');
+  const adj = new Map<number, number[]>();
+  for (const [a, ends] of segMap) {
+    await maybeYield();
+    for (const b of ends) {
+      if (!adj.has(a)) adj.set(a, []);
+      if (!adj.has(b)) adj.set(b, []);
+      adj.get(a)!.push(b);
+      adj.get(b)!.push(a);
+    }
+  }
+  const ekey = (a: number, b: number): number => (a < b ? a * 8388608 + b : b * 8388608 + a);
+  const decX = (n: number): number => Math.floor(n / 1024) / 2;
+  const decY = (n: number): number => (n % 1024) / 2;
+  setChunkLabel('chaining');
   const polys: Pt[][] = [];
-  const used = new Set<string>();
-  adj.forEach((ends, k) => {
-    const a = k.split(',').map(Number) as Pt;
-    ends.forEach((b) => {
-      if (used.has(ekey(a, b))) return;
-      const poly: Pt[] = [a, b];
+  const used = new Set<number>();
+  for (const [a, ends] of adj) {
+    await maybeYield();
+    for (const b of ends) {
+      if (used.has(ekey(a, b))) continue;
+      const poly: Pt[] = [[decX(a), decY(a)], [decX(b), decY(b)]];
       used.add(ekey(a, b));
       let cur = b;
       for (let guard = 0; guard < 40000; guard += 1) {
-        const nexts = (adj.get(key(cur)) ?? []).filter((n) => !used.has(ekey(cur, n)));
+        // Satu poligon huruf besar dapat berantai ribuan segmen:
+        // yield di tengah rantai agar tidak menjadi tugas panjang.
+        if ((guard & 511) === 511) await maybeYield();
+        const nexts = (adj.get(cur) ?? []).filter((n) => !used.has(ekey(cur, n)));
         if (nexts.length === 0) break;
         const prev = poly[poly.length - 2];
-        const dvx = cur[0] - prev[0];
-        const dvy = cur[1] - prev[1];
-        const nxt = nexts.reduce((best, q) =>
-          (q[0] - cur[0]) * dvx + (q[1] - cur[1]) * dvy >
-          (best[0] - cur[0]) * dvx + (best[1] - cur[1]) * dvy ? q : best, nexts[0]);
+        const curX = decX(cur);
+        const curY = decY(cur);
+        const dvx = curX - prev[0];
+        const dvy = curY - prev[1];
+        let nxt = nexts[0];
+        let bestScore = (decX(nxt) - curX) * dvx + (decY(nxt) - curY) * dvy;
+        for (let q = 1; q < nexts.length; q += 1) {
+          const score = (decX(nexts[q]) - curX) * dvx + (decY(nexts[q]) - curY) * dvy;
+          if (score > bestScore) {
+            bestScore = score;
+            nxt = nexts[q];
+          }
+        }
         used.add(ekey(cur, nxt));
-        if (nxt[0] === a[0] && nxt[1] === a[1]) break;
-        poly.push(nxt);
+        if (nxt === a) break;
+        poly.push([decX(nxt), decY(nxt)]);
         cur = nxt;
       }
       if (poly.length > 8) polys.push(poly);
-    });
-  });
+    }
+  }
   // Sederhanakan poligon (Douglas-Peucker) agar ekstrusi ringan.
-  const simplify = (pts: Pt[], eps: number): Pt[] => {
+  const simplify = async (pts: Pt[], eps: number): Promise<Pt[]> => {
     if (pts.length < 3) return pts;
     const dist = (p: Pt, a: Pt, b: Pt): number => {
       const dx = b[0] - a[0];
@@ -271,7 +350,10 @@ function textContours(text: string, font: string, strokePx: number): Array<Array
     keep[0] = true;
     keep[pts.length - 1] = true;
     const stack: Array<[number, number]> = [[0, pts.length - 1]];
+    let pops = 0;
     while (stack.length) {
+      pops += 1;
+      if ((pops & 31) === 0) await maybeYield();
       const [i0, i1] = stack.pop() as [number, number];
       let maxD = 0;
       let maxI = -1;
@@ -288,7 +370,7 @@ function textContours(text: string, font: string, strokePx: number): Array<Array
   };
   // Cincin tertutup disederhanakan dalam dua rantai dari titik
   // terjauh agar Douglas-Peucker tidak meruntuhkan bentuk.
-  const simplifyRing = (pts: Pt[], eps: number): Pt[] => {
+  const simplifyRing = async (pts: Pt[], eps: number): Promise<Pt[]> => {
     if (pts.length < 4) return pts;
     let farI = 0;
     let farD = -1;
@@ -296,14 +378,21 @@ function textContours(text: string, font: string, strokePx: number): Array<Array
       const d = Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]);
       if (d > farD) { farD = d; farI = i; }
     });
-    const a = simplify(pts.slice(0, farI + 1), eps);
-    const b = simplify([...pts.slice(farI), pts[0]], eps);
+    const a = await simplify(pts.slice(0, farI + 1), eps);
+    const b = await simplify([...pts.slice(farI), pts[0]], eps);
     return [...a.slice(0, -1), ...b.slice(0, -1)];
   };
-  return polys.map((p) => simplifyRing(p, 1.6)).filter((p) => p.length > 3);
+  setChunkLabel('simplify');
+  const simplified: Pt[][] = [];
+  for (const p of polys) {
+    await maybeYield();
+    const s = await simplifyRing(p, 1.6);
+    if (s.length > 3) simplified.push(s);
+  }
+  return simplified;
 }
 
-function makeContourLetters(
+async function makeContourLetters(
   text: string,
   font: string,
   strokePx: number,
@@ -311,8 +400,8 @@ function makeContourLetters(
   depth: number,
   faceMat: StdMat,
   sideMat: StdMat,
-): Group | null {
-  const polys = textContours(text, font, strokePx);
+): Promise<Group | null> {
+  const polys = await textContours(text, font, strokePx);
   if (!polys.length) return null;
   const area = (p: Array<[number, number]>): number => {
     let a = 0;
@@ -335,8 +424,16 @@ function makeContourLetters(
   // Klasifikasi menurut kedalaman containment (arah putaran
   // rantai tak berarah tidak dapat diandalkan): kedalaman genap =
   // kontur luar, ganjil = lubang (mis. mata huruf R, A, O, D).
-  const depthOf = polys.map((p, i) =>
-    polys.reduce((n, q, j) => (i !== j && contains(q, p[0]) ? n + 1 : n), 0));
+  setChunkLabel('depthOf');
+  const depthOf: number[] = [];
+  for (let i = 0; i < polys.length; i += 1) {
+    await maybeYield();
+    let n = 0;
+    for (let j = 0; j < polys.length; j += 1) {
+      if (i !== j && contains(polys[j], polys[i][0])) n += 1;
+    }
+    depthOf.push(n);
+  }
   const outers = polys.filter((_, i) => depthOf[i] % 2 === 0);
   const holes = polys.filter((_, i) => depthOf[i] % 2 === 1);
   if (!outers.length) return null;
@@ -360,7 +457,10 @@ function makeContourLetters(
     s.closePath();
     return s;
   };
-  const shapes = outers.map((o) => {
+  setChunkLabel('shapes');
+  const shapes: Array<InstanceType<typeof THREE.Shape>> = [];
+  for (const o of outers) {
+    await maybeYield();
     const s = toShape(o);
     holes.forEach((h) => {
       // Lubang hanya menempel pada kontur luar terkecil yang
@@ -380,19 +480,29 @@ function makeContourLetters(
         s.holes.push(path);
       }
     });
-    return s;
-  });
-  const geo = new THREE.ExtrudeGeometry(shapes, {
-    depth,
-    bevelEnabled: true,
-    bevelThickness: 0.008,
-    bevelSize: 0.006,
-    bevelSegments: 1,
-    curveSegments: 4,
-  });
-  const mesh = new THREE.Mesh(geo, [faceMat, sideMat]);
+    shapes.push(s);
+  }
+  // Ekstrusi per bentuk (bukan satu ExtrudeGeometry untuk semua
+  // huruf) agar pekerjaan dapat di-yield antar huruf; geometri
+  // hasil identik, hanya terbagi ke beberapa mesh sematerial.
+  setChunkLabel('extrude');
   const g = new THREE.Group();
-  g.add(mesh);
+  for (const s of shapes) {
+    const geo = new THREE.ExtrudeGeometry(s, {
+      depth,
+      // Bevel hanya untuk huruf muka (depth >= 0,1): salinan
+      // bayangan/halo datar di belakangnya tidak menampilkan
+      // bevel, dan perhitungan bevel adalah bagian termahal
+      // ekstrusi bentuk kompleks.
+      bevelEnabled: depth >= 0.1,
+      bevelThickness: 0.008,
+      bevelSize: 0.006,
+      bevelSegments: 1,
+      curveSegments: 4,
+    });
+    g.add(new THREE.Mesh(geo, [faceMat, sideMat]));
+    await maybeYield();
+  }
   return g;
 }
 
@@ -569,6 +679,9 @@ function leaf(parent: Group, mat: StdMat, scale: number, x: number, y: number, z
     makeLetters,
     textContours,
     makeContourLetters,
+    maybeYield,
+    resetChunkStats,
+    chunkStats,
     loadGlbModel,
     applyModelMaterials,
     DUREN_OUTLINE,

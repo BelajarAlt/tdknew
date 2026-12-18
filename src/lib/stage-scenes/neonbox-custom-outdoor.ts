@@ -3,8 +3,8 @@
 import type { Group, StageHelpers, StdMat, ThreeModule } from '../stage-helpers';
 import { FONT_STACK, GROUND_Y, ROUND_FONT, SCRIPT_FONT } from '../stage-helpers';
 
-export function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): (v: number) => void {
-  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
+export async function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): Promise<(v: number) => void> {
+  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, maybeYield, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
 g.add(new THREE.HemisphereLight(0xeaf6fb, 0x8a8f7c, 1.15));
 const sun = new THREE.DirectionalLight(0xfff3da, 1.7);
 sun.position.set(5, 9, 7);
@@ -14,6 +14,7 @@ front.position.set(0, 0.8, 2.8);
 g.add(front);
 
 // Fasad panel batu terang dengan panel pucat menjorok di tengah.
+await maybeYield();
 const stoneTex = canvasTexture(1024, 640, (c2, w, h) => {
   c2.fillStyle = '#ddd6c8';
   c2.fillRect(0, 0, w, h);
@@ -47,6 +48,7 @@ box(g, 9.6, 5.6, 0.6, std({ map: stoneTex, roughness: 0.9 }), 0, 0.55, -0.9);
 box(g, 3.7, 4.7, 0.1, std({ color: 0xf0eee8, roughness: 0.85 }), 0, 0.75, -0.56);
 box(g, 3.9, 4.9, 0.05, std({ color: 0xc4bcab, roughness: 0.9 }), 0, 0.75, -0.6);
 // Etalase kaca di bawah papan dengan interior hangat redup.
+await maybeYield();
 const glassTex = canvasTexture(640, 300, (c2, w, h) => {
   const grad = c2.createLinearGradient(0, 0, 0, h);
   grad.addColorStop(0, '#3d4a4a');
@@ -100,6 +102,7 @@ void loadGlbModel('duren', async () => (await import('../../data/models/duren'))
 // bulat terbaca jelas, isi durian krem berputar di atas ikon
 // solid lime, baris kuning di bawah. Posisi ikon sejajar ikon
 // GLB (pusat y model -0,55 dari tinggi gelembung 3,282).
+await maybeYield();
 const faceTex = canvasTexture(740, 936, (c2, w, h) => {
   c2.clearRect(0, 0, w, h);
   const drawWord = (word: string, cy: number, size: number): void => {
@@ -174,6 +177,7 @@ leafSpots.forEach(([x, z, sc, rot], i) => {
   leaf(g, i % 2 ? leafMat2 : leafMat, sc, x, GROUND_Y + 0.55, z, rot, rot * 0.7);
 });
 ground(g, std({ color: 0xa9a294, roughness: 1 }), 24, 12, 2.6);
+await maybeYield();
 return (v) => {
   faceMat.emissiveIntensity = 0.08 + 0.85 * v;
   bubbleMat.emissiveIntensity = 0.08 + 0.75 * v;

@@ -3,8 +3,8 @@
 import type { Group, StageHelpers, StdMat, ThreeModule } from '../stage-helpers';
 import { FONT_STACK, GROUND_Y, ROUND_FONT, SCRIPT_FONT } from '../stage-helpers';
 
-export function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): (v: number) => void {
-  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
+export async function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): Promise<(v: number) => void> {
+  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, maybeYield, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
 g.add(new THREE.HemisphereLight(0xd4e9f0, 0x4a5a52, 0.95));
 const sun = new THREE.DirectionalLight(0xfff3da, 1.5);
 sun.position.set(-6, 9, 7);
@@ -16,6 +16,7 @@ g.add(front);
 // Fasad gudang biru cerah: bidang atas sedikit lebih gelap,
 // pita signage cyan terang dengan sambungan panel vertikal.
 box(g, 10.6, 4.5, 0.6, std({ color: 0x0a7ab5, roughness: 0.9 }), 0, 0, -0.8);
+await maybeYield();
 const bandTex = canvasTexture(1024, 256, (c2, w, h) => {
   c2.fillStyle = '#0d94c6';
   c2.fillRect(0, 0, w, h);
@@ -72,6 +73,7 @@ const soffitMat = std({ color: 0xf4f6f2, emissive: new THREE.Color(0xfff2cf), em
 [-3.6, -1.8, 0, 1.8, 3.6].forEach((x) => box(g, 0.8, 0.04, 0.22, soffitMat, x, 0.12, -0.4));
 
 // Rolling door abu bergaris vertikal dan pintu gelap di tengah.
+await maybeYield();
 const shutterTex = canvasTexture(512, 512, (c2, w, h) => {
   c2.fillStyle = '#93999e';
   c2.fillRect(0, 0, w, h);
@@ -94,6 +96,7 @@ box(g, 1.25, 2.35, 0.06, std({ color: 0x10181d, roughness: 0.9 }), 0.2, -1.05, -
 // Maskot bola kuning mengikuti foto: mata melirik ke atas kanan,
 // mulut terbuka lebar, jempol di tepi kanan wajah, tangan kiri
 // menggenggam stik di tepi kiri.
+await maybeYield();
 const mascotTex = canvasTexture(512, 512, (c2, w, h) => {
   const cx = w / 2;
   const cy = h / 2;
@@ -242,29 +245,30 @@ const register = (m: StdMat): void => {
 };
 const ROUND_BOLD = '900 {S}px "DejaVu Sans", "Arial Rounded MT Bold", Arial, sans-serif';
 const SERIF_BOLD = '700 {S}px "DejaVu Serif", Georgia, "Times New Roman", serif';
-const buildLine = (
+const buildLine = async (
   text: string,
   font: string,
   stroke: number,
   width: number,
   x: number,
   y: number,
-): void => {
-  const sh = makeContourLetters(text, font, stroke, width, 0.06, shadowMat, shadowMat);
+): Promise<void> => {
+  const sh = await makeContourLetters(text, font, stroke, width, 0.06, shadowMat, shadowMat);
   if (sh) {
     sh.position.set(x + 0.07, y - 0.08, -0.45);
     g.add(sh);
   }
-  const line = makeContourLetters(text, font, stroke, width, 0.18, faceMat, sideMat)
+  const line = (await makeContourLetters(text, font, stroke, width, 0.18, faceMat, sideMat))
     ?? makeLetters(text, width, 0.18, faceMat, sideMat, register);
   line.position.set(x, y, -0.42);
   g.add(line);
 };
-buildLine('GOLDEN BREAK', ROUND_BOLD, 26, 6.7, 1.15, 1.62);
-buildLine('BILLIARD & CAFE', SERIF_BOLD, 6, 4.7, 1.15, 0.78);
+await buildLine('GOLDEN BREAK', ROUND_BOLD, 26, 6.7, 1.15, 1.62);
+await buildLine('BILLIARD & CAFE', SERIF_BOLD, 6, 4.7, 1.15, 0.78);
 const glow = glowPlane(g, 8.5, 3.4, 0xffd76a, 0.6, 1.2, -0.12);
 
 // Paving heksagonal di depan bangunan.
+await maybeYield();
 const paveTex = canvasTexture(512, 512, (c2, w, h) => {
   c2.fillStyle = '#8a8d88';
   c2.fillRect(0, 0, w, h);
@@ -292,6 +296,7 @@ paveTex.wrapS = THREE.RepeatWrapping;
 paveTex.wrapT = THREE.RepeatWrapping;
 paveTex.repeat.set(5, 3);
 ground(g, std({ map: paveTex, roughness: 0.95 }), 26, 13, 2.8);
+await maybeYield();
 return (v) => {
   faceMat.emissiveIntensity = 0.08 + 0.85 * v;
   sideMat.emissiveIntensity = 0.04 + 0.4 * v;

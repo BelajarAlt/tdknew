@@ -804,6 +804,10 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
   ];
 
   const root = document.querySelector<HTMLElement>('[data-scroll-scene]');
+  // Penghitung performa panel (?perf=1) untuk harness lokal.
+  const PERF_PANELS = location.search.includes('perf');
+  const perfPanels = { n: 0, total: 0, max: 0 };
+  if (PERF_PANELS) (window as unknown as { __tdkPerfPanels: typeof perfPanels }).__tdkPerfPanels = perfPanels;
   if (root) initScrollScene(root);
 
   function initScrollScene(root: HTMLElement): void {
@@ -837,6 +841,10 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     let lastRenderReportAt = 0;
     let announcedLit = false;
     let activePhase = 1;
+    // Keadaan panel terakhir yang ditulis ke DOM, untuk menghindari
+    // penulisan gaya berulang pada setiap frame.
+    const panelState = new Map<HTMLElement, { o: number; vis: string; pe: string }>();
+    let lastLitSwitch: boolean | null = null;
 
     // Boksa, pemandu tur 2D di sudut stage. Pose dan gelembung
     // mengikuti fase aktif; chunk pose dimuat malas sesudah
@@ -882,9 +890,11 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
         boksaImg.classList.remove('is-swap');
         boksaBubble.classList.remove('is-swap');
       };
+      // Restart animasi blink tanpa forced reflow sinkron: kelas
+      // ditambah lagi pada frame berikutnya, bukan membaca
+      // offsetWidth di tengah frame scroll pergantian fase.
       boksaBox.classList.remove('is-blink');
-      void boksaBox.offsetWidth;
-      boksaBox.classList.add('is-blink');
+      requestAnimationFrame(() => boksaBox.classList.add('is-blink'));
       if (reduced) {
         apply();
         return;
@@ -953,6 +963,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     });
 
     function applyPanels(p: number): void {
+      const perfT0 = PERF_PANELS ? performance.now() : 0;
       const unit = p * 15;
       // Jendela caption diselaraskan ke batas penghitung fase
       // (putaran 5): batas adalah titik tengah antar pusat fase
@@ -1003,9 +1014,17 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
       }
       phases.forEach((el) => {
         const o = opacities[el.dataset.phase ?? ''] ?? 0;
-        el.style.opacity = String(o);
-        el.style.visibility = o > 0.01 ? 'visible' : 'hidden';
-        el.style.pointerEvents = o > 0.6 ? 'auto' : 'none';
+        // Tulis gaya hanya bila berubah berarti: menulis opacity,
+        // visibility, dan pointer-events 15 panel pada setiap frame
+        // memicu style recalc + paint yang bertabrakan dengan swap
+        // scene WebGL di pergantian fase.
+        const prev = panelState.get(el);
+        const vis = o > 0.01 ? 'visible' : 'hidden';
+        const pe = o > 0.6 ? 'auto' : 'none';
+        if (!prev || Math.abs(prev.o - o) > 0.004) el.style.opacity = String(o);
+        if (!prev || prev.vis !== vis) el.style.visibility = vis;
+        if (!prev || prev.pe !== pe) el.style.pointerEvents = pe;
+        panelState.set(el, { o, vis, pe });
       });
 
       // Fase aktif: pusat fase terdekat dari unit saat ini.
@@ -1018,14 +1037,17 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
           nearest = i + 1;
         }
       });
-      if (count) count.textContent = `${String(nearest).padStart(2, '0')} / 15`;
-      dots.forEach((dot, i) => {
-        if (i + 1 === nearest) dot.setAttribute('aria-current', 'true');
-        else dot.removeAttribute('aria-current');
-      });
-      canvas!.setAttribute('aria-label', PHASE_META[nearest - 1].label);
       if (nearest !== activePhase) {
         activePhase = nearest;
+        // Penghitung, titik, dan label canvas hanya berubah saat
+        // fase berganti: menulis textContent/atribut pada setiap
+        // frame menginvalidasi layout tepat di pergantian scene.
+        if (count) count.textContent = `${String(nearest).padStart(2, '0')} / 15`;
+        dots.forEach((dot, i) => {
+          if (i + 1 === nearest) dot.setAttribute('aria-current', 'true');
+          else dot.removeAttribute('aria-current');
+        });
+        canvas!.setAttribute('aria-label', PHASE_META[nearest - 1].label);
         boksaShow(nearest);
         if (nearest >= 5 && live) {
           live.textContent = `Fase ${nearest} dari 15: ${PHASE_META[nearest - 1].name}.`;
@@ -1033,12 +1055,21 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
       }
 
       const lit = unit >= 1.2;
-      switchBtn?.setAttribute('aria-checked', String(lit));
+      if (lit !== lastLitSwitch) {
+        lastLitSwitch = lit;
+        switchBtn?.setAttribute('aria-checked', String(lit));
+      }
       if (lit && !announcedLit && live) {
         announcedLit = true;
         live.textContent = 'Signage menyala. Huruf timbul, huruf OPEN, dan neon box kotak kini terlihat dari jalan.';
       }
       if (!lit) announcedLit = false;
+      if (PERF_PANELS) {
+        const d = performance.now() - perfT0;
+        perfPanels.n += 1;
+        perfPanels.total += d;
+        if (d > perfPanels.max) perfPanels.max = d;
+      }
     }
 
     // Pin utama CSS sticky (compositor, kebal kelaparan main
@@ -1094,11 +1125,27 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     }
 
     function updateProgress(): void {
+      // Semua pembacaan layout dilakukan sebelum penulisan DOM
+      // (applyPanels) agar tidak ada forced synchronous layout di
+      // tengah frame scroll: urutan lama membaca rect stage sesudah
+      // panel ditulis, yang memaksa reflow pada setiap frame dan
+      // bertabrakan dengan swap scene WebGL.
+      const effScroll = window.scrollY + vvOffT();
+      const rootTop = root.offsetTop;
+      const stageH = stage ? stage.offsetHeight : 0;
+      const stageVisualTop = stage ? rootTop + stage.offsetTop - effScroll : Number.POSITIVE_INFINITY;
       // Progres dari koordinat layout + pan visual viewport,
       // konsisten dengan updatePin: caption dan kamera mengikuti
       // posisi visual pengguna walau dokumen belum tergulir
       // (pan) atau rect tidak berubah.
-      progress = Math.min(Math.max((window.scrollY + vvOffT() - root.offsetTop) / scrollable(), 0), 1);
+      progress = Math.min(Math.max((effScroll - rootTop) / scrollable(), 0), 1);
+      updatePin();
+      // Self-heal visibilitas: bila stage beririsan dengan viewport
+      // menurut koordinat layout, pastikan loop render hidup walau
+      // IO pernah melaporkan tidak terlihat.
+      if (api && stageVisualTop < window.innerHeight && stageVisualTop + stageH > 0) {
+        api.setVisible(true);
+      }
       // Panel mengikuti progres ter-render dari adegan (teredam),
       // agar caption dan kamera bergerak bersama. Tetapi bila
       // progres ter-render basi (loop WebGL tidak melaporkan
@@ -1108,16 +1155,6 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
       const renderStale =
         !api || performance.now() - lastRenderReportAt > 250 || Math.abs(progress - renderedProgress) > 0.03;
       applyPanels(renderStale ? progress : renderedProgress);
-      updatePin();
-      // Self-heal visibilitas: bila stage benar-benar beririsan
-      // dengan viewport menurut rect, pastikan loop render hidup
-      // walau IO pernah melaporkan tidak terlihat.
-      if (api && stage) {
-        const sRect = stage.getBoundingClientRect();
-        if (sRect.bottom > 0 && sRect.top < window.innerHeight) {
-          api.setVisible(true);
-        }
-      }
       api?.setScrollProgress(progress);
     }
 

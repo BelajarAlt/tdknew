@@ -3,8 +3,8 @@
 import type { Group, StageHelpers, StdMat, ThreeModule } from '../stage-helpers';
 import { FONT_STACK, GROUND_Y, ROUND_FONT, SCRIPT_FONT } from '../stage-helpers';
 
-export function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): (v: number) => void {
-  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
+export async function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): Promise<(v: number) => void> {
+  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, maybeYield, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
 g.add(new THREE.HemisphereLight(0xf2e8dc, 0x241a14, 0.5));
 const spot = new THREE.PointLight(0xfff1d8, 3.2, 14, 1.7);
 spot.position.set(2.6, 2.6, 3.0);
@@ -82,20 +82,21 @@ const register = (m: StdMat): void => {
 };
 const SERIF_FONT = '700 {S}px Georgia, "Times New Roman", serif';
 const SANS_FONT = '700 {S}px "DejaVu Sans", Arial, sans-serif';
-const buildBacklit = (text: string, font: string, width: number, y: number): void => {
-  const halo = makeContourLetters(text, font, 12, width * 1.02, 0.02, haloMat, haloMat);
+const buildBacklit = async (text: string, font: string, width: number, y: number): Promise<void> => {
+  const halo = await makeContourLetters(text, font, 12, width * 1.02, 0.02, haloMat, haloMat);
   if (halo) {
     halo.position.set(0, y, -0.795);
     g.add(halo);
   }
-  const line = makeContourLetters(text, font, 4, width, 0.12, mirrorMat, mirrorSide)
+  const line = (await makeContourLetters(text, font, 4, width, 0.12, mirrorMat, mirrorSide))
     ?? makeLetters(text, width, 0.12, mirrorMat, mirrorSide, register);
   line.position.set(0, y, -0.76);
   g.add(line);
 };
-buildBacklit('SAGARA LUGINA', SERIF_FONT, 6.6, 0.05);
-buildBacklit('FUNCTION HALL', SANS_FONT, 3.7, -0.62);
+await buildBacklit('SAGARA LUGINA', SERIF_FONT, 6.6, 0.05);
+await buildBacklit('FUNCTION HALL', SANS_FONT, 3.7, -0.62);
 const glow = glowPlane(g, 9.5, 4.6, 0xcfe8ff, 0, 0.6, -0.55);
+await maybeYield();
 return (v) => {
   haloMat.emissiveIntensity = 0.15 + 2.2 * v;
   mirrorMat.emissiveIntensity = 0.05 + 0.15 * v;

@@ -3,8 +3,8 @@
 import type { Group, StageHelpers, StdMat, ThreeModule } from '../stage-helpers';
 import { FONT_STACK, GROUND_Y, ROUND_FONT, SCRIPT_FONT } from '../stage-helpers';
 
-export function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): (v: number) => void {
-  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
+export async function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): Promise<(v: number) => void> {
+  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, maybeYield, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
 g.add(new THREE.HemisphereLight(0x33525e, 0x0b181d, 0.42));
 const moon = new THREE.DirectionalLight(0x8fb4c0, 0.3);
 moon.position.set(6, 9, 6);
@@ -33,6 +33,7 @@ discGroup.add(body);
   ring.position.z = z;
   discGroup.add(ring);
 });
+await maybeYield();
 const faceTex = canvasTexture(1024, 1024, (c2, w, h) => {
   const cx = w / 2;
   const cy = h / 2;
@@ -100,6 +101,7 @@ const glow = glowPlane(g, 4.2, 4.2, 0xffd9d9, 1.7, 0.85, 1.5);
 
 ground(g, std({ color: 0x24363f, roughness: 1 }), 26, 12, 2.6);
 const spill = spillPlane(g, 5, 4, 0xffc9c9, 1.7, 2.0);
+await maybeYield();
 return (v) => {
   faceMat.emissiveIntensity = 0.1 + 1.05 * v;
   backMat.emissiveIntensity = 0.1 + 1.05 * v;

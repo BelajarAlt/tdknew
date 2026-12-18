@@ -12,8 +12,8 @@
 import type { Group, StageHelpers, StdMat, ThreeModule } from '../stage-helpers';
 import { FONT_STACK, GROUND_Y, ROUND_FONT, SCRIPT_FONT } from '../stage-helpers';
 
-export function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): (v: number) => void {
-  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
+export async function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): Promise<(v: number) => void> {
+  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, maybeYield, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
 g.add(new THREE.HemisphereLight(0xbdd3e8, 0x3a4638, 0.8));
 const sun = new THREE.DirectionalLight(0xffb020, 1.15);
 sun.position.set(-7, 8, 6);
@@ -24,6 +24,7 @@ g.add(lampLight);
 
 // Teras hotel-resto: paving batu di depan, petak batu berumput di
 // belakang, aspal parkir di kanan, dinding putih di kejauhan.
+await maybeYield();
 const slabTex = canvasTexture(512, 512, (c2, w, h) => {
   c2.fillStyle = '#7e868d';
   c2.fillRect(0, 0, w, h);
@@ -39,6 +40,7 @@ slabTex.wrapS = THREE.RepeatWrapping;
 slabTex.wrapT = THREE.RepeatWrapping;
 slabTex.repeat.set(5, 3);
 ground(g, std({ map: slabTex, roughness: 0.95 }), 28, 9, 5.2);
+await maybeYield();
 const paverTex = canvasTexture(512, 512, (c2, w, h) => {
   c2.fillStyle = '#52703a';
   c2.fillRect(0, 0, w, h);
@@ -59,6 +61,7 @@ paver.rotation.x = -Math.PI / 2;
 paver.position.set(0, GROUND_Y + 0.01, -2.6);
 g.add(paver);
 // Aspal parkir kanan dengan garis petak putih.
+await maybeYield();
 const asphaltTex = canvasTexture(512, 512, (c2, w, h) => {
   c2.fillStyle = '#33383c';
   c2.fillRect(0, 0, w, h);
@@ -98,6 +101,7 @@ const baseMat = std({ color: 0x1c1f22, roughness: 0.8 });
   base.position.set(x, GROUND_Y + 0.55, -3.2);
   g.add(base);
 });
+await maybeYield();
 const roofTex = canvasTexture(512, 256, (c2, w, h) => {
   c2.fillStyle = '#454c54';
   c2.fillRect(0, 0, w, h);
@@ -114,6 +118,7 @@ roofTex.wrapS = THREE.RepeatWrapping;
 roofTex.repeat.set(3, 1);
 const roof = box(g, 7.4, 0.12, 3.2, std({ map: roofTex, roughness: 0.85 }), -2.3, GROUND_Y + 4.05, -3.4);
 roof.rotation.x = 0.28;
+await maybeYield();
 const fasciaTex = canvasTexture(1024, 90, (c2, w, h) => {
   c2.fillStyle = '#a87347';
   c2.fillRect(0, 0, w, h);
@@ -138,6 +143,7 @@ box(g, 1.6, 0.08, 0.9, woodMat, -1.4, GROUND_Y + 0.85, -3.6);
 });
 
 // ---------- Standing sign Le Semar (tetap jadi salah satu sign) ----------
+await maybeYield();
 const signTex = canvasTexture(768, 1152, (c2, w, h) => {
   c2.fillStyle = '#14161a';
   c2.fillRect(0, 0, w, h);
@@ -229,6 +235,7 @@ strut(g, semarX + 0.5, -0.8, semarZ - 0.02, semarX + 0.56, GROUND_Y, semarZ - 0.
 strut(g, semarX - 0.66, GROUND_Y + 0.5, semarZ + 0.08, semarX + 0.66, GROUND_Y + 0.5, semarZ + 0.08, 0.02, legMat);
 
 // ---------- Papan peringatan CCTV kuning (kiri depan) ----------
+await maybeYield();
 const cctvTex = canvasTexture(512, 640, (c2, w, h) => {
   c2.fillStyle = '#f5c81e';
   c2.fillRect(0, 0, w, h);
@@ -304,7 +311,8 @@ const blades: Array<[string, boolean, string, number]> = [
   ['KELUAR', false, '#1d7a3a', 1.8],
 ];
 const bladeMats: StdMat[] = [];
-blades.forEach(([label, right, bg, y]) => {
+for (const [label, right, bg, y] of blades) {
+  await maybeYield();
   const tex = bladeTex(label, right, bg);
   const mat = std({ map: tex, emissiveMap: tex, emissive: new THREE.Color(0xffffff), emissiveIntensity: 0.05, roughness: 0.5, transparent: true });
   bladeMats.push(mat);
@@ -313,9 +321,10 @@ blades.forEach(([label, right, bg, y]) => {
   const bladeBack = plane(g, 1.95, 0.43, mat, bx, GROUND_Y + y, postZ - 0.02);
   bladeBack.rotation.y = Math.PI;
   box(g, 1.95, 0.43, 0.03, std({ color: 0x1d7a3a, roughness: 0.6 }), bx, GROUND_Y + y, postZ);
-});
+}
 
 // ---------- Papan larangan merokok (dekat pilar pendopo) ----------
+await maybeYield();
 const noSmokeTex = canvasTexture(512, 640, (c2, w, h) => {
   c2.fillStyle = '#f7f7f4';
   c2.fillRect(0, 0, w, h);
@@ -388,18 +397,21 @@ const wallPlateTex = (label: string, arrowRight: boolean, bg: string) =>
     c2.fillText(label, w / 2, 452);
   });
 const plateMats: StdMat[] = [];
-[
+const plates: Array<[string, boolean, string, number]> = [
   ['KELUAR', false, '#1d7a3a', 3.3],
   ['PARKIR', true, '#1d6fb8', 4.35],
-].forEach(([label, right, bg, x]) => {
-  const tex = wallPlateTex(label as string, right as boolean, bg as string);
+];
+for (const [label, right, bg, x] of plates) {
+  await maybeYield();
+  const tex = wallPlateTex(label, right, bg);
   const mat = std({ map: tex, emissiveMap: tex, emissive: new THREE.Color(0xffffff), emissiveIntensity: 0.05, roughness: 0.5 });
   plateMats.push(mat);
-  box(g, 1.18, 1.18, 0.05, std({ color: 0x2b2f33, roughness: 0.6 }), x as number, GROUND_Y + 1.85, -6.02);
-  plane(g, 1.11, 1.11, mat, x as number, GROUND_Y + 1.85, -5.99);
-});
+  box(g, 1.18, 1.18, 0.05, std({ color: 0x2b2f33, roughness: 0.6 }), x, GROUND_Y + 1.85, -6.02);
+  plane(g, 1.11, 1.11, mat, x, GROUND_Y + 1.85, -5.99);
+}
 
 // ---------- Lightbox TOILET biru di dinding ----------
+await maybeYield();
 const toiletTex = canvasTexture(512, 768, (c2, w, h) => {
   c2.fillStyle = '#1256a8';
   c2.fillRect(0, 0, w, h);
@@ -432,6 +444,7 @@ plane(g, 0.98, 1.52, toiletMat, 6.3, GROUND_Y + 2.45, -5.88);
 const toiletGlow = glowPlane(g, 1.9, 2.6, 0x4d9be8, 6.3, GROUND_Y + 2.45, -5.82);
 
 // ---------- Totem parkir MASUK MOBIL + palang otomatis ----------
+await maybeYield();
 const totemTex = canvasTexture(512, 1024, (c2, w, h) => {
   c2.fillStyle = '#f2f2ee';
   c2.fillRect(0, 0, w, h);
@@ -470,6 +483,7 @@ const totemBack = plane(g, 0.7, 2.4, totemMat, totX, GROUND_Y + 1.25, totZ - 0.1
 totemBack.rotation.y = Math.PI;
 box(g, 0.9, 0.16, 0.42, std({ color: 0x2b2f33, roughness: 0.6 }), totX, GROUND_Y + 0.08, totZ);
 // Palang otomatis merah-putih terangkat miring.
+await maybeYield();
 const armTex = canvasTexture(512, 64, (c2, w, h) => {
   for (let x = 0; x < w; x += 64) {
     c2.fillStyle = (x / 64) % 2 ? '#f2f2ee' : '#d22630';
@@ -502,6 +516,7 @@ for (let i = 0; i < 7; i += 1) {
   leaf(g, i % 2 ? leafMat2 : leafMat, 1.1, 6.9 + (i % 3) * 0.4, GROUND_Y + 0.75, 2.6 + ((i * 37) % 3) * 0.12, -0.7 + i * 0.22, i * 0.9);
 }
 
+await maybeYield();
 return (v) => {
   const glow = 0.05 + 0.3 * v;
   signFaceMat.emissiveIntensity = 0.06 + 0.14 * v;

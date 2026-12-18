@@ -3,8 +3,8 @@
 import type { Group, StageHelpers, StdMat, ThreeModule } from '../stage-helpers';
 import { FONT_STACK, GROUND_Y, ROUND_FONT, SCRIPT_FONT } from '../stage-helpers';
 
-export function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): (v: number) => void {
-  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
+export async function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): Promise<(v: number) => void> {
+  const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, maybeYield, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
 g.add(new THREE.HemisphereLight(0xffe3c0, 0x2a1c10, 0.55));
 const warm = new THREE.PointLight(0xffd9a0, 2.5, 14, 1.7);
 warm.position.set(0, 1.6, 3.2);
@@ -14,6 +14,7 @@ key.position.set(3, 5, 6);
 g.add(key);
 
 // Dinding slat kayu vertikal cokelat muda.
+await maybeYield();
 const slatTex = canvasTexture(1024, 512, (c2, w, h) => {
   c2.fillStyle = '#a87e52';
   c2.fillRect(0, 0, w, h);
@@ -38,6 +39,7 @@ box(g, 8.6, 5.2, 0.3, std({ map: slatTex, roughness: 0.85 }), -0.5, 0.4, -0.85);
 box(g, 0.9, 5.2, 0.34, std({ color: 0x5d3d23, roughness: 0.9 }), -5.15, 0.4, -0.83);
 
 // Panel travertine kanan dengan serat vertikal halus.
+await maybeYield();
 const travTex = canvasTexture(384, 768, (c2, w, h) => {
   c2.fillStyle = '#c8a87e';
   c2.fillRect(0, 0, w, h);
@@ -153,20 +155,21 @@ const register = (m: StdMat): void => {
   fallbackMats.push(m);
 };
 const DEEP_FONT = '700 {S}px "DejaVu Sans", Arial, sans-serif';
-const buildDeepLine = (text: string, width: number, y: number): void => {
-  const shadow = makeContourLetters(text, DEEP_FONT, 6, width, 0.02, shadowMat, shadowMat);
+const buildDeepLine = async (text: string, width: number, y: number): Promise<void> => {
+  const shadow = await makeContourLetters(text, DEEP_FONT, 6, width, 0.02, shadowMat, shadowMat);
   if (shadow) {
     shadow.position.set(-0.35 + 0.05, y - 0.07, -0.695);
     g.add(shadow);
   }
-  const line = makeContourLetters(text, DEEP_FONT, 6, width, 0.12, faceMat, sideMat)
+  const line = (await makeContourLetters(text, DEEP_FONT, 6, width, 0.12, faceMat, sideMat))
     ?? makeLetters(text, width, 0.12, faceMat, sideMat, register);
   line.position.set(-0.35, y, -0.68);
   g.add(line);
 };
-buildDeepLine('PT DEEP DIGITAL', 4.5, 0.08);
-buildDeepLine('DEVELOPMENT', 3.55, -0.52);
+await buildDeepLine('PT DEEP DIGITAL', 4.5, 0.08);
+await buildDeepLine('DEVELOPMENT', 3.55, -0.52);
 const glow = glowPlane(g, 6.5, 3.8, 0xffe0b0, -0.2, 0.55, -0.45);
+await maybeYield();
 return (v) => {
   blueMat.emissiveIntensity = 0.06 + 0.4 * v;
   orangeMat.emissiveIntensity = 0.05 + 0.35 * v;
