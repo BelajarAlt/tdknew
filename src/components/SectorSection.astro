@@ -57,20 +57,33 @@ for (const list of archiveBrandsBySector.values()) {
 }
 
 // Bidang tipis studi kasusnya mendapat kartu contoh arsip agar tidak
-// kosong: foto pertama brand arsip teratas bidang itu.
+// kosong: foto pertama brand arsip teratas bidang itu. Kartu contoh
+// arsip masuk ke grid utama sebagai kartu biasa (bukan blok
+// terpisah): saat bidangnya dipilih, kartu-kartu itu tampil paling
+// depan bersama studi kasus bidang tersebut dengan badge
+// "Bidang Anda". Urutan arsip sesudah studi kasus (order 1000+).
 const caseCountBySector = new Map<string, number>();
 for (const cs of CASE_STUDIES) caseCountBySector.set(cs.sector, (caseCountBySector.get(cs.sector) ?? 0) + 1);
 const THIN_SECTORS = new Set(['ibadah', 'properti', 'wisata']);
-const sectorPanels = SECTORS.map((s) => {
+const archiveCards = SECTORS.flatMap((s) => {
+  if (!THIN_SECTORS.has(s.id)) return [];
+  const brands = archiveBrandsBySector.get(s.id) ?? [];
+  return brands
+    .slice(0, 4)
+    .map((brand, i) => {
+      const photo = brand.jobs[0]?.photos[0];
+      return photo
+        ? { brand, photo, sector: s, order: 1000 + i }
+        : null;
+    })
+    .filter((c) => c !== null);
+});
+// Strip "Juga dikerjakan untuk:" per bidang tampil sebagai satu
+// baris ringkas di bawah grid untuk bidang terpilih.
+const sectorStrips = SECTORS.map((s) => {
   const brands = archiveBrandsBySector.get(s.id) ?? [];
   const stripBrands = brands.slice(0, 14);
-  const archiveCards = THIN_SECTORS.has(s.id)
-    ? brands.slice(0, 4).map((brand) => {
-        const photo = brand.jobs[0]?.photos[0];
-        return { brand, photo };
-      }).filter((c) => c.photo)
-    : [];
-  return { sector: s, stripBrands, archiveCards, hasMore: brands.length > stripBrands.length };
+  return { sector: s, stripBrands, hasMore: brands.length > stripBrands.length };
 });
 ---
 
@@ -121,59 +134,6 @@ const sectorPanels = SECTORS.map((s) => {
       </p>
     </div>
 
-    <div class="sector-panels">
-      {
-        sectorPanels.map(({ sector, stripBrands, archiveCards, hasMore }) => (
-          <div class="sector-panel-extra" data-sector-panel={sector.id}>
-            {archiveCards.length > 0 && (
-              <>
-                <h3 class="archive-title">Contoh dokumentasi pengerjaan bidang {sector.label}</h3>
-                <div class="archive-grid">
-                  {archiveCards.map(({ brand, photo }) => (
-                    <a
-                      class="archive-card"
-                      href={`/galeri/#brand-${brand.slug}`}
-                      aria-label={`${brand.name}, dokumentasi pengerjaan bidang ${sector.label}. Lihat di galeri`}
-                    >
-                      <span class="sector-photo">
-                        <img
-                          data-photo={photo!.k}
-                          width={photo!.w}
-                          height={photo!.h}
-                          alt={photo!.alt}
-                          loading="lazy"
-                          decoding="async"
-                          style={`object-position: ${Math.round(photo!.fx * 100)}% ${Math.round(photo!.fy * 100)}%`}
-                        />
-                      </span>
-                      <span class="sector-body">
-                        <span class="sector-client">{brand.name}</span>
-                        <span class="sector-type">{brand.jobs[0]?.label}</span>
-                        <span class="sector-more">Lihat di galeri</span>
-                      </span>
-                    </a>
-                  ))}
-                </div>
-              </>
-            )}
-            {stripBrands.length > 0 && (
-              <p class="sector-strip">
-                <span class="sector-strip-label">Juga dikerjakan untuk:</span>{' '}
-                {stripBrands.map((brand, i) => (
-                  <>
-                    <a href={`/galeri/#brand-${brand.slug}`}>{brand.name}</a>
-                    {i < stripBrands.length - 1 ? ', ' : hasMore ? ', dan brand lainnya' : ''}
-                  </>
-                ))}
-                {'. '}
-                <a class="sector-strip-all" href="/galeri/">Jelajahi galeri pengerjaan</a>
-              </p>
-            )}
-          </div>
-        ))
-      }
-    </div>
-
     <div class="sector-grid" data-sector-grid>
       {
         cards.map(({ cs, order, photo, sectorLabel, href }) => (
@@ -219,6 +179,43 @@ const sectorPanels = SECTORS.map((s) => {
           </a>
         ))
       }
+      {
+        archiveCards.map(({ brand, photo, sector, order }) => (
+          <a
+            class="sector-card"
+            href={`/galeri/#brand-${brand.slug}`}
+            data-sector-card
+            data-sector={sector.id}
+            data-archive="true"
+            data-order={order}
+            aria-label={`${brand.name}, contoh dokumentasi pengerjaan bidang ${sector.label}. Lihat di galeri`}
+          >
+            <span class="sector-photo">
+              <img
+                data-photo={photo.k}
+                width={photo.w}
+                height={photo.h}
+                alt={photo.alt}
+                loading="lazy"
+                decoding="async"
+                style={`object-position: ${Math.round(photo.fx * 100)}% ${Math.round(photo.fy * 100)}%`}
+              />
+              <span class="sector-tag" aria-hidden="true">
+                Bidang Anda
+              </span>
+            </span>
+            <span class="sector-body">
+              <span class="sector-client">{brand.name}</span>
+              <span class="sector-type">{brand.jobs[0]?.label}</span>
+              <span class="sector-meta">
+                <span class="spec-label">{sector.label}</span>
+                <span class="sector-region">Contoh dokumentasi</span>
+              </span>
+              <span class="sector-more">Lihat di galeri</span>
+            </span>
+          </a>
+        ))
+      }
     </div>
 
     <p class="sector-expand-wrap" data-sector-expand-wrap hidden>
@@ -226,6 +223,26 @@ const sectorPanels = SECTORS.map((s) => {
         Tampilkan semua proyek
       </button>
     </p>
+
+    <div class="sector-strips">
+      {
+        sectorStrips.map(({ sector, stripBrands, hasMore }) =>
+          stripBrands.length > 0 ? (
+            <p class="sector-strip" data-sector-panel={sector.id}>
+              <span class="sector-strip-label">Juga dikerjakan untuk:</span>{' '}
+              {stripBrands.map((brand, i) => (
+                <>
+                  <a href={`/galeri/#brand-${brand.slug}`}>{brand.name}</a>
+                  {i < stripBrands.length - 1 ? ', ' : hasMore ? ', dan brand lainnya' : ''}
+                </>
+              ))}
+              {'. '}
+              <a class="sector-strip-all" href="/galeri/">Jelajahi galeri pengerjaan</a>
+            </p>
+          ) : null,
+        )
+      }
+    </div>
 
     <p class="sector-all">
       <a href="/proyek/">Baca semua studi kasus proyek</a>
@@ -317,54 +334,20 @@ const sectorPanels = SECTORS.map((s) => {
     min-height: 1.6em;
   }
 
-  /* Panel per bidang: strip brand arsip dan kartu contoh arsip.
-     Tanpa JavaScript semua panel tampil berurutan; dengan JavaScript
-     hanya panel bidang terpilih yang tampil. */
-  .sector-panel-extra {
-    margin: 4px 0 22px;
-    padding-top: 18px;
-    border-top: 1px solid rgba(255, 246, 233, 0.35);
+  /* Strip brand arsip bidang terpilih: satu baris ringkas di bawah
+     grid. Tanpa JavaScript semua strip tampil berurutan; dengan
+     JavaScript hanya strip bidang terpilih yang tampil. */
+  .sector-strips {
+    margin-top: 18px;
   }
-  .sector-section.is-interactive .sector-panel-extra {
+  .sector-section.is-interactive .sector-strip {
     display: none;
   }
-  .sector-section.is-interactive .sector-panel-extra.is-active {
+  .sector-section.is-interactive .sector-strip.is-active {
     display: block;
   }
-  .archive-title {
-    margin: 0 0 12px;
-    color: var(--cream);
-    font-size: 1.15rem;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-  }
-  .archive-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-  .archive-card {
-    display: flex;
-    flex-direction: column;
-    background: var(--cream);
-    color: var(--ink);
-    border: 2px solid transparent;
-    border-radius: var(--radius);
-    overflow: hidden;
-    text-decoration: none;
-    min-width: 0;
-    transition: border-color 0.2s ease;
-  }
-  .archive-card:hover {
-    border-color: var(--amber);
-    color: var(--ink);
-  }
-  .archive-card:hover .sector-photo img {
-    transform: scale(1.04);
-  }
   .sector-strip {
-    margin: 0;
+    margin: 0 0 10px;
     line-height: 1.7;
     overflow-wrap: anywhere;
   }
@@ -766,13 +749,17 @@ const sectorPanels = SECTORS.map((s) => {
         const label = chip.dataset.sectorLabel;
         const blurb = chip.dataset.sectorBlurb || '';
         const blurbText = blurb ? `: ${blurb.charAt(0).toLowerCase()}${blurb.slice(1)}` : '';
-        const matchCount = cards.filter((c) => c.dataset.sector === sectorId).length;
+        const matchCards = cards.filter((c) => c.dataset.sector === sectorId);
+        const caseCount = matchCards.filter((c) => !c.dataset.archive).length;
         status.textContent =
-          matchCount > 0
+          caseCount > 0
             ? `Menampilkan studi kasus bidang ${label} terlebih dahulu${blurbText}. ` +
-              `Studi kasus bidang lain menyusul di bawahnya.`
-            : `Bidang ${label}${blurbText}: contoh dokumentasi pengerjaannya tampil di bawah ini, ` +
-              `dan dokumentasi lengkapnya dapat dijelajahi di galeri. Studi kasus bidang lain menyusul di bawahnya.`;
+              `Kartu bidang ${label} ditandai "Bidang Anda" dan tampil paling depan; proyek bidang lain menyusul di bawahnya dalam grid yang sama.`
+            : matchCards.length > 0
+              ? `Bidang ${label}${blurbText}: contoh dokumentasi pengerjaannya tampil paling depan di grid ini dan ditandai "Bidang Anda", ` +
+                `dan dokumentasi lengkapnya dapat dijelajahi di galeri. Proyek bidang lain menyusul di bawahnya.`
+              : `Bidang ${label}${blurbText}: dokumentasi pengerjaannya dapat dijelajahi di galeri. ` +
+                `Proyek bidang lain tampil di grid ini.`;
       }
     };
 
