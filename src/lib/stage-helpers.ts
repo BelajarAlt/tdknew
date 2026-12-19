@@ -58,7 +58,11 @@ function plane(parent: Group, w: number, h: number, mat: StdMat, x: number, y: n
   return mesh;
 }
 
-function ground(parent: Group, mat: StdMat, w = 26, d = 14, z = 2.4): Mesh {
+// Tanah diperpanjang ke arah kamera (34x46, z tengah 12):
+// bidang lama berakhir sebelum tepi bawah bingkai potret dan
+// menyisakan void hitam di bawah subjek (fase 6, tes bareng
+// 2026-12-19). Lebar 34 tetap di bawah jarak antar adegan (36).
+function ground(parent: Group, mat: StdMat, w = 34, d = 46, z = 12): Mesh {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, GROUND_Y, z);

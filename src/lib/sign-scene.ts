@@ -848,13 +848,16 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   shopGroup.add(sidewalk);
   box(30, 0.14, 0.25, new THREE.MeshStandardMaterial({ color: 0x33474f, roughness: 0.95 }), 0, -0.03, 4.52);
   const street = new THREE.Mesh(
-    new THREE.PlaneGeometry(44, 18),
-    new THREE.MeshStandardMaterial({ color: 0x22363f, roughness: 1 }),
+    new THREE.PlaneGeometry(44, 60),
+    new THREE.MeshStandardMaterial({ color: 0x3a5f70, roughness: 1 }),
   );
   street.rotation.x = -Math.PI / 2;
-  street.position.set(0, -0.1, 13.4);
+  // Jalan diperpanjang ke arah kamera (putaran 2): bidang lama
+  // berakhir sebelum tepi bawah bingkai potret, menyisakan void
+  // hitam ±40% di fase 1-2.
+  street.position.set(0, -0.1, 24);
   shopGroup.add(street);
-  const dashMat = new THREE.MeshStandardMaterial({ color: 0x51636b, roughness: 0.9 });
+  const dashMat = new THREE.MeshStandardMaterial({ color: 0x86a0ac, roughness: 0.9 });
   [-8, -4, 0, 4, 8].forEach((x) => {
     const dash = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.012, 0.14), dashMat);
     dash.position.set(x, -0.09, 8.2);
@@ -944,8 +947,11 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   await yieldToMain();
 
   // --- Pencahayaan ---
-  shopGroup.add(new THREE.HemisphereLight(0x33525e, 0x0b181d, 0.42));
-  const moon = new THREE.DirectionalLight(0x8fb4c0, 0.3);
+  // Cahaya dasar malam dinaikkan (putaran 2): jalan dan fasad
+  // fase 1 terbaca sebagai permukaan, bukan void hitam, walau
+  // signage belum menyala.
+  shopGroup.add(new THREE.HemisphereLight(0x46687c, 0x16262e, 1.05));
+  const moon = new THREE.DirectionalLight(0x8fb4c0, 0.7);
   moon.position.set(7, 11, 7);
   shopGroup.add(moon);
 
@@ -1061,12 +1067,18 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   const zoomBox: FocusBox = { center: { x: 1.35, y: 3.2, z: 0.5 }, half: { x: 3.8, y: 1.7, z: 2.0 } };
   const closeBox: FocusBox = { center: { x: 5.0, y: 3.55, z: 1.25 }, half: { x: 0.9, y: 0.85, z: 1.2 } };
 
+  // Scratch box bersama: jalur panas scroll tidak mengalokasi
+  // objek box baru per frame (tekanan GC steady-state).
+  const lerpScratch: FocusBox = { center: { x: 0, y: 0, z: 0 }, half: { x: 0, y: 0, z: 0 } };
   function lerpBox(a: FocusBox, b: FocusBox, t: number): FocusBox {
     const l = (x: number, y: number): number => x + (y - x) * t;
-    return {
-      center: { x: l(a.center.x, b.center.x), y: l(a.center.y, b.center.y), z: l(a.center.z, b.center.z) },
-      half: { x: l(a.half.x, b.half.x), y: l(a.half.y, b.half.y), z: l(a.half.z, b.half.z) },
-    };
+    lerpScratch.center.x = l(a.center.x, b.center.x);
+    lerpScratch.center.y = l(a.center.y, b.center.y);
+    lerpScratch.center.z = l(a.center.z, b.center.z);
+    lerpScratch.half.x = l(a.half.x, b.half.x);
+    lerpScratch.half.y = l(a.half.y, b.half.y);
+    lerpScratch.half.z = l(a.half.z, b.half.z);
+    return lerpScratch;
   }
 
   // Framing pita vertikal: margin tepi horizontal 6 persen, dan
@@ -1107,11 +1119,21 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     if (camera.aspect >= 1) return { top: 0.94, bottom: -0.94 };
     const f = THREE.MathUtils.clamp(flight, 0, 1);
     let top = 0.92 - 0.1 * f;
-    let bottom = -0.3 + 0.16 * f;
+    // Batas bawah dwell diturunkan -0,30 -> -0,42 (putaran 2):
+    // pita lama menyisakan ±40% bawah canvas kosong hitam di fase
+    // 1-2 dan 6 karena subjek berhenti jauh di atas kartu caption
+    // (kartu hanya menempati ±30% bawah). Subjek kini lebih besar
+    // dan tanah yang diperpanjang mengisi sisa bawah.
+    let bottom = -0.42 + 0.16 * f;
     const p4 =
       smooth01((unit - 3.3) / 0.6) * (1 - smooth01((unit - 4.15) / 0.35));
     bottom = bottom + (0.26 - bottom) * p4;
     top = top + (0.94 - top) * p4;
+    // Fase 15 kartunya paling tinggi; subjek diangkat ke pita
+    // atas agar tidak tertutup kartu (tes bareng 2026-12-19).
+    const p15 = smooth01((unit - 14.1) / 0.5);
+    bottom = bottom + (0.02 - bottom) * p15;
+    top = top + (0.94 - top) * p15;
     return { top, bottom };
   }
 
@@ -1205,10 +1227,29 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   const PERF = typeof location !== 'undefined' && location.search.includes('perf');
   const perf = {
     placeCamera: { n: 0, total: 0, max: 0 },
+    cameraParams: { n: 0, total: 0, max: 0 },
     updateStage: { n: 0, total: 0, max: 0 },
+    applyState: { n: 0, total: 0, max: 0 },
     render: { n: 0, total: 0, max: 0 },
-    builds: (): Array<{ key: string; buildMs: number; buildMaxChunkMs: number; buildMaxChunkLabel: string; built: boolean }> =>
-      deck.scenes.map((s) => ({ key: s.key, buildMs: s.buildMs, buildMaxChunkMs: s.buildMaxChunkMs, buildMaxChunkLabel: s.buildMaxChunkLabel, built: s.built })),
+    frameBody: { n: 0, total: 0, max: 0 },
+    samples: [] as Array<Record<string, number | string>>,
+    builds: (): Array<{ key: string; buildMs: number; buildMaxChunkMs: number; buildMaxChunkLabel: string; built: boolean; warmed: boolean }> =>
+      deck.scenes.map((s) => ({ key: s.key, buildMs: s.buildMs, buildMaxChunkMs: s.buildMaxChunkMs, buildMaxChunkLabel: s.buildMaxChunkLabel, built: s.built, warmed: typeof warmedDoneKeys !== 'undefined' && warmedDoneKeys.has(s.key) })),
+    info: (): Record<string, number | string> => ({
+      calls: renderer.info.render.calls,
+      triangles: renderer.info.render.triangles,
+      lines: renderer.info.render.lines,
+      points: renderer.info.render.points,
+      geometries: renderer.info.memory.geometries,
+      textures: renderer.info.memory.textures,
+      programs: renderer.info.programs?.length ?? 0,
+      canvasW: renderer.domElement.width,
+      canvasH: renderer.domElement.height,
+      pixelRatio: renderer.getPixelRatio(),
+      dynLevel: typeof dynLevel === 'number' ? dynLevel : -1,
+      visibleScenes: deck.scenes.filter((s) => s.group.visible).map((s) => s.key).join(','),
+      shopVisible: shopGroup.visible ? 1 : 0,
+    }),
   };
   if (PERF) (window as unknown as { __tdkPerf: typeof perf }).__tdkPerf = perf;
   const perfWrap = <T,>(bucket: { n: number; total: number; max: number }, fn: () => T): T => {
@@ -1340,8 +1381,15 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     let az = a.az + (b.az - a.az) * t;
     if (a.box !== b.box && a.u >= 3.78) {
       const bumpAmp = camera.aspect < 1 ? 1.3 : 0.6;
-      const bumpScale =
-        camera.aspect < 1 ? 1 : b.scene === 3 ? 0.35 : a.scene === 3 ? 0.5 : 1;
+      // Adegan dinding datar (studio, DAP, huruf timbul, Sagara,
+      // branding toko: indeks dek 3,4,5,6,7,9) hanya boleh
+      // mengorbit sedikit: busur penuh 1,3 rad membuat huruf
+      // dinding terlihat edge-on di tepi kanan saat transisi
+      // 11-12 (tes bareng 2026-12-19). Adegan berdiri bebas
+      // (custom, bulat, totem, papan, standing) memakai 0,75.
+      const flat = (s: number): boolean => s === 3 || s === 4 || s === 5 || s === 6 || s === 7 || s === 9;
+      let bumpScale = flat(a.scene) || flat(b.scene) ? 0.3 : 0.75;
+      if (camera.aspect >= 1 && (a.scene === 3 || b.scene === 3)) bumpScale *= 0.5;
       az += Math.sin(Math.PI * t) * bumpAmp * bumpScale;
     }
     return {
@@ -1375,6 +1423,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // pertama adegan tampil membayar kompilasi + unggah sekaligus
   // tepat di tengah pergantian scene (lag transisi).
   const warmedKeys = new Set<string>();
+  const warmedDoneKeys = new Set<string>();
   let warmTarget: InstanceType<typeof THREE.WebGLRenderTarget> | null = null;
   let warmCamera: InstanceType<typeof THREE.PerspectiveCamera> | null = null;
   function warmScene(s: StageSceneLike): void {
@@ -1387,21 +1436,57 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       const cx = s.focusCenter.x + s.offsetX;
       warmCamera.position.set(cx, s.focusCenter.y + 2, s.focusCenter.z + 22);
       warmCamera.lookAt(cx, s.focusCenter.y, s.focusCenter.z);
-      const wasVisible = s.group.visible;
-      s.group.visible = true;
+      const idx = deck.scenes.indexOf(s);
+      const prev = idx > 0 ? deck.scenes[idx - 1] : null;
+      const next = idx + 1 < deck.scenes.length ? deck.scenes[idx + 1] : null;
+      const savedVis = deck.scenes.map((x) => x.group.visible);
+      const savedShop = shopGroup.visible;
+      // Varian program shader bergantung pada jumlah lampu aktif:
+      // konfigurasi dwell (adegan sendiri) dan penerbangan
+      // (berpasangan dengan tetangga) menghasilkan varian
+      // berbeda. Kompilasi ketiga konfigurasi di waktu idle agar
+      // frame penerbangan pertama tidak membayar kompilasi
+      // sinkron belasan detik di GPU perangkat lunak / ratusan
+      // milidetik di GPU lemah (harness putaran 2).
+      const configs: Array<{ scenes: StageSceneLike[]; shop: boolean }> = [
+        { scenes: [s], shop: false },
+        ...(prev && prev.built ? [{ scenes: [prev, s], shop: false }] : []),
+        ...(next && next.built ? [{ scenes: [s, next], shop: false }] : []),
+        // Penerbangan toko -> adegan pertama menampilkan toko dan
+        // adegan 0 bersamaan (varian lampu gabungan).
+        ...(idx === 0 ? [{ scenes: [s], shop: true }] : []),
+      ];
       const finish = (): void => {
-        renderer.setRenderTarget(warmTarget);
-        renderer.render(scene, warmCamera!);
-        renderer.setRenderTarget(null);
-        s.group.visible = wasVisible;
+        warmedDoneKeys.add(s.key);
+        deck.scenes.forEach((x, i) => {
+          x.group.visible = savedVis[i];
+        });
+        shopGroup.visible = savedShop;
         updateStage(scrollP * PHASE_COUNT);
         needsRender = true;
       };
-      if (typeof renderer.compileAsync === 'function') {
-        void renderer.compileAsync(scene, warmCamera).then(finish).catch(finish);
-      } else {
-        finish();
-      }
+      const runConfig = (ci: number): void => {
+        if (ci >= configs.length || contextLost) {
+          finish();
+          return;
+        }
+        deck.scenes.forEach((x) => {
+          x.group.visible = configs[ci].scenes.includes(x);
+        });
+        shopGroup.visible = configs[ci].shop;
+        const renderWarm = (): void => {
+          renderer.setRenderTarget(warmTarget);
+          renderer.render(scene, warmCamera!);
+          renderer.setRenderTarget(null);
+          runConfig(ci + 1);
+        };
+        if (typeof renderer.compileAsync === 'function') {
+          void renderer.compileAsync(scene, warmCamera!).then(renderWarm).catch(renderWarm);
+        } else {
+          renderWarm();
+        }
+      };
+      runConfig(0);
     });
   }
   function scheduleBuilds(): void {
@@ -1441,7 +1526,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     // produk pertama (neon box custom Duren Story, kunci c-0.15 = 4.35,
     // dwell penuh sesudahnya), agar penerbangan dari toko ke adegan
     // pertama itu tidak meninggalkan frame kosong.
-    shopGroup.visible = unit < 4.8 || (!deck.scenes[0].built && unit < 5.6);
+    shopGroup.visible = unit < 4.4 || (!deck.scenes[0].built && unit < 5.6);
     deck.group.visible = true;
     deck.scenes.forEach((s, i) => {
       const c = 4.5 + i;
@@ -1467,9 +1552,16 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       // selesai dibangun, agar kamera tidak pernah tiba di ruang
       // kosong berlatar polos.
       const nextUnbuilt = i + 1 < deck.scenes.length && !deck.scenes[i + 1].built && unit > c + 0.5 && unit < c + 2.2;
-      s.group.visible = dist < 1.7 || nextUnbuilt;
+      // Jendela tampil dipersempit 1,7 -> 0,8 unit (putaran 2):
+      // jendela lama membuat 3-4 adegan tampil bersamaan di titik
+      // tengah penerbangan, dan lampu tiap adegan (3-4 per adegan)
+      // ikut masuk shader semua material MeshStandardMaterial —
+      // biaya fragmen steady-state terbesar di GPU lemah. 0,8
+      // cukup: selama penerbangan kedua ujung berjarak <=0,7 dari
+      // unit berjalan, saat dwell hanya adegan fase itu sendiri.
+      s.group.visible = dist < 0.8 || nextUnbuilt;
       if (s.group.visible) {
-        s.applyState(THREE.MathUtils.clamp((unit - (c - 0.45)) / 0.45, 0, 1));
+        perfWrap(perf.applyState, () => s.applyState(THREE.MathUtils.clamp((unit - (c - 0.45)) / 0.45, 0, 1)));
       }
     });
   }
@@ -1797,8 +1889,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
         // optimizer memilih framing tepi pada titik tengah
         // penerbangan dan pusat bingkai tetap terasa kosong.
         const centerPen =
-          0.6 *
-          (Math.max(0, Math.abs(pnCenterX) - 0.45) +
+          1.5 *
+          (Math.max(0, Math.abs(pnCenterX) - 0.35) +
             0.5 * Math.max(0, Math.abs(pnCenterY - (camera.aspect < 1 ? 0.31 : 0)) - 0.55));
         return { r: rr, shiftY: trialShift, score: phaseCov + 0.05 * cov - centerPen, valid };
       };
@@ -1955,7 +2047,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
 
   function positionCamera(): void {
     if (scrollMode) {
-      const k = scrollCameraParams();
+      const k = perfWrap(perf.cameraParams, () => scrollCameraParams());
       if (scene.background instanceof THREE.Color) scene.background.copy(k.bg);
       if (scene.fog instanceof THREE.Fog) scene.fog.color.copy(k.bg);
       perfWrap(perf.updateStage, () => updateStage(scrollP * PHASE_COUNT));
@@ -1981,6 +2073,35 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
 
   let lastAppliedW = 0;
   let lastAppliedH = 0;
+  // Resolusi dinamis (putaran 2): skala internal diturunkan
+  // bertahap bila frame time rata-rata melewati ambang, dinaikkan
+  // lagi bila ada ruang. GPU lemah membayar biaya fragmen
+  // (antialias + banyak lampu MeshStandardMaterial) per piksel;
+  // menurunkan skala internal selama gerak jauh lebih efektif
+  // daripada membiarkan frame jatuh ke 30fps. Saat scroll/drag
+  // aktif skala dibias satu tingkat lebih rendah, dan frame
+  // tajam dirender lagi sesudah gerak berhenti.
+  const DYN_SCALES = [1, 0.85, 0.72, 0.6, 0.5];
+  const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+  let dynLevel = coarsePointer ? 1 : 0;
+  let interactionBias = false;
+  let frameEma = 16.7;
+  let workEma = 8;
+  let lastDynCheckAt = 0;
+  let dynGoodChecks = 0;
+  function applyPixelRatio(): void {
+    if (!lastAppliedW || !lastAppliedH) return;
+    const prCap = coarsePointer ? 1.5 : 2;
+    const scale = DYN_SCALES[dynLevel] * (interactionBias ? 0.85 : 1);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, prCap) * scale);
+    renderer.setSize(lastAppliedW, lastAppliedH, false);
+    needsRender = true;
+  }
+  function setInteractionBias(on: boolean): void {
+    if (interactionBias === on) return;
+    interactionBias = on;
+    applyPixelRatio();
+  }
   function resize(): void {
     if (contextLost) return;
     needsRender = true;
@@ -2019,11 +2140,10 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     forceNextResize = false;
     lastAppliedW = w;
     lastAppliedH = h;
-    // Cap pixelRatio lebih rendah pada pointer kasar (HP/tablet) agar
-    // beban GPU dan risiko kehilangan konteks berkurang.
-    const prCap = window.matchMedia('(pointer: coarse)').matches ? 1.5 : 2;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, prCap));
-    renderer.setSize(w, h, false);
+    // Cap pixelRatio lebih rendah pada pointer kasar (HP/tablet)
+    // agar beban GPU dan risiko kehilangan konteks berkurang;
+    // skala dinamis diterapkan di atas cap itu.
+    applyPixelRatio();
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     positionCamera();
@@ -2037,44 +2157,79 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   let dragMoved = false;
   let lastX = 0;
   let lastY = 0;
+  // Drag di-coalesce ke frame render (putaran 2): pointermove
+  // bisa tiba jauh lebih sering daripada laju frame, dan versi
+  // lama membayar raycast hover + getBoundingClientRect pada
+  // setiap event sambil memaksa render penuh terus-menerus —
+  // main thread jenuh sampai input berikutnya timeout menit-menit
+  // (tes bareng 2026-12-19, drag fase 2). Sekarang event hanya
+  // mengakumulasi delta; frameBody menerapkannya sekali per
+  // frame, raycast hover dibatasi sekali per frame dan hanya
+  // bila pointer bergerak >=6px, rect di-cache 250ms, dan skala
+  // render diturunkan selama drag.
+  let pendingDx = 0;
+  let pendingDy = 0;
+  let pendingHover: { x: number; y: number } | null = null;
+  let lastHoverRayX = -999;
+  let lastHoverRayY = -999;
+  const rectCache = { t: 0, left: 0, top: 0, width: 0, height: 0 };
+  function stageRect(): typeof rectCache {
+    const now = performance.now();
+    if (now - rectCache.t > 250 || !rectCache.width) {
+      const r = stage.getBoundingClientRect();
+      rectCache.t = now;
+      rectCache.left = r.left;
+      rectCache.top = r.top;
+      rectCache.width = r.width;
+      rectCache.height = r.height;
+    }
+    return rectCache;
+  }
 
   canvas.addEventListener('pointerdown', (event) => {
     dragging = true;
+    dragMoved = false;
+    pendingDx = 0;
+    pendingDy = 0;
     lastX = event.clientX;
     lastY = event.clientY;
     canvas.setPointerCapture(event.pointerId);
+    setInteractionBias(true);
   });
-  canvas.addEventListener('pointermove', (event) => {
-    if (dragging) {
-      const dx = event.clientX - lastX;
-      const dy = event.clientY - lastY;
-      lastX = event.clientX;
-      lastY = event.clientY;
-      if (!dragMoved && Math.abs(dx) + Math.abs(dy) > 2) {
-        dragMoved = true;
-        opts.onFirstDrag();
+  canvas.addEventListener(
+    'pointermove',
+    (event) => {
+      if (dragging) {
+        pendingDx += event.clientX - lastX;
+        pendingDy += event.clientY - lastY;
+        lastX = event.clientX;
+        lastY = event.clientY;
+        if (!dragMoved && Math.abs(pendingDx) + Math.abs(pendingDy) > 2) {
+          dragMoved = true;
+          opts.onFirstDrag();
+        }
+        if (reduced) {
+          baseAz = THREE.MathUtils.clamp(baseAz - pendingDx * 0.0045, -0.35, 0.35);
+          basePol = THREE.MathUtils.clamp(basePol + pendingDy * 0.0028, 1.12, 1.5);
+          pendingDx = 0;
+          pendingDy = 0;
+          az = THREE.MathUtils.clamp(baseAz, -0.35, 0.35);
+          pol = basePol;
+          positionCamera();
+          renderOnce();
+        }
+      } else if (event.pointerType === 'mouse' && !reduced) {
+        pendingHover = { x: event.clientX, y: event.clientY };
       }
-      baseAz = THREE.MathUtils.clamp(baseAz - dx * 0.0045, -0.35, 0.35);
-      basePol = THREE.MathUtils.clamp(basePol + dy * 0.0028, 1.12, 1.5);
-      if (reduced) {
-        az = THREE.MathUtils.clamp(baseAz, -0.35, 0.35);
-        pol = basePol;
-        positionCamera();
-        renderOnce();
-      }
-    } else if (event.pointerType === 'mouse' && !reduced) {
-      const rect = stage.getBoundingClientRect();
-      canvas.style.cursor = hitSwitch(event.clientX, event.clientY) ? 'pointer' : '';
-      parAz = ((event.clientX - rect.left) / rect.width - 0.5) * 0.14;
-      parPol = ((event.clientY - rect.top) / rect.height - 0.5) * 0.06;
-    }
-  });
+    },
+    { passive: true },
+  );
   const raycaster = new THREE.Raycaster();
   const pointerNdc = new THREE.Vector2();
   let downX = 0;
   let downY = 0;
   function hitSwitch(clientX: number, clientY: number): boolean {
-    const rect = canvas.getBoundingClientRect();
+    const rect = stageRect();
     if (!rect.width || !rect.height) return false;
     pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
@@ -2088,6 +2243,9 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   const endDrag = (event?: PointerEvent): void => {
     const wasDragging = dragging;
     dragging = false;
+    pendingDx = 0;
+    pendingDy = 0;
+    setInteractionBias(false);
     if (
       wasDragging &&
       event &&
@@ -2125,9 +2283,78 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     // meninggalkan canvas membeku pada gradasi CSS sementara DOM
     // terus maju.
     if (running) rafId = requestAnimationFrame(frame);
+    // Pengukur resolusi dinamis: interval rAF mencerminkan total
+    // waktu frame termasuk swap GPU. Pemeriksaan tiap 700ms
+    // dengan histeresis agar skala tidak berosilasi.
+    if (lastFrameAt > 0) {
+      const interval = now - lastFrameAt;
+      if (interval > 0 && interval < 1000) frameEma = frameEma * 0.9 + interval * 0.1;
+      if (now - lastDynCheckAt > 700) {
+        lastDynCheckAt = now;
+        if ((frameEma > 26 || workEma > 20) && dynLevel < DYN_SCALES.length - 1) {
+          dynLevel += 1;
+          dynGoodChecks = 0;
+          applyPixelRatio();
+        } else if (frameEma < 17.5 && workEma < 7 && dynLevel > 0) {
+          // Kenaikan memakai waktu kerja frameBody, bukan hanya
+          // interval rAF: pada layar 60Hz interval tidak pernah
+          // di bawah 16,7ms, jadi ambang interval saja membuat
+          // skala tidak pernah naik lagi sesudah turun.
+          dynGoodChecks += 1;
+          if (dynGoodChecks >= 3) {
+            dynLevel -= 1;
+            dynGoodChecks = 0;
+            applyPixelRatio();
+          }
+        } else {
+          dynGoodChecks = 0;
+        }
+      }
+    }
     lastFrameAt = now;
     try {
-      frameBody(now);
+      if (!PERF) {
+        const wt0 = performance.now();
+        frameBody(now);
+        workEma = workEma * 0.9 + (performance.now() - wt0) * 0.1;
+      } else {
+        const before = {
+          placeCamera: perf.placeCamera.total,
+          cameraParams: perf.cameraParams.total,
+          updateStage: perf.updateStage.total,
+          applyState: perf.applyState.total,
+          render: perf.render.total,
+        };
+        const t0 = performance.now();
+        frameBody(now);
+        const work = performance.now() - t0;
+        workEma = workEma * 0.9 + work * 0.1;
+        perf.frameBody.n += 1;
+        perf.frameBody.total += work;
+        if (work > perf.frameBody.max) perf.frameBody.max = work;
+        if (perf.samples.length < 20000) {
+          perf.samples.push({
+            t: now,
+            work,
+            unit: scrollP * PHASE_COUNT,
+            placeCamera: perf.placeCamera.total - before.placeCamera,
+            cameraParams: perf.cameraParams.total - before.cameraParams,
+            updateStage: perf.updateStage.total - before.updateStage,
+            applyState: perf.applyState.total - before.applyState,
+            render: perf.render.total - before.render,
+            calls: renderer.info.render.calls,
+            triangles: renderer.info.render.triangles,
+            geometries: renderer.info.memory.geometries,
+            textures: renderer.info.memory.textures,
+            programs: renderer.info.programs?.length ?? 0,
+            canvasW: renderer.domElement.width,
+            canvasH: renderer.domElement.height,
+            pixelRatio: renderer.getPixelRatio(),
+            visibleScenes: deck.scenes.filter((s) => s.group.visible).map((s) => s.key).join(','),
+            shopVisible: shopGroup.visible ? 1 : 0,
+          });
+        }
+      }
     } catch {
       // Frame berikutnya dicoba lagi; keadaan scroll terbaru tetap
       // diterapkan karena frameBody membaca scrollP saat ini.
@@ -2172,6 +2399,30 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
         resolve();
       }
     }
+    // Terapkan delta drag terakumulasi sekali per frame.
+    if (pendingDx !== 0 || pendingDy !== 0) {
+      baseAz = THREE.MathUtils.clamp(baseAz - pendingDx * 0.0045, -0.35, 0.35);
+      basePol = THREE.MathUtils.clamp(basePol + pendingDy * 0.0028, 1.12, 1.5);
+      pendingDx = 0;
+      pendingDy = 0;
+    }
+    if (pendingHover) {
+      const hx = pendingHover.x;
+      const hy = pendingHover.y;
+      pendingHover = null;
+      const rect = stageRect();
+      if (rect.width && rect.height) {
+        parAz = ((hx - rect.left) / rect.width - 0.5) * 0.14;
+        parPol = ((hy - rect.top) / rect.height - 0.5) * 0.06;
+        if (Math.abs(hx - lastHoverRayX) + Math.abs(hy - lastHoverRayY) >= 6) {
+          lastHoverRayX = hx;
+          lastHoverRayY = hy;
+          canvas.style.cursor = hitSwitch(hx, hy) ? 'pointer' : '';
+        }
+      }
+    }
+    // Bias resolusi selama gerak: scroll belum menetap atau drag.
+    setInteractionBias(dragging || (scrollMode && scrollP !== scrollTarget));
     const azTarget = THREE.MathUtils.clamp(baseAz + parAz, -0.35, 0.35);
     const polTarget = THREE.MathUtils.clamp(basePol + parPol, 1.12, 1.5);
     az = THREE.MathUtils.damp(az, azTarget, 7, dt);
@@ -2243,12 +2494,17 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       scrollMode = true;
       scrollTarget = THREE.MathUtils.clamp(progress, 0, 1);
       // Render langsung bila loop tidak berjalan ATAU frame terakhir
-      // sudah basi (>300ms): scroll tidak boleh bergantung pada loop
+      // sudah basi (>600ms): scroll tidak boleh bergantung pada loop
       // yang mungkin berhenti tanpa terdeteksi (exception lama,
-      // rAF tercekik, atau setVisible(false) keliru dari IO). Pada
-      // jalur pemulihan ini progres ter-render dilompatkan ke target
-      // agar canvas tidak membeku di posisi lama.
-      const stale = performance.now() - lastFrameAt > 150;
+      // rAF tercekik, atau setVisible(false) keliru dari IO). Ambang
+      // 150ms lama terlalu rendah untuk perangkat lemah: frame
+      // 200ms yang sehat pun memicu render sinkron kedua di jalur
+      // scroll (render ganda per frame, harness putaran 2). Loop
+      // yang berjalan membaca scrollTarget terbaru pada frame
+      // berikutnya, jadi pemulihan cukup untuk loop yang benar-
+      // benar berhenti. Pada jalur pemulihan progres ter-render
+      // dilompatkan ke target agar canvas tidak membeku.
+      const stale = performance.now() - lastFrameAt > 600;
       if (reduced || !running || stale) {
         scrollP = scrollTarget;
         snapCamera = true;

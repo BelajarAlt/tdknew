@@ -66,10 +66,10 @@ const METAS: SceneMeta[] = [
   { key: 'studio-interior', focusCenter: { x: 0, y: 0.2, z: 0 }, focusHalf: { x: 4.0, y: 2.6, z: 1.4 }, az: 0.12, pol: 1.35, bg: 0x3a3540, load: () => import('./stage-scenes/studio-interior') },
   { key: 'totem', focusCenter: { x: 0, y: 0.6, z: 0 }, focusHalf: { x: 1.6, y: 2.9, z: 1.0 }, az: 0.25, pol: 1.35, bg: 0x08222a, load: () => import('./stage-scenes/totem') },
   { key: 'dap-gabungan', focusCenter: { x: 0.35, y: 0.5, z: 0.2 }, focusHalf: { x: 5.4, y: 2.7, z: 1.6 }, az: 0.52, pol: 1.32, bg: 0xc7d3d6, load: () => import('./stage-scenes/dap-gabungan') },
-  { key: 'papan-praktik', focusCenter: { x: 0, y: 0.3, z: 0 }, focusHalf: { x: 2.6, y: 2.4, z: 1.4 }, az: 0.35, pol: 1.32, bg: 0xb8ccd4, load: () => import('./stage-scenes/papan-praktik') },
+  { key: 'papan-praktik', focusCenter: { x: 0, y: 0.45, z: 0 }, focusHalf: { x: 3.6, y: 2.6, z: 1.6 }, az: 0.35, pol: 1.32, bg: 0xb8ccd4, load: () => import('./stage-scenes/papan-praktik') },
   { key: 'branding-toko', focusCenter: { x: 0, y: 0.2, z: 0.3 }, focusHalf: { x: 4.7, y: 2.6, z: 1.6 }, az: 0.25, pol: 1.32, bg: 0x08222a, load: () => import('./stage-scenes/branding-toko') },
   { key: 'neonbox-custom-outdoor', focusCenter: { x: 0, y: 0.3, z: 0.2 }, focusHalf: { x: 3.4, y: 2.8, z: 1.4 }, az: 0.2, pol: 1.32, bg: 0xb4cdd6, load: () => import('./stage-scenes/neonbox-custom-outdoor') },
-  { key: 'neonbox-bulat', focusCenter: { x: 0.6, y: 0.3, z: 0.5 }, focusHalf: { x: 3.2, y: 2.6, z: 1.8 }, az: 0.35, pol: 1.3, bg: 0x08222a, load: () => import('./stage-scenes/neonbox-bulat') },
+  { key: 'neonbox-bulat', focusCenter: { x: 0.4, y: 0.4, z: 0.5 }, focusHalf: { x: 4.0, y: 2.8, z: 1.8 }, az: 0.35, pol: 1.3, bg: 0x08222a, load: () => import('./stage-scenes/neonbox-bulat') },
   { key: 'sagara-lugina', focusCenter: { x: 0, y: 0.35, z: 0 }, focusHalf: { x: 4.3, y: 2.5, z: 1.3 }, az: 0.16, pol: 1.34, bg: 0x241e1c, load: () => import('./stage-scenes/sagara-lugina') },
   { key: 'standing-sign', focusCenter: { x: 0.2, y: 0.15, z: 0.2 }, focusHalf: { x: 5.8, y: 2.6, z: 2.0 }, az: 0.22, pol: 1.3, bg: 0x24333c, load: () => import('./stage-scenes/standing-sign') },
 ];

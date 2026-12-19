@@ -536,6 +536,25 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
       padding: 10px 10px;
     }
   }
+  /* Selama panggung scroll intro beranda tampil, tombol WA
+     melayang disembunyikan: kartu caption fase duduk di area
+     bawah yang sama dan tombol melayang menimpa teksnya (tes
+     bareng 309px 2026-12-19). Panel fase 4 dan gelembung Boksa
+     fase 15 membawa CTA WhatsApp sendiri. Kelas ss-active
+     dikelola ScrollScene mengikuti irisan stage dengan viewport. */
+  body.ss-active .wa-float { display: none; }
+  /* Layar sangat sempit (<=380px): wordmark diperkecil agar
+     "TALENTA NEON BOX" utuh dan navigasi tetap punya ruang
+     geser; pada 309px ukuran lama memotong judul di kanan. */
+  @media (max-width: 380px) {
+    .header-inner { gap: 9px; padding: 8px 10px 6px; }
+    .brand { gap: 7px; min-width: 0; }
+    .brand-logo { height: 24px; }
+    .brand-text { min-width: 0; }
+    .brand-word { font-size: 1.02rem; letter-spacing: .02em; }
+    .brand-sub { font-size: 9px; }
+    .main-nav a { padding: 10px 8px; }
+  }
   @media (max-width: 760px) {
     .hero-grid, .ledger-grid { grid-template-columns: 1fr; }
     .spec-row { grid-template-columns: 1fr; gap: 2px; }

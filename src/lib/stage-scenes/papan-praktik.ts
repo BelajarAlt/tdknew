@@ -58,7 +58,7 @@ for (let i = 0; i < 7; i += 1) {
 }
 
 // Trotoar, tepi jalan, dan siluet mobil silver di belakang.
-ground(g, std({ color: 0x8f969a, roughness: 0.98 }), 26, 10, 1.6);
+ground(g, std({ color: 0x8f969a, roughness: 0.98 }), 34, 46, 12);
 box(g, 26, 0.1, 3.4, std({ color: 0x3c454b, roughness: 1 }), 0, GROUND_Y - 0.04, 5.2);
 const carMat = std({ color: 0xb9bfc4, roughness: 0.35, metalness: 0.5 });
 box(g, 2.9, 0.62, 1.15, carMat, 3.6, GROUND_Y + 0.55, -0.7);
@@ -185,8 +185,8 @@ await maybeYield();
 return (v) => {
   lamp.intensity = 6 * v;
   lampMat.emissiveIntensity = 2 * v;
-  panelMat.emissiveIntensity = 0.05 + 0.3 * v;
-  panelBackMat.emissiveIntensity = 0.05 + 0.3 * v;
+  panelMat.emissiveIntensity = 0.04 + 0.14 * v;
+  panelBackMat.emissiveIntensity = 0.04 + 0.14 * v;
 };
     
 }

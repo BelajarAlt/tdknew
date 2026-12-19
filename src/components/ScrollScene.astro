@@ -135,7 +135,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     <div class="ss-phase ss-phase-side" data-phase="15">
       <p class="ss-kicker">Lain-lain</p>
       <p class="ss-line">Sign Kecil / Papan Petunjuk</p>
-      <p class="ss-sub">Satu area, banyak sign kecil: standing sign Le Semar, tiang penunjuk PARKIR, MUSHOLLA, TOILET, dan KELUAR, papan peringatan CCTV 24 JAM, totem parkir MASUK MOBIL, sampai larangan merokok. Tanda skala kecil untuk UMKM, hotel, dan area publik.</p>
+      <p class="ss-sub">Satu area, banyak sign kecil: standing sign Le Semar, penunjuk PARKIR, MUSHOLLA, TOILET, KELUAR, papan CCTV 24 JAM, totem MASUK MOBIL, sampai larangan merokok.</p>
       <p class="ss-sub"><a class="ss-link" href="/layanan/papan-nama/#standing-sign">Lihat detail</a></p>
     </div>
 
@@ -276,6 +276,13 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
+    /* Pergantian kartu berurutan (keluar dulu, baru masuk) dengan
+       geseran vertikal kecil lewat --ss-ty: dua kartu tidak
+       pernah sama-sama terbaca bertumpuk (ghosting 11-12, tes
+       bareng 2026-12-19). will-change membuat opacity/transform
+       dikerjakan compositor, bukan paint main thread. */
+    transform: translateY(var(--ss-ty, 0px));
+    will-change: opacity, transform;
   }
   .scroll-scene.is-live .ss-phase {
     display: flex;
@@ -289,7 +296,7 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
   .ss-phase-1 {
     left: 50%;
     bottom: max(20px, env(safe-area-inset-bottom));
-    transform: translateX(-50%);
+    transform: translateX(-50%) translateY(var(--ss-ty, 0px));
     width: min(92vw, 440px);
     align-items: center;
   }
@@ -400,6 +407,8 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     border-left: 4px solid var(--amber, #ffb020);
     background: linear-gradient(155deg, rgba(11, 36, 44, 0.92), rgba(10, 40, 49, 0.86));
     color: var(--cream, #fff6e9);
+    transform: translateY(var(--ss-ty, 0px));
+    will-change: opacity, transform;
   }
   .scroll-scene.is-live .ss-panel {
     opacity: 0;
@@ -535,9 +544,20 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
   }
   .ss-boksa-bubble.is-swap { opacity: 0; transform: translateY(4px); }
   .ss-boksa-bubble a { color: #0e3540; font-weight: 700; text-decoration-color: #ffb020; text-underline-offset: 2px; pointer-events: auto; }
+  /* Selama scroll aktif, animasi bob Boksa dijeda dan filter
+     drop-shadow dimatikan: keduanya memaksa repaint per frame
+     tepat saat kamera 3D bergerak (regresi steady-state). Keduanya
+     kembali sesudah scroll berhenti 180ms. */
+  .scroll-scene.ss-scrolling .ss-boksa-img {
+    animation-play-state: paused;
+    filter: none;
+  }
   @media (max-width: 640px) {
-    .ss-boksa { right: 8px; bottom: auto; top: 66px; width: 66px; }
-    .ss-boksa-bubble { width: 172px; font-size: 0.8rem; bottom: auto; top: 2px; right: calc(100% + 4px); padding: 8px 10px; }
+    /* Boksa di pojok kanan atas stage (bukan 66px dari atas yang
+       menimpa rel indikator), gelembung selebar ruang tersisa di
+       kirinya agar tidak terpotong tepi kiri pada 309px. */
+    .ss-boksa { right: 8px; bottom: auto; top: 10px; width: 62px; }
+    .ss-boksa-bubble { width: min(176px, calc(100vw - 96px)); font-size: 0.8rem; bottom: auto; top: 2px; right: calc(100% + 4px); padding: 8px 10px; }
     .ss-boksa-bubble::after { bottom: auto; top: 14px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -655,7 +675,11 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     }
     .ss-phase-side {
       left: 12px;
-      right: 12px;
+      /* Rel indikator fase (penghitung + titik) menempati ±46px
+         di kanan stage; kartu berhenti 58px dari kanan agar rel
+         tidak pernah menimpa judul/teks kartu (tes bareng 309px:
+         tumpang tindih di fase 1,3,5,9,10,11,13,14,15). */
+      right: 74px;
       width: auto;
       bottom: calc(18px + env(safe-area-inset-bottom, 0px));
     }
@@ -672,22 +696,43 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     }
     .ss-panel {
       left: 12px;
-      right: 12px;
+      right: 74px;
       width: auto;
       bottom: calc(18px + env(safe-area-inset-bottom, 0px));
       max-height: calc(100% - 30px);
-      padding: 20px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+      padding: 16px 16px calc(12px + env(safe-area-inset-bottom, 0px));
       background: linear-gradient(155deg, rgba(11, 36, 44, 0.96), rgba(10, 40, 49, 0.94));
     }
     .ss-panel h1 {
-      font-size: clamp(1.9rem, 8.6vw, 2.4rem);
+      font-size: clamp(1.45rem, 7.2vw, 2rem);
+      line-height: 1.04;
     }
+    .ss-slogan { font-size: 1.05rem; margin: 4px 0 6px; }
     .ss-panel .lead {
-      font-size: 1rem;
+      font-size: 0.9rem;
+      line-height: 1.38;
     }
+    .ss-panel .hero-cta { margin-top: 10px; gap: 8px; }
+    .ss-panel .btn { min-height: 42px; padding: 8px 13px; font-size: 0.92rem; }
+    .ss-panel .hero-specs { margin: 10px 0 2px; padding-top: 8px; gap: 5px 18px; }
+    .ss-panel .hero-specs dd { font-size: 1rem; }
     .ss-phase-1 {
-      bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      left: 12px;
+      right: 74px;
+      width: auto;
+      transform: translateY(var(--ss-ty, 0px));
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
     }
+    /* Fase 15: teks sign kecil panjang; kartu dibatasi 36% tinggi
+       stage dan bisa digeser isinya agar scene tetap terlihat. */
+    .ss-phase[data-phase="15"] {
+      max-height: 44%;
+      overflow-y: auto;
+    }
+    .ss-phase[data-phase="15"] .ss-sub { font-size: 0.88rem; line-height: 1.38; }
+    .ss-indicator { right: 6px; gap: 8px; }
+    .ss-count { padding: 3px 6px; font-size: 0.72rem; }
+    .ss-dot { width: 28px; height: 28px; }
   }
   @media (max-width: 760px) and (max-height: 760px) {
     .ss-panel {
@@ -712,6 +757,21 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     .ss-panel .hero-specs dd {
       font-size: 1.05rem;
     }
+  }
+  /* Layar sangat sempit: panel fase 4 dipadatkan agar seluruh
+     isi (H1, slogan, lead, CTA, statistik) muat di dalam stage
+     tanpa gulir internal dan tanpa menutupi seluruh scene. */
+  @media (max-width: 380px) {
+    .ss-panel { padding: 12px 14px calc(10px + env(safe-area-inset-bottom, 0px)); }
+    .ss-panel h1 { font-size: 1.28rem; line-height: 1.02; }
+    .ss-slogan { font-size: 0.95rem; margin: 3px 0 5px; }
+    .ss-panel .lead { font-size: 0.84rem; line-height: 1.32; }
+    .ss-panel .hero-cta { margin-top: 8px; gap: 6px; }
+    .ss-panel .btn { min-height: 40px; padding: 7px 11px; font-size: 0.88rem; }
+    .ss-panel .hero-specs { margin: 8px 0 2px; padding-top: 7px; gap: 4px 14px; }
+    .ss-panel .hero-specs dd { font-size: 0.95rem; }
+    .ss-line { font-size: 1.3rem; }
+    .ss-sub { font-size: 0.9rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     .ss-stage canvas,
@@ -807,7 +867,15 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
   // Penghitung performa panel (?perf=1) untuk harness lokal.
   const PERF_PANELS = location.search.includes('perf');
   const perfPanels = { n: 0, total: 0, max: 0 };
-  if (PERF_PANELS) (window as unknown as { __tdkPerfPanels: typeof perfPanels }).__tdkPerfPanels = perfPanels;
+  const perfDom = {
+    updateProgress: { n: 0, total: 0, max: 0 },
+    updatePin: { n: 0, total: 0, max: 0 },
+    samples: [] as Array<Record<string, number>>,
+  };
+  if (PERF_PANELS) {
+    (window as unknown as { __tdkPerfPanels: typeof perfPanels }).__tdkPerfPanels = perfPanels;
+    (window as unknown as { __tdkPerfDom: typeof perfDom }).__tdkPerfDom = perfDom;
+  }
   if (root) initScrollScene(root);
 
   function initScrollScene(root: HTMLElement): void {
@@ -822,11 +890,36 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const header = document.querySelector('.site-header');
+    // Metrik layout di-cache dan hanya disegarkan pada resize /
+    // watchdog: jalur scroll (rAF) tidak membaca layout sama
+    // sekali, sehingga tidak ada forced reflow di tengah frame
+    // scroll (regresi steady-state putaran 2).
+    const metrics = { rootTop: 0, rootH: 0, stageH: 0, headerH: 77, ready: false };
+    const refreshMetrics = (): void => {
+      metrics.rootTop = root.offsetTop;
+      metrics.rootH = root.offsetHeight;
+      metrics.stageH = stage.offsetHeight;
+      metrics.headerH = header ? (header as HTMLElement).offsetHeight : 77;
+      metrics.ready = true;
+    };
     const measure = (): void => {
       if (header) root.style.setProperty('--header-h', `${(header as HTMLElement).offsetHeight}px`);
+      refreshMetrics();
     };
     measure();
     window.addEventListener('resize', measure, { passive: true });
+    // Tombol WA melayang disembunyikan selama stage intro
+    // beririsan viewport (kelas ss-active di Layout): kartu
+    // caption memakai area bawah yang sama.
+    if ('IntersectionObserver' in window) {
+      const stageIo = new IntersectionObserver(
+        (entries) => {
+          document.body.classList.toggle('ss-active', entries.some((e) => e.isIntersecting));
+        },
+        { threshold: 0 },
+      );
+      stageIo.observe(stage);
+    }
 
     let api: SignSceneApi | null = null;
     let failed = false;
@@ -843,7 +936,8 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     let activePhase = 1;
     // Keadaan panel terakhir yang ditulis ke DOM, untuk menghindari
     // penulisan gaya berulang pada setiap frame.
-    const panelState = new Map<HTMLElement, { o: number; vis: string; pe: string }>();
+    const panelState = new Map<HTMLElement, { o: number; ty: number; vis: string; pe: string }>();
+    let lastPanelUnit = Number.NaN;
     let lastLitSwitch: boolean | null = null;
 
     // Boksa, pemandu tur 2D di sudut stage. Pose dan gelembung
@@ -915,6 +1009,14 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
               jempol: m.BOKSA_JEMPOL,
             };
             boksaBox.classList.add('is-ready');
+            // Decode semua pose di muka pada waktu idle agar
+            // pertukaran pose di pergantian fase tidak membayar
+            // decode gambar di tengah scroll.
+            Object.values(boksaPoses).forEach((src) => {
+              const im = new Image();
+              im.src = src;
+              if (typeof im.decode === 'function') im.decode().catch(() => undefined);
+            });
             boksaShow(activePhase);
           })
           .catch(() => undefined);
@@ -926,24 +1028,40 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
       }
     }
 
-    // Ramp fade dihaluskan smootherstep: pasangan jendela masuk
-    // dan keluar yang sama persis berjumlah opacity 1 di semua
-    // titik, sehingga crossfade bersih tanpa hantu ganda yang
-    // sama-sama terbaca dan tanpa celah caption kosong.
-    function fade(p: number, inStart: number, inEnd: number, outStart: number, outEnd: number): number {
-      const smoother = (t: number): number => {
-        const c = Math.min(Math.max(t, 0), 1);
-        return c * c * c * (c * (c * 6 - 15) + 10);
-      };
-      if (p < inStart) return 0;
-      if (p < inEnd) return smoother((p - inStart) / Math.max(inEnd - inStart, 0.0001));
-      if (p < outStart) return 1;
-      if (p < outEnd) return 1 - smoother((p - outStart) / Math.max(outEnd - outStart, 0.0001));
-      return 0;
+    // Pergantian kartu berurutan, bukan crossfade bertumpuk:
+    // kartu lama selesai keluar tepat sesudah batas fase, kartu
+    // baru baru masuk sesudahnya (dengan geseran vertikal kecil).
+    // Crossfade lama membuat dua kartu sama-sama terbaca pada
+    // titik silang (ghosting 11-12 pada tes bareng 2026-12-19,
+    // dua judul panjang bertumpuk di geometri yang sama). Batas
+    // adalah titik tengah antar pusat fase, sama dengan batas
+    // penghitung fase.
+    const PHASE_BOUND = [1.15, 2.3, 3.4, 4.2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+    function smoother01(t: number): number {
+      const c = Math.min(Math.max(t, 0), 1);
+      return c * c * c * (c * (c * 6 - 15) + 10);
+    }
+    function panelAt(unit: number, phase: number): { o: number; ty: number } {
+      const inStart = phase === 1 ? -0.12 : PHASE_BOUND[phase - 2] + 0.02;
+      const inEnd = inStart + 0.12;
+      const outStart = phase === 15 ? Number.POSITIVE_INFINITY : PHASE_BOUND[phase - 1] - 0.1;
+      const outEnd = outStart + 0.12;
+      if (unit < inStart) return { o: 0, ty: 10 };
+      if (unit < inEnd) {
+        const t = smoother01((unit - inStart) / 0.12);
+        return { o: t, ty: (1 - t) * 10 };
+      }
+      if (unit < outStart) return { o: 1, ty: 0 };
+      if (unit < outEnd) {
+        const t = smoother01((unit - outStart) / 0.12);
+        return { o: 1 - t, ty: -t * 8 };
+      }
+      return { o: 0, ty: -8 };
     }
 
     function scrollable(): number {
-      return Math.max(root.offsetHeight - stage!.offsetHeight, 1);
+      if (!metrics.ready) refreshMetrics();
+      return Math.max(metrics.rootH - metrics.stageH, 1);
     }
 
     function scrollToUnit(unit: number): void {
@@ -965,66 +1083,48 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     function applyPanels(p: number): void {
       const perfT0 = PERF_PANELS ? performance.now() : 0;
       const unit = p * 15;
-      // Jendela caption diselaraskan ke batas penghitung fase
-      // (putaran 5): batas adalah titik tengah antar pusat fase
-      // (1,15; 2,3; 3,4; 4,2; lalu 5,0; 6,0; ...). Jendela keluar
-      // panel lama membentang batas-0,10 sampai batas+0,12;
-      // jendela masuk panel baru digeser sedikit sesudahnya
-      // (batas-0,02 sampai batas+0,14), sehingga caption milik
-      // fase yang ditampilkan
-      // penghitung selalu dominan, pergantian dominasi terjadi
-      // tepat sesudah batas, dan pada titik silang kedua caption
-      // sama-sama redup (tidak ada hantu ganda yang sama-sama
-      // terbaca) sementara opacity maksimum tidak pernah jatuh
-      // di bawah 0,25.
-      const opacities: Record<string, number> = {
-        '1': fade(unit, -0.01, 0, 1.05, 1.27),
-        '2': fade(unit, 1.13, 1.29, 2.2, 2.42),
-        '3': fade(unit, 2.28, 2.44, 3.24, 3.42),
-        // Panel headline masuk sesudah kamera mulai mundur dari
-        // close-up (kunci close-up 3,35, kunci lebar 3,78) dan
-        // caption fase 3 sudah selesai keluar di 3,42, sehingga
-        // caption lama tidak menimpa statistik/CTA panel.
-        '4': fade(unit, 3.24, 3.54, 4.1, 4.32),
-      };
-      for (let i = 0; i < 11; i += 1) {
-        const c = 4.5 + i;
-        // Panel produk pertama masuk di batas 4,2 (batas fase
-        // 4-5), bukan 4,0: batas penghitungnya bergeser karena
-        // pusat fase 4 kini 3,9.
-        const inStart = i === 0 ? 4.18 : c - 0.52;
-        const inEnd = i === 0 ? 4.34 : c - 0.36;
-        opacities[String(5 + i)] = fade(unit, inStart, inEnd, c + 0.4, c + 0.62);
+      // applyPanels dipanggil dari updateProgress dan dari
+      // onRenderProgress loop WebGL; unit yang sama tidak perlu
+      // diproses dua kali dalam frame yang sama.
+      if (unit === lastPanelUnit) return;
+      lastPanelUnit = unit;
+      const states: Array<{ o: number; ty: number }> = [];
+      let maxOpacity = 0;
+      for (let phase = 1; phase <= 15; phase += 1) {
+        const s = panelAt(unit, phase);
+        states.push(s);
+        if (s.o > maxOpacity) maxOpacity = s.o;
       }
-      // Jaminan anti-blank caption: bila karena alasan apa pun
-      // semua panel redup (misalnya progres melompat), panel fase
-      // terdekat dipaksa tampil penuh. Caption tidak pernah kosong.
-      const maxOpacity = Math.max(...Object.values(opacities));
-      if (maxOpacity < 0.2) {
-        let nearestKey = '1';
+      // Jaminan anti-blank caption: hanya bila semua panel
+      // benar-benar nol (progres melompat tepat ke titik serah
+      // terima), panel fase terdekat dipaksa tampil penuh.
+      if (maxOpacity < 0.02) {
+        let nearestIdx = 0;
         let bestDist = Number.POSITIVE_INFINITY;
         PHASE_META.forEach((meta, i) => {
           const d = Math.abs(unit - meta.center);
           if (d < bestDist) {
             bestDist = d;
-            nearestKey = String(i + 1);
+            nearestIdx = i;
           }
         });
-        opacities[nearestKey] = 1;
+        states[nearestIdx] = { o: 1, ty: 0 };
       }
       phases.forEach((el) => {
-        const o = opacities[el.dataset.phase ?? ''] ?? 0;
+        const s = states[Number(el.dataset.phase ?? '1') - 1] ?? { o: 0, ty: 0 };
+        const o = s.o;
         // Tulis gaya hanya bila berubah berarti: menulis opacity,
-        // visibility, dan pointer-events 15 panel pada setiap frame
-        // memicu style recalc + paint yang bertabrakan dengan swap
-        // scene WebGL di pergantian fase.
+        // transform, visibility, dan pointer-events 15 panel pada
+        // setiap frame memicu style recalc + paint yang
+        // bertabrakan dengan swap scene WebGL di pergantian fase.
         const prev = panelState.get(el);
         const vis = o > 0.01 ? 'visible' : 'hidden';
         const pe = o > 0.6 ? 'auto' : 'none';
         if (!prev || Math.abs(prev.o - o) > 0.004) el.style.opacity = String(o);
+        if (!prev || Math.abs(prev.ty - s.ty) > 0.4) el.style.setProperty('--ss-ty', `${s.ty.toFixed(1)}px`);
         if (!prev || prev.vis !== vis) el.style.visibility = vis;
         if (!prev || prev.pe !== pe) el.style.pointerEvents = pe;
-        panelState.set(el, { o, vis, pe });
+        panelState.set(el, { o, ty: s.ty, vis, pe });
       });
 
       // Fase aktif: pusat fase terdekat dari unit saat ini.
@@ -1089,12 +1189,20 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     function vvOffT(): number {
       return window.visualViewport ? window.visualViewport.offsetTop : 0;
     }
-    function updatePin(): void {
+    function updatePin(checkDeviation = false): void {
+      const perfT0 = PERF_PANELS ? performance.now() : 0;
+      updatePinInner(checkDeviation);
+      if (PERF_PANELS) {
+        const d = performance.now() - perfT0;
+        perfDom.updatePin.n += 1;
+        perfDom.updatePin.total += d;
+        if (d > perfDom.updatePin.max) perfDom.updatePin.max = d;
+      }
+    }
+    function updatePinInner(checkDeviation: boolean): void {
       if (!stage) return;
-      const headerH = header ? (header as HTMLElement).offsetHeight : 77;
-      const rootTop = root.offsetTop;
-      const rootH = root.offsetHeight;
-      const stageH = stage.offsetHeight;
+      if (!metrics.ready) refreshMetrics();
+      const { headerH, rootTop, rootH, stageH } = metrics;
       const effScroll = window.scrollY + vvOffT();
       if (transformPin) {
         const maxY = Math.max(rootH - stageH, 0);
@@ -1105,6 +1213,12 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
         }
         return;
       }
+      // Pemeriksaan penyimpangan sticky (satu-satunya pembacaan
+      // layout di jalur ini, stage.offsetTop) hanya berjalan dari
+      // watchdog 100ms, bukan dari setiap frame scroll: pin CSS
+      // sticky dikerjakan compositor dan tidak butuh pengawasan
+      // per frame.
+      if (!checkDeviation) return;
       const pinStart = rootTop - headerH;
       const pinEnd = rootTop + rootH - stageH - headerH;
       if (effScroll <= pinStart + 1 || effScroll >= pinEnd - 1) {
@@ -1125,25 +1239,45 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     }
 
     function updateProgress(): void {
-      // Semua pembacaan layout dilakukan sebelum penulisan DOM
-      // (applyPanels) agar tidak ada forced synchronous layout di
-      // tengah frame scroll: urutan lama membaca rect stage sesudah
-      // panel ditulis, yang memaksa reflow pada setiap frame dan
-      // bertabrakan dengan swap scene WebGL.
+      const perfT0 = PERF_PANELS ? performance.now() : 0;
+      const panelsBefore = perfPanels.total;
+      const pinBefore = perfDom.updatePin.total;
+      updateProgressInner();
+      if (PERF_PANELS) {
+        const d = performance.now() - perfT0;
+        perfDom.updateProgress.n += 1;
+        perfDom.updateProgress.total += d;
+        if (d > perfDom.updateProgress.max) perfDom.updateProgress.max = d;
+        if (perfDom.samples.length < 20000) {
+          perfDom.samples.push({
+            t: performance.now(),
+            updateProgress: d,
+            panels: perfPanels.total - panelsBefore,
+            updatePin: perfDom.updatePin.total - pinBefore,
+            progress,
+          });
+        }
+      }
+    }
+    function updateProgressInner(): void {
+      // Nol pembacaan layout di jalur scroll: metrik di-cache
+      // (disegarkan resize/watchdog), progres murni aritmetika
+      // dari scrollY + pan visual viewport. Pembacaan offsetTop/
+      // offsetHeight per frame lama memaksa reflow yang
+      // bertabrakan dengan render WebGL (putaran 2).
+      if (!metrics.ready) refreshMetrics();
       const effScroll = window.scrollY + vvOffT();
-      const rootTop = root.offsetTop;
-      const stageH = stage ? stage.offsetHeight : 0;
-      const stageVisualTop = stage ? rootTop + stage.offsetTop - effScroll : Number.POSITIVE_INFINITY;
+      const { rootTop, rootH } = metrics;
       // Progres dari koordinat layout + pan visual viewport,
       // konsisten dengan updatePin: caption dan kamera mengikuti
       // posisi visual pengguna walau dokumen belum tergulir
       // (pan) atau rect tidak berubah.
       progress = Math.min(Math.max((effScroll - rootTop) / scrollable(), 0), 1);
       updatePin();
-      // Self-heal visibilitas: bila stage beririsan dengan viewport
-      // menurut koordinat layout, pastikan loop render hidup walau
-      // IO pernah melaporkan tidak terlihat.
-      if (api && stageVisualTop < window.innerHeight && stageVisualTop + stageH > 0) {
+      // Self-heal visibilitas: bila rentang scroll intro beririsan
+      // viewport, pastikan loop render hidup walau IO pernah
+      // melaporkan tidak terlihat.
+      if (api && effScroll + window.innerHeight > rootTop && effScroll < rootTop + rootH) {
         api.setVisible(true);
       }
       // Panel mengikuti progres ter-render dari adegan (teredam),
@@ -1159,7 +1293,13 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     }
 
     let ticking = false;
+    let scrollIdleTimer = 0;
     const onScroll = (): void => {
+      // Tandai scroll aktif: animasi/filter Boksa dijeda selama
+      // kamera bergerak (lihat CSS .ss-scrolling).
+      root.classList.add('ss-scrolling');
+      window.clearTimeout(scrollIdleTimer);
+      scrollIdleTimer = window.setTimeout(() => root.classList.remove('ss-scrolling'), 180);
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
@@ -1175,20 +1315,25 @@ const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jeni
     // URL, emulasi perangkat) juga memicu pemeriksaan segera.
     let watchdogTick = 0;
     window.setInterval(() => {
+      if (document.hidden) return;
       const r = root.getBoundingClientRect();
       if (r.bottom > -window.innerHeight && r.top < window.innerHeight * 2) {
-        updatePin();
+        // Watchdog adalah satu-satunya jalur yang menyegarkan
+        // metrik layout dan memeriksa penyimpangan pin; jalur
+        // scroll murni aritmetika.
+        refreshMetrics();
+        updatePin(true);
         watchdogTick += 1;
         if (watchdogTick % 5 === 0) updateProgress();
       }
     }, 100);
     if (window.visualViewport) {
-      const onVv = (): void => {
-        updatePin();
-        updateProgress();
-      };
-      window.visualViewport.addEventListener('scroll', onVv, { passive: true });
-      window.visualViewport.addEventListener('resize', onVv, { passive: true });
+      // Pan visual viewport dirutekan ke jalur rAF yang sama
+      // dengan scroll (dulu memanggil updateProgress langsung
+      // per event, menggandakan kerja frame saat bilah URL
+      // bergerak).
+      window.visualViewport.addEventListener('scroll', onScroll, { passive: true });
+      window.visualViewport.addEventListener('resize', onScroll, { passive: true });
     }
     window.addEventListener('resize', () => updateProgress(), { passive: true });
 

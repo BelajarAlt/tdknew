@@ -5,8 +5,8 @@ import { FONT_STACK, GROUND_Y, ROUND_FONT, SCRIPT_FONT } from '../stage-helpers'
 
 export async function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): Promise<(v: number) => void> {
   const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, maybeYield, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
-g.add(new THREE.HemisphereLight(0x33525e, 0x0b181d, 0.42));
-const moon = new THREE.DirectionalLight(0x8fb4c0, 0.3);
+g.add(new THREE.HemisphereLight(0x527a8f, 0x1a2c34, 1.6));
+const moon = new THREE.DirectionalLight(0x8fb4c0, 0.7);
 moon.position.set(6, 9, 6);
 g.add(moon);
 const front = new THREE.PointLight(0xffe3e3, 0, 12, 1.8);
@@ -14,7 +14,7 @@ front.position.set(1.6, 0.9, 3.6);
 g.add(front);
 
 // Fasad klinik sederhana dengan jendela hangat redup.
-box(g, 8.6, 4.6, 0.6, std({ color: 0x24424e, roughness: 0.95 }), -0.4, 0.1, -0.8);
+box(g, 8.6, 4.6, 0.6, std({ color: 0x38606f, emissive: new THREE.Color(0x10242e), emissiveIntensity: 1, roughness: 0.95 }), -0.4, 0.1, -0.8);
 box(g, 8.6, 0.22, 0.9, std({ color: 0x162c35, roughness: 0.9 }), -0.4, 2.5, -0.8);
 box(g, 2.2, 2.4, 0.06, std({ color: 0x33270f, emissive: new THREE.Color(0xffc98a), emissiveIntensity: 0.25, roughness: 0.6 }), -2.6, -1.0, -0.48);
 box(g, 1.1, 2.4, 0.06, std({ color: 0x0f222b, roughness: 0.7 }), -0.6, -1.0, -0.48);
@@ -99,7 +99,7 @@ strut(g, 1.7, 2.38, -0.45, 1.7, 1.95, 1.05, 0.028, bracketMat);
 box(g, 0.24, 0.4, 0.06, bracketMat, 1.7, 2.38, -0.47);
 const glow = glowPlane(g, 4.2, 4.2, 0xffd9d9, 1.7, 0.85, 1.5);
 
-ground(g, std({ color: 0x24363f, roughness: 1 }), 26, 12, 2.6);
+ground(g, std({ color: 0x406a7d, roughness: 1 }), 34, 46, 12);
 const spill = spillPlane(g, 5, 4, 0xffc9c9, 1.7, 2.0);
 await maybeYield();
 return (v) => {
