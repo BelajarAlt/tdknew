@@ -5,8 +5,8 @@ import { FONT_STACK, GROUND_Y, ROUND_FONT, SCRIPT_FONT } from '../stage-helpers'
 
 export async function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): Promise<(v: number) => void> {
   const { std, canvasTexture, box, plane, ground, glowPlane, spillPlane, makeLetters, textContours, makeContourLetters, maybeYield, loadGlbModel, applyModelMaterials, DUREN_OUTLINE, CROWN_OUTLINE, outlineShape, normalizeShapeUVs, drawTooth, drawMolarOutline, rr, strut, leaf } = h;
-g.add(new THREE.HemisphereLight(0x527a8f, 0x1a2c34, 1.6));
-const moon = new THREE.DirectionalLight(0x8fb4c0, 0.7);
+g.add(new THREE.HemisphereLight(0x527a8f, 0x1a2c34, 2.1));
+const moon = new THREE.DirectionalLight(0x8fb4c0, 0.95);
 moon.position.set(6, 9, 6);
 g.add(moon);
 const front = new THREE.PointLight(0xffe3e3, 0, 12, 1.8);

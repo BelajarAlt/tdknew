@@ -1,8 +1,16 @@
-// Bidang usaha per brand galeri (12 bidang, 2026-12-18).
-// Klasifikasi dari nama brand, kategori galeri, dan label pekerjaan
-// fotonya; brand studi kasus mengikuti bidang kasusnya. Brand yang
-// bidangnya tidak yakin dan Kopijalu (foto sebelum pengerjaan menurut
-// Ma) sengaja tidak dimasukkan agar tidak tampil sebagai bukti bidang.
+// Bidang usaha per brand galeri (12 bidang, 2026-12-18; dilengkapi
+// 2026-12-19 hingga seluruh brand terklasifikasi).
+// Klasifikasi dari nama brand, kategori galeri, label pekerjaan, dan
+// bukti foto inventaris; brand studi kasus mengikuti bidang kasusnya.
+// Satu-satunya pengecualian: Kopijalu, yang fotonya adalah foto
+// sebelum pengerjaan menurut Ma, sehingga tidak ditampilkan sebagai
+// bukti bidang. Ambigu yang diputuskan dari bukti foto 2026-12-19:
+// ruang-geise -> ibadah (Paroki Santa Maria Tak Bernoda Rangkasbitung),
+// banten -> pemerintahan (gedung BPJS Ketenagakerjaan Banten),
+// halal-indonesia -> pemerintahan (logo program Halal Indonesia BPJPH),
+// d-farm -> perusahaan (DD Farm Sentra Padi), jos -> wisata (Jangkar
+// Offroad Sukamakmur), thikkaviro -> wisata (signage tebing air
+// terjun buatan area rekreasi), spabis -> kesehatan (resepsionis spa).
 // Dihasilkan scripts/classify-sectors.mjs + scripts/gen-sector-data.mjs.
 import type { SectorId } from './projects';
 
@@ -37,6 +45,7 @@ export const BRAND_SECTORS: Record<string, SectorId> = {
   'bangor': 'kuliner',
   'bank-bjb': 'keuangan',
   'bank-woori-saudara': 'keuangan',
+  'banten': 'pemerintahan',
   'banten-realty': 'properti',
   'baso-aci-akang': 'kuliner',
   'batalyon-13': 'pemerintahan',
@@ -68,6 +77,9 @@ export const BRAND_SECTORS: Record<string, SectorId> = {
   'cibalung-hills': 'properti',
   'co-choc': 'kuliner',
   'cv-ardi-robath-abadi': 'perusahaan',
+  'd-besto': 'kuliner',
+  'd-celup-chicken-crispy': 'kuliner',
+  'd-farm': 'perusahaan',
   'dap': 'ritel',
   'denpom': 'pemerintahan',
   'dental-care-drg-ririn': 'kesehatan',
@@ -94,6 +106,7 @@ export const BRAND_SECTORS: Record<string, SectorId> = {
   'fitri-frozen-food': 'ritel',
   'foodpedia': 'kuliner',
   'for-joy': 'kuliner',
+  'forbis-hotel': 'hotel',
   'gedung-cendrawasih': 'properti',
   'gedung-garuda': 'properti',
   'gema-pribumi-raya': 'perusahaan',
@@ -101,12 +114,12 @@ export const BRAND_SECTORS: Record<string, SectorId> = {
   'golden-break-billiard-cafe': 'kuliner',
   'griya-tunjung-teja': 'properti',
   'gyan-patriot': 'properti',
+  'halal-indonesia': 'pemerintahan',
   'hannochs': 'ritel',
   'harley-davidson': 'ritel',
   'hf-baby-and-kids': 'ritel',
   'hf-collection': 'ritel',
   'hisana-fried-chicken': 'kuliner',
-  'forbis-hotel': 'hotel',
   'hotel-arisu': 'hotel',
   'ibag-store': 'ritel',
   'imigrasi-cilegon': 'pemerintahan',
@@ -121,6 +134,7 @@ export const BRAND_SECTORS: Record<string, SectorId> = {
   'jet-express': 'ritel',
   'jk-phone': 'ritel',
   'jonathan-dental': 'kesehatan',
+  'jos': 'wisata',
   'kaminata': 'perusahaan',
   'kantor-kelurahan-kasunyatan': 'pemerintahan',
   'kantor-pertanahan-kota-serang': 'pemerintahan',
@@ -132,6 +146,7 @@ export const BRAND_SECTORS: Record<string, SectorId> = {
   'klinik-cibiuk': 'kesehatan',
   'klinik-dokter-gigi': 'kesehatan',
   'klinik-insan-prima': 'kesehatan',
+  'klinik-pratama-bening-s': 'kesehatan',
   'klinik-utama-sentra-medika': 'kesehatan',
   'kopi-lain-hati': 'kuliner',
   'kopikirankamu': 'kuliner',
@@ -162,6 +177,7 @@ export const BRAND_SECTORS: Record<string, SectorId> = {
   'ms-consultant': 'perusahaan',
   'mtsn-1-kota-serang': 'pendidikan',
   'musholla-al-ikhlas': 'ibadah',
+  'nature-s-cafe': 'kuliner',
   'nippon-paint': 'ritel',
   'oi': 'ritel',
   'one-spin': 'perusahaan',
@@ -203,6 +219,7 @@ export const BRAND_SECTORS: Record<string, SectorId> = {
   'retina-glaukoma-center': 'kesehatan',
   'riana-collection': 'ritel',
   'rs-mata-achmad-wardi': 'kesehatan',
+  'ruang-geise': 'ibadah',
   'sablon-bordir': 'perusahaan',
   'sagara-lugina-function-hall': 'hotel',
   'sanlex': 'ritel',
@@ -226,6 +243,7 @@ export const BRAND_SECTORS: Record<string, SectorId> = {
   'smkn-3-kota-serang': 'pendidikan',
   'smpit-raudhatul-jannah': 'pendidikan',
   'solar-gard': 'ritel',
+  'spabis': 'kesehatan',
   'spkt-polda-banten': 'pemerintahan',
   'star-kids-playground': 'wisata',
   'sukahana': 'ibadah',
@@ -243,6 +261,7 @@ export const BRAND_SECTORS: Record<string, SectorId> = {
   'teras': 'hotel',
   'terus-jaya-motor': 'ritel',
   'the-best-laundry': 'perusahaan',
+  'thikkaviro': 'wisata',
   'tiki': 'ritel',
   'timloo': 'kuliner',
   'tirta': 'industri',

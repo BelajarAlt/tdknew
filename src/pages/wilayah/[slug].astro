@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import { REGIONS } from '../../data/regions';
 import { SERVICES } from '../../data/services';
-import { waRegion } from '../../config';
+import { waRegion, SITE_URL } from '../../config';
 import { GALLERY } from '../../data/gallery';
 import { photoFrameStyle } from '../../data/projects';
 
@@ -39,6 +39,26 @@ const diversePhotos = [
   ...regionPhotos.filter((p) => !seenBrands.has(p.brand)),
 ];
 const shownPhotos = [...new Map(diversePhotos.map((p) => [p.k, p])).values()].slice(0, 12);
+// Schema wilayah: Service dengan areaServed wilayah ini + FAQPage
+// dari pertanyaan yang tampil, agar mesin jawaban bisa mengutip
+// halaman wilayah untuk kueri "jasa neon box di {wilayah}".
+const regionServiceSchema = {
+  '@type': 'Service',
+  name: `Jasa Neon Box, Huruf Timbul, dan Reklame di ${region.name}`,
+  serviceType: 'Pembuatan dan pemasangan neon box, huruf timbul, dan reklame',
+  description: region.description,
+  url: `${SITE_URL}/wilayah/${region.slug}/`,
+  provider: { '@id': `${SITE_URL}/#business` },
+  areaServed: region.coverage.map((c) => ({ '@type': 'AdministrativeArea', name: c })),
+};
+const regionFaqSchema = {
+  '@type': 'FAQPage',
+  mainEntity: region.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
 const regionBrands = [...new Map(regionPhotos.map((p) => [p.brand, p])).values()]
   .map((p) => ({ name: p.brand, slug: p.brandSlug, caseSlug: p.caseSlug, count: regionPhotos.filter((x) => x.brand === p.brand).length }))
   .sort((a, b) => b.count - a.count);
@@ -48,6 +68,7 @@ const regionBrands = [...new Map(regionPhotos.map((p) => [p.brand, p])).values()
   description={region.description}
   path={`/wilayah/${region.slug}/`}
   breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Wilayah', path: '/wilayah/' }, { name: region.name, path: `/wilayah/${region.slug}/` }]}
+  schema={[regionServiceSchema, regionFaqSchema]}
 >
   <section class="wrap page-head">
     <h1>{region.h1}</h1>

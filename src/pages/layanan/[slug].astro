@@ -18,13 +18,24 @@ const serviceSchema = {
   provider: { '@id': `${SITE_URL}/#business` },
   areaServed: ['Banten', 'DKI Jakarta', 'Jawa Barat'],
 };
+// FAQPage: pertanyaan yang sama persis dengan yang tampil di halaman,
+// agar mesin jawaban (Google AI Overview, ChatGPT, Perplexity) bisa
+// mengutip jawaban langsung dari halaman layanan ini.
+const faqSchema = {
+  '@type': 'FAQPage',
+  mainEntity: service.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
 ---
 <Layout
   title={service.title}
   description={service.description}
   path={`/layanan/${service.slug}/`}
   breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Layanan', path: '/layanan/' }, { name: service.name, path: `/layanan/${service.slug}/` }]}
-  schema={[serviceSchema]}
+  schema={[serviceSchema, faqSchema]}
 >
   <section class="wrap page-head">
     <h1>{service.h1}</h1>

@@ -59,3 +59,34 @@ const favPng = await makeIcon(192);
 const favSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><image width="192" height="192" href="data:image/png;base64,${favPng.toString('base64')}"/></svg>`;
 writeFileSync(join(PUB, 'favicon.svg'), favSvg);
 console.log('ikon favicon.svg');
+
+// favicon.ico: Google meminta /favicon.ico secara bawaan dan
+// memakainya sebagai ikon hasil pencarian; tanpa berkas ini ikon
+// hasil pencarian jatuh ke ikon generik domain (Vercel). ICO
+// modern berisi PNG 16/32/48 dalam satu kontainer.
+function makeIco(pngs) {
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0); // reserved
+  header.writeUInt16LE(1, 2); // type: icon
+  header.writeUInt16LE(pngs.length, 4);
+  const entries = [];
+  let offset = 6 + pngs.length * 16;
+  for (const { size, data } of pngs) {
+    const e = Buffer.alloc(16);
+    e.writeUInt8(size >= 256 ? 0 : size, 0);
+    e.writeUInt8(size >= 256 ? 0 : size, 1);
+    e.writeUInt8(0, 2); // palette
+    e.writeUInt8(0, 3); // reserved
+    e.writeUInt16LE(1, 4); // color planes
+    e.writeUInt16LE(32, 6); // bits per pixel
+    e.writeUInt32LE(data.length, 8);
+    e.writeUInt32LE(offset, 12);
+    entries.push(e);
+    offset += data.length;
+  }
+  return Buffer.concat([header, ...entries, ...pngs.map((p) => p.data)]);
+}
+const icoPngs = [];
+for (const size of [16, 32, 48]) icoPngs.push({ size, data: await makeIcon(size) });
+writeFileSync(join(PUB, 'favicon.ico'), makeIco(icoPngs));
+console.log('ikon favicon.ico');

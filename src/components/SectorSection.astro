@@ -65,11 +65,30 @@ for (const list of archiveBrandsBySector.values()) {
 const caseCountBySector = new Map<string, number>();
 for (const cs of CASE_STUDIES) caseCountBySector.set(cs.sector, (caseCountBySector.get(cs.sector) ?? 0) + 1);
 const THIN_SECTORS = new Set(['ibadah', 'properti', 'wisata']);
+// Urutan kartu arsip ibadah: rumah ibadah bernama lebih dulu (masjid,
+// musholla, gereja/paroki) agar bukti rumah ibadah terbaca langsung,
+// lalu brand komunitas. Geise (Paroki Santa Maria Tak Bernoda,
+// Rangkasbitung) termasuk di dalamnya (2026-12-19).
+const IBADAH_PRIORITY = [
+  'masjid-al-furqon',
+  'masjid-al-hidayah-polres-cilegon',
+  'masjid-ar-rohman',
+  'musholla-al-ikhlas',
+  'al-jami',
+  'ar-rohmaan',
+  'ruang-geise',
+];
+const ibadahRank = (slug: string) => {
+  const i = IBADAH_PRIORITY.indexOf(slug);
+  return i === -1 ? IBADAH_PRIORITY.length : i;
+};
 const archiveCards = SECTORS.flatMap((s) => {
   if (!THIN_SECTORS.has(s.id)) return [];
-  const brands = archiveBrandsBySector.get(s.id) ?? [];
+  const brands = [...(archiveBrandsBySector.get(s.id) ?? [])];
+  if (s.id === 'ibadah') brands.sort((a, b) => ibadahRank(a.slug) - ibadahRank(b.slug) || b.photoCount - a.photoCount);
+  const limit = s.id === 'ibadah' ? 7 : 4;
   return brands
-    .slice(0, 4)
+    .slice(0, limit)
     .map((brand, i) => {
       const photo = brand.jobs[0]?.photos[0];
       return photo
@@ -78,12 +97,36 @@ const archiveCards = SECTORS.flatMap((s) => {
     })
     .filter((c) => c !== null);
 });
+// Pekerjaan rumah ibadah tanpa nama brand tersimpan di ember
+// "Pengerjaan lain" galeri (penunjuk musholla, papan nama musholla).
+// Keduanya tampil sebagai kartu contoh arsip ibadah agar cakupan
+// masjid/musholla tidak berhenti pada brand bernama (2026-12-19).
+const ibadahSector = sectorById.get('ibadah')!;
+const bucketIbadahCards = GALLERY.filter((b) => b.slug.startsWith('pengerjaan-lain')).flatMap((brand) =>
+  brand.jobs
+    .filter((job) => /musholla|mushola|masjid/i.test(job.label))
+    .map((job, i) => {
+      const photo = job.photos[job.photos.length - 1];
+      const title = job.label.replace(/\s+terpasang$/i, '').replace(/^papan nama bangunan/i, 'Papan nama');
+      return {
+        brand: { slug: brand.slug, name: title.charAt(0).toUpperCase() + title.slice(1), jobs: [job] },
+        photo,
+        sector: ibadahSector,
+        order: 1100 + i,
+      };
+    }),
+);
+// "Penunjuk Musholla" dan "Penunjuk Musholla terpasang" adalah
+// pekerjaan yang sama: tampilkan satu kartu dengan foto terpasang.
+const bucketIbadahDedup = [...new Map(bucketIbadahCards.map((c) => [c.brand.name.toLowerCase(), c])).values()];
+archiveCards.push(...bucketIbadahDedup);
 // Strip "Juga dikerjakan untuk:" per bidang tampil sebagai satu
-// baris ringkas di bawah grid untuk bidang terpilih.
+// baris ringkas di bawah grid untuk bidang terpilih. Seluruh brand
+// arsip bidang itu disebut namanya (2026-12-19: cakupan penuh,
+// tidak ada brand yang tersembunyi di balik "dan brand lainnya").
 const sectorStrips = SECTORS.map((s) => {
   const brands = archiveBrandsBySector.get(s.id) ?? [];
-  const stripBrands = brands.slice(0, 14);
-  return { sector: s, stripBrands, hasMore: brands.length > stripBrands.length };
+  return { sector: s, stripBrands: brands, hasMore: false };
 });
 ---
 

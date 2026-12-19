@@ -1057,7 +1057,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     center: Vec3Like;
     half: Vec3Like;
   }
-  const wideBox: FocusBox = { center: { x: 1.35, y: 2.2, z: 0.3 }, half: { x: 4.9, y: 2.5, z: 2.2 } };
+  const wideBox: FocusBox = { center: { x: 1.35, y: 2.1, z: 0.3 }, half: { x: 4.3, y: 2.15, z: 2.2 } };
   // Box zoom fase 2 dipersempit dan ditinggikan (putaran 5):
   // bingkai lama selebar fasad penuh memaksa kamera mundur jauh
   // di potret, sehingga bangunan mungil di sepertiga atas layar
@@ -1215,8 +1215,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
         half: s.focusHalf,
       };
       return [
-        { u: c - 0.15, box, az: s.az + 0.18, pol: s.pol, bg: s.bg, scene: i },
-        { u: c + 0.15, box, az: s.az - 0.05, pol: s.pol, bg: s.bg, scene: i },
+        { u: c - 0.15, box, az: s.az + 0.1, pol: s.pol, bg: s.bg, scene: i },
+        { u: c + 0.15, box, az: s.az - 0.03, pol: s.pol, bg: s.bg, scene: i },
       ];
     }),
   ];
@@ -1297,9 +1297,14 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     // tampil tetap substansial sampai batas fase, lalu subjek
     // tujuan mengambil alih (putaran 5).
     const centerBias = camera.aspect < 1 ? 1.45 : 1.7;
-    const tb = smoother01(
-      THREE.MathUtils.clamp(0.5 + (t - 0.5) * centerBias - 0.08 * Math.sin(Math.PI * t), 0, 1),
-    );
+    // Kurva bias rasional t^a/(t^a+(1-t)^a): mulus di kedua ujung
+    // tanpa kink clamp. Versi lama menjepit argumen smoother01 ke
+    // [0,1], sehingga pusat kamera berhenti total di paruh awal
+    // dan akhir penerbangan lalu berayun di tengah — perubahan
+    // kecepatan mendadak itu terbaca sebagai stutter transisi
+    // walau frame time rata (putaran 3).
+    const ta = Math.pow(t, centerBias);
+    const tb = ta / (ta + Math.pow(1 - t, centerBias) + 1e-9);
     box.center.x = a.box.center.x + (b.box.center.x - a.box.center.x) * tb;
     box.center.y = a.box.center.y + (b.box.center.y - a.box.center.y) * tb;
     box.center.z = a.box.center.z + (b.box.center.z - a.box.center.z) * tb;
@@ -1366,7 +1371,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       const needX = (camExtent(a.box, right) + camExtent(b.box, right)) / 2;
       const halfXNeed =
         (needX - (ownExtent(right) - box.half.x * Math.abs(right.x))) / Math.max(Math.abs(right.x), 0.2);
-      box.half.x += w * 0.2 * Math.max(halfXNeed - box.half.x, 0);
+      box.half.x += w * 0.35 * Math.max(halfXNeed - box.half.x, 0);
     }
     // Busur azimut penerbangan antar adegan (putaran 5): kamera
     // mengorbit menyamping selama penerbangan (sinus terhadap
@@ -1380,15 +1385,21 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     // fase 4 atau sesudahnya, agar segmen toko awal tidak berubah.
     let az = a.az + (b.az - a.az) * t;
     if (a.box !== b.box && a.u >= 3.78) {
-      const bumpAmp = camera.aspect < 1 ? 1.3 : 0.6;
+      // Amplitudo diturunkan (putaran 3): orbit potret 1,3 rad
+      // membuat kamera menatap menyamping melintasi celah antar
+      // adegan di tengah penerbangan — void hitam dengan bidang
+      // tanah melayang, terburuk di penerbangan toko -> adegan
+      // pertama (tes bareng 2026-12-19). Orbit sedang + tanah
+      // dek kontinu menjaga kedua adegan tetap terbaca.
+      const bumpAmp = camera.aspect < 1 ? 0.55 : 0.4;
       // Adegan dinding datar (studio, DAP, huruf timbul, Sagara,
       // branding toko: indeks dek 3,4,5,6,7,9) hanya boleh
       // mengorbit sedikit: busur penuh 1,3 rad membuat huruf
       // dinding terlihat edge-on di tepi kanan saat transisi
       // 11-12 (tes bareng 2026-12-19). Adegan berdiri bebas
-      // (custom, bulat, totem, papan, standing) memakai 0,75.
+      // (custom, bulat, totem, papan, standing) memakai 0,5.
       const flat = (s: number): boolean => s === 3 || s === 4 || s === 5 || s === 6 || s === 7 || s === 9;
-      let bumpScale = flat(a.scene) || flat(b.scene) ? 0.3 : 0.75;
+      let bumpScale = flat(a.scene) || flat(b.scene) ? 0.2 : 0.5;
       if (camera.aspect >= 1 && (a.scene === 3 || b.scene === 3)) bumpScale *= 0.5;
       az += Math.sin(Math.PI * t) * bumpAmp * bumpScale;
     }
@@ -1432,9 +1443,16 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     idleSlice(() => {
       if (contextLost) return;
       if (!warmTarget) warmTarget = new THREE.WebGLRenderTarget(1, 1);
-      if (!warmCamera) warmCamera = new THREE.PerspectiveCamera(38, 1, 0.1, 600);
+      if (!warmCamera) warmCamera = new THREE.PerspectiveCamera(55, 1, 0.1, 900);
       const cx = s.focusCenter.x + s.offsetX;
-      warmCamera.position.set(cx, s.focusCenter.y + 2, s.focusCenter.z + 22);
+      // Jarak kamera warm dihitung dari ukuran adegan agar seluruh
+      // adegan masuk frustum; kamera lama (FOV 38, jarak 22) memotong
+      // adegan lebar/tinggi sehingga mesh di luar frustum ter-cull
+      // dan unggah buffer/teksturnya baru dibayar saat penerbangan
+      // kamera pertama melewatinya (putaran 3).
+      const maxHalf = Math.max(s.focusHalf.x, s.focusHalf.y, s.focusHalf.z, 2);
+      const warmDist = Math.max(22, (maxHalf / Math.tan((55 * Math.PI) / 360)) * 1.35);
+      warmCamera.position.set(cx, s.focusCenter.y + 2, s.focusCenter.z + warmDist);
       warmCamera.lookAt(cx, s.focusCenter.y, s.focusCenter.z);
       const idx = deck.scenes.indexOf(s);
       const prev = idx > 0 ? deck.scenes[idx - 1] : null;
@@ -1462,6 +1480,14 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
           x.group.visible = savedVis[i];
         });
         shopGroup.visible = savedShop;
+        // Pulihkan frustum culling yang dimatikan selama warm.
+        scene.traverse((o) => {
+          const m = o as { frustumCulled?: boolean; userData: Record<string, unknown> };
+          if (m.userData.__warmNoCull) {
+            m.frustumCulled = true;
+            delete m.userData.__warmNoCull;
+          }
+        });
         updateStage(scrollP * PHASE_COUNT);
         needsRender = true;
       };
@@ -1474,6 +1500,17 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
           x.group.visible = configs[ci].scenes.includes(x);
         });
         shopGroup.visible = configs[ci].shop;
+        // Matikan frustum culling selama render warm: mesh yang
+        // ter-cull tidak mengunggah buffer geometri/teksturnya,
+        // dan unggah itu mendarat tepat di frame penerbangan
+        // pertama yang melihatnya (putaran 3).
+        scene.traverse((o) => {
+          const m = o as { frustumCulled?: boolean; userData: Record<string, unknown> };
+          if (m.frustumCulled) {
+            m.frustumCulled = false;
+            m.userData.__warmNoCull = true;
+          }
+        });
         const renderWarm = (): void => {
           renderer.setRenderTarget(warmTarget);
           renderer.render(scene, warmCamera!);
@@ -1526,7 +1563,7 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     // produk pertama (neon box custom Duren Story, kunci c-0.15 = 4.35,
     // dwell penuh sesudahnya), agar penerbangan dari toko ke adegan
     // pertama itu tidak meninggalkan frame kosong.
-    shopGroup.visible = unit < 4.4 || (!deck.scenes[0].built && unit < 5.6);
+    shopGroup.visible = unit < 4.55 || (!deck.scenes[0].built && unit < 5.6);
     deck.group.visible = true;
     deck.scenes.forEach((s, i) => {
       const c = 4.5 + i;
@@ -2048,6 +2085,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   function positionCamera(): void {
     if (scrollMode) {
       const k = perfWrap(perf.cameraParams, () => scrollCameraParams());
+      lastFlight = k.flight;
+      if (pendingPixelRatio && lastFlight <= 0.04) applyPixelRatio();
       if (scene.background instanceof THREE.Color) scene.background.copy(k.bg);
       if (scene.fog instanceof THREE.Fog) scene.fog.color.copy(k.bg);
       perfWrap(perf.updateStage, () => updateStage(scrollP * PHASE_COUNT));
@@ -2089,8 +2128,21 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   let workEma = 8;
   let lastDynCheckAt = 0;
   let dynGoodChecks = 0;
+  // Faktor penerbangan terakhir (0 dwell, 1 tengah penerbangan)
+  // dan antrean perubahan resolusi: setSize mengalokasikan ulang
+  // drawing buffer dan mengosongkannya, jadi perubahan skala di
+  // tengah penerbangan terbaca sebagai sentakan tepat di
+  // pergantian scene. Perubahan ditunda sampai dwell berikutnya;
+  // adaptasi tetap berjalan antar penerbangan (putaran 3).
+  let lastFlight = 0;
+  let pendingPixelRatio = false;
   function applyPixelRatio(): void {
     if (!lastAppliedW || !lastAppliedH) return;
+    if (lastFlight > 0.04) {
+      pendingPixelRatio = true;
+      return;
+    }
+    pendingPixelRatio = false;
     const prCap = coarsePointer ? 1.5 : 2;
     const scale = DYN_SCALES[dynLevel] * (interactionBias ? 0.85 : 1);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, prCap) * scale);

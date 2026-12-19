@@ -47,12 +47,43 @@ const localBusiness = {
     longitude: 106.1733951,
   },
   image: new URL('/og-image.jpg', SITE_URL).toString(),
-  logo: new URL('/favicon.svg', SITE_URL).toString(),
+  logo: new URL('/icon-512.png', SITE_URL).toString(),
   sameAs: [MAPS_URL, 'https://www.instagram.com/neonboxserangbanten'],
   hasMap: MAPS_URL,
+  aggregateRating: {
+    '@type': 'AggregateRating',
+    ratingValue: '4.8',
+    reviewCount: '24',
+  },
+  makesOffer: [
+    'Neon Box',
+    'Huruf Timbul',
+    'Huruf Timbul Stainless',
+    'Reklame',
+    'Papan Nama',
+    'Neon Flex',
+    'Totem',
+    'Branding Toko',
+  ].map((name) => ({
+    '@type': 'Offer',
+    itemOffered: { '@type': 'Service', name },
+  })),
 };
 
-const graph: Record<string, unknown>[] = [localBusiness, ...schema];
+// WebSite: nama situs yang ditampilkan Google di samping favicon
+// hasil pencarian. Tanpa ini Google menebak nama dari domain
+// (vercel.app -> "Vercel"). Nama harus konsisten dengan og:site_name.
+const webSite = {
+  '@type': 'WebSite',
+  '@id': `${SITE_URL}/#website`,
+  name: BRAND_NAME,
+  alternateName: ['Talenta Neon Box Serang', BUSINESS_NAME],
+  url: SITE_URL,
+  inLanguage: 'id-ID',
+  publisher: { '@id': `${SITE_URL}/#business` },
+};
+
+const graph: Record<string, unknown>[] = [localBusiness, webSite, ...schema];
 if (breadcrumbs.length > 0) {
   graph.push({
     '@type': 'BreadcrumbList',
@@ -76,7 +107,14 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="application-name" content="Talenta Neon Box" />
+    <meta name="theme-color" content="#0e3540" />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -85,7 +123,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Huruf timbul stainless dan logo backlit Sagara Lugina, pengerjaan Talenta Neon Box Serang" />
-    <meta property="og:site_name" content={`${BRAND_NAME}, ${BUSINESS_NAME}`} />
+    <meta property="og:site_name" content={BRAND_NAME} />
     <meta property="og:locale" content="id_ID" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
@@ -547,13 +585,14 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
      "TALENTA NEON BOX" utuh dan navigasi tetap punya ruang
      geser; pada 309px ukuran lama memotong judul di kanan. */
   @media (max-width: 380px) {
-    .header-inner { gap: 9px; padding: 8px 10px 6px; }
-    .brand { gap: 7px; min-width: 0; }
-    .brand-logo { height: 24px; }
+    .header-inner { gap: 8px; padding: 8px 10px 6px; }
+    .brand { gap: 6px; min-width: 0; }
+    .brand-logo { height: 20px; }
     .brand-text { min-width: 0; }
-    .brand-word { font-size: 1.02rem; letter-spacing: .02em; }
-    .brand-sub { font-size: 9px; }
-    .main-nav a { padding: 10px 8px; }
+    .brand-word { font-size: 0.92rem; letter-spacing: .01em; }
+    .brand-sub { display: none; }
+    .main-nav { -webkit-mask-image: linear-gradient(to right, black calc(100% - 16px), transparent 100%); mask-image: linear-gradient(to right, black calc(100% - 16px), transparent 100%); }
+    .main-nav a { padding: 10px 6px; font-size: 0.85rem; }
   }
   @media (max-width: 760px) {
     .hero-grid, .ledger-grid { grid-template-columns: 1fr; }

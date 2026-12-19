@@ -235,6 +235,102 @@ export const GUIDES: Guide[] = [
       { q: 'Talenta melayani servis neon box buatan vendor lain?', a: 'Ya, kami melayani perbaikan dan servis signage di area layanan kami. Sampaikan kondisi dan lokasi signage Anda lewat WhatsApp.' },
     ],
   },
+  {
+    slug: 'cara-memilih-jasa-neon-box',
+    title: 'Cara Memilih Jasa Neon Box dan Huruf Timbul yang Tepat',
+    description:
+      'Checklist memilih jasa neon box dan huruf timbul: bukti pekerjaan asli, spesifikasi tertulis, komponen lampu, pemasangan, pajak reklame, dan garansi.',
+    h1: 'Cara Memilih Jasa Neon Box dan Huruf Timbul yang Tepat',
+    intro:
+      'Memilih jasa neon box atau huruf timbul tidak cukup dari harga termurah di iklan. Panduan ini merangkum hal yang membedakan vendor signage yang rapi dari yang sekadar murah di awal: bukti pekerjaan asli, spesifikasi tertulis, kualitas komponen yang tidak terlihat, cakupan pemasangan, pengurusan pajak reklame, dan garansi pekerjaan.',
+    updated: '19 Desember 2026',
+    sections: [
+      {
+        heading: 'Mulai dari bukti pekerjaan asli',
+        paragraphs: [
+          'Vendor signage yang serius menunjukkan foto pekerjaan terpasang, bukan hanya contoh desain. Perhatikan apakah foto menunjukkan signage yang sudah terpasang di lokasi nyata, dengan konteks bangunan dan pencahayaan malam bila signage bercahaya. Foto seperti itu membuktikan kemampuan produksi sekaligus pemasangan.',
+          'Periksa juga sebaran pekerjaannya: apakah vendor pernah mengerjakan skala yang mirip dengan kebutuhan Anda, misalnya outlet ritel, klinik, kantor, atau instansi. Dokumentasi pekerjaan Talenta dapat Anda telusuri per brand dan wilayah di galeri kami.',
+        ],
+      },
+      {
+        heading: 'Minta spesifikasi tertulis, bukan hanya angka',
+        paragraphs: [
+          'Penawaran yang sehat menyebut komponennya: bahan dan ketebalan muka atau huruf, jenis modul LED dan adaptor, rangka dan cara pasang, cakupan pemasangan dan mobilisasi, desain, pajak reklame bila termasuk, jadwal, dan garansi. Tanpa rincian ini, dua penawaran tidak bisa dibandingkan secara adil.',
+          'Harga neon box umumnya dihitung per meter persegi mengikuti bahan, lalu ditambah rangka, lampu, dan pemasangan. Vendor yang hanya memberi angka total tanpa rincian menyulitkan Anda menilai apa yang sebenarnya Anda bayar.',
+        ],
+      },
+      {
+        heading: 'Komponen tak terlihat menentukan umur signage',
+        paragraphs: [
+          'Dua neon box bisa terlihat sama di siang hari tetapi berbeda jauh umurnya. Pembeda utamanya ada di komponen yang tidak terlihat: kualitas modul LED, kesesuaian adaptor dengan beban, kerapian dan perlindungan kabel, sealant sambungan, dan kekuatan rangka.',
+          'Signage yang redup sebelah, berkedip, atau kemasukan air dalam hitungan bulan biasanya menghemat di komponen ini. Tanyakan jenis lampu dan adaptor yang dipakai, dan apakah ada garansi tertulis untuk pekerjaannya.',
+        ],
+      },
+      {
+        heading: 'Pemasangan dan pajak reklame adalah bagian dari pekerjaan',
+        paragraphs: [
+          'Signage yang bagus di workshop bisa gagal di lapangan bila pemasangannya asal: titik bor menembus jalur kabel gedung, bracket tidak menahan beban angin, atau posisi terlalu rendah untuk dibaca pengendara. Vendor yang memasang sendiri pekerjaannya bertanggung jawab atas hasil akhir di titik pasang Anda.',
+          'Untuk reklame dan signage luar ruang, perhatikan juga pengurusan pajak reklame sesuai ketentuan daerah lokasi pemasangan. Talenta mengerjakan desain, produksi, pemasangan, perbaikan, dan pengurusan pajak reklame sendiri sebagai satu lingkup layanan.',
+        ],
+      },
+      {
+        heading: 'Checklist sebelum Anda menyetujui penawaran',
+        paragraphs: [
+          'Gunakan urutan ini: satu, lihat bukti pekerjaan terpasang yang sebanding. Dua, minta penawaran tertulis dengan rincian bahan, lampu, rangka, dan cakupan pemasangan. Tiga, tanyakan jadwal pengerjaan dan ketentuan garansi. Empat, pastikan siapa yang memasang dan siapa yang mengurus pajak reklame bila dibutuhkan. Lima, bandingkan total isi penawaran, bukan hanya angka akhirnya.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Apa yang membedakan jasa neon box murah dan berkualitas?', a: 'Kualitas ditentukan komponen yang tidak terlihat: modul LED, adaptor, ketebalan bahan, rangka, dan kerapian pemasangan. Neon box murah berkualitas adalah yang spesifikasinya terbuka dan komponennya sesuai beban, sehingga cahayanya merata dan awet, bukan yang angkanya paling rendah di penawaran awal.' },
+      { q: 'Apakah perlu survei lokasi sebelum pesan neon box?', a: 'Untuk hasil akurat, ya. Penilaian awal bisa dari foto lokasi, dan survei tatap muka dilakukan untuk pengukuran final bila diperlukan. Di Talenta, konsultasi dan penilaian awal dari foto tidak dipungut biaya.' },
+      { q: 'Vendor signage yang baik menunjukkan apa saja?', a: 'Foto pekerjaan terpasang, penawaran tertulis yang merinci bahan dan komponen, jadwal pengerjaan, ketentuan garansi, dan kejelasan cakupan pemasangan serta pajak reklame. Semua itu memudahkan Anda membandingkan vendor secara setara.' },
+    ],
+  },
+  {
+    slug: 'neon-box-vs-huruf-timbul',
+    title: 'Neon Box vs Huruf Timbul: Mana untuk Toko Anda?',
+    description:
+      'Perbandingan neon box dan huruf timbul untuk papan nama toko: keterbacaan, kesan brand, perawatan, dan kapan memilih masing-masing.',
+    h1: 'Neon Box vs Huruf Timbul: Mana untuk Toko Anda?',
+    intro:
+      'Neon box dan huruf timbul sama-sama membuat toko terlihat, tetapi cara keduanya bekerja berbeda. Neon box adalah bidang bercahaya yang menampilkan logo dan tulisan dalam satu panel terang. Huruf timbul adalah huruf tiga dimensi yang berdiri sendiri di fasad, dengan atau tanpa lampu. Panduan ini membantu Anda memilih berdasarkan lokasi, jarak baca, dan kesan brand yang diinginkan.',
+    updated: '19 Desember 2026',
+    sections: [
+      {
+        heading: 'Keterbacaan dari jalan',
+        paragraphs: [
+          'Neon box unggul untuk keterbacaan jarak jauh dan malam hari: satu bidang terang menampilkan nama dan logo sekaligus, dan model dua sisi terbaca dari dua arah jalan. Untuk toko di jalan raya, gang yang dilalui kendaraan, dan usaha yang buka malam, neon box biasanya pilihan paling efektif.',
+          'Huruf timbul terbaca kuat dari jarak dekat sampai menengah, terutama bila dipadukan LED. Huruf tanpa lampu mengandalkan cahaya lingkungan dan kontras fasad, sehingga lebih cocok untuk lokasi dengan penerangan baik atau jam operasional siang.',
+        ],
+      },
+      {
+        heading: 'Kesan brand yang ditampilkan',
+        paragraphs: [
+          'Huruf timbul memberi kesan premium dan permanen: huruf stainless di fasad klinik, kantor, atau butik terasa sebagai bagian dari bangunan, bukan tempelan. Neon box memberi kesan terang dan mengundang: cocok untuk kuliner, minimarket, apotek, dan usaha yang mengandalkan pelanggan yang lewat.',
+          'Banyak usaha memadukan keduanya: huruf timbul sebagai identitas utama di fasad, neon box dua sisi sebagai penanda dari arah jalan. Talenta merancang kombinasi seperti ini mengikuti konteks lokasi dan brand Anda.',
+        ],
+      },
+      {
+        heading: 'Bahan dan perawatan',
+        paragraphs: [
+          'Neon box bermuka akrilik tampil rapi untuk detail logo, sedangkan muka flexi ekonomis untuk bidang besar bergambar. Komponen perawatannya adalah modul LED, adaptor, dan muka yang bisa diganti per bagian.',
+          'Huruf timbul stainless paling tahan korosi dan minim perawatan, akrilik ringan dan fleksibel warna, galvanis kuat untuk huruf besar. Huruf timbul LED menambah komponen lampu yang perlu dijaga seperti pada neon box.',
+        ],
+      },
+      {
+        heading: 'Cara memutuskan untuk toko Anda',
+        paragraphs: [
+          'Tanyakan tiga hal: dari jarak berapa pelanggan harus membaca nama toko Anda, apakah usaha Anda buka malam, dan kesan apa yang ingin ditampilkan. Bila jawabannya jarak jauh dan malam hari, mulai dari neon box. Bila jawabannya kesan premium dari jarak dekat, mulai dari huruf timbul. Bila keduanya penting, padukan.',
+          'Kirim foto fasad dan lokasi Anda lewat WhatsApp; kami bantu menilai pilihan bahan, ukuran huruf, dan titik pasang yang paling masuk akal sebelum penawaran disusun.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Untuk toko yang buka malam, neon box atau huruf timbul?', a: 'Neon box, karena bidang bercahayanya terbaca dari jauh di malam hari dan model dua sisi menjangkau dua arah jalan. Huruf timbul LED juga bisa, tetapi neon box umumnya lebih efektif sebagai penanda utama untuk usaha malam.' },
+      { q: 'Huruf timbul stainless cocok untuk usaha apa?', a: 'Klinik, kantor, bank, hotel, dan fasad yang mengutamakan kesan premium serta ketahanan korosi, termasuk kawasan pesisir seperti Cilegon. Stainless juga minim perawatan dibanding bahan lain.' },
+      { q: 'Bisa menggabungkan neon box dan huruf timbul?', a: 'Bisa, dan sering jadi kombinasi terbaik: huruf timbul sebagai identitas fasad, neon box dua sisi sebagai penanda dari jalan. Keduanya dirancang satu paket agar tampilannya menyatu.' },
+    ],
+  },
 ];
 
 export const GUIDE_MAP = new Map(GUIDES.map((g) => [g.slug, g]));

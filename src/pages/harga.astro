@@ -1,12 +1,28 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { WA_NUMBER } from '../config';
+// FAQ harga yang sama persis dengan yang tampil di halaman,
+// diterbitkan sebagai FAQPage agar bisa dikutip mesin jawaban.
+const hargaFaqs = [
+  { q: 'Bagaimana cara mendapatkan detail harga dari kebutuhan saya?', a: 'Hubungi WhatsApp owner di 0818-767-999, lalu sebutkan jenis signage yang dibutuhkan, ukuran perkiraan, bahan atau tampilan yang diinginkan, dan lokasi pemasangan. Foto lokasi akan sangat membantu. Owner akan membalas dengan detail harga dan penawaran terbaik untuk kebutuhan Anda. Anda juga bisa memakai lembar ukur spesifikasi di atas agar pesannya tersusun rapi.' },
+  { q: 'Apakah konsultasi dan survei awal berbayar?', a: 'Konsultasi lewat WhatsApp dan penilaian awal dari foto lokasi tidak dipungut biaya. Survei tatap muka dijadwalkan mengikuti kebutuhan dan lokasi.' },
+  { q: 'Apakah harga sudah termasuk pemasangan?', a: 'Penawaran kami jelaskan rinciannya: produksi, pemasangan, dan mobilisasi ke lokasi Anda. Tidak ada biaya tersembunyi, semua disepakati sebelum produksi dimulai.' },
+  { q: 'Kenapa harga tidak dipajang di website?', a: 'Karena biaya signage ditentukan ukuran, bahan, lampu, struktur, dan kondisi pemasangan. Harga per meter tanpa melihat lokasi akan meleset dari kebutuhan sebenarnya. Kami membuka struktur penawarannya di halaman ini, dan angka pastinya disampaikan owner lewat WhatsApp setelah spesifikasi Anda jelas.' },
+  { q: 'Informasi apa yang membuat penawaran akurat?', a: 'Foto lokasi, perkiraan ukuran bidang, teks atau logo yang akan dipasang, dan titik pasang. Isi lembar ukur spesifikasi di atas dan kirim ke WhatsApp owner; ringkasannya tersusun otomatis.' },
+  { q: 'Bagaimana membandingkan penawaran Talenta dengan vendor lain?', a: 'Bandingkan spesifikasinya dengan checklist di halaman ini: bahan, lampu dan adaptor, rangka, cakupan pemasangan, desain, pajak reklame, jadwal, dan garansi tertulis. Kami membuka komponen penawaran kami agar perbandingannya setara.' },
+  { q: 'Bagaimana rumus menghitung harga neon box?', a: 'Biaya neon box = luas muka (panjang × tinggi, dalam meter persegi) × harga per meter persegi bahan muka, ditambah rangka dan box, modul LED dan adaptor, tiang atau bracket bila perlu, pemasangan dan mobilisasi, serta pajak reklame bila lokasi Anda membutuhkannya. Neon box dua sisi dihitung dua muka. Karena tiap komponen mengikuti spesifikasi, penawaran tertulis dari owner adalah angka yang berlaku untuk lokasi Anda.' },
+];
+const hargaFaqSchema = {
+  '@type': 'FAQPage',
+  mainEntity: hargaFaqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
 ---
 <Layout
   title="Harga Neon Box & Huruf Timbul: Faktor dan Estimator | Talenta"
   description="Cara harga neon box, huruf timbul, dan reklame dihitung: ukuran, bahan, lampu, dan pemasangan. Isi estimator, kirim ke WhatsApp owner untuk penawaran."
   path="/harga/"
   breadcrumbs={[{ name: 'Beranda', path: '/' }, { name: 'Harga', path: '/harga/' }]}
+  schema={[hargaFaqSchema]}
 >
   <section class="wrap page-head">
     <h1>Bagaimana harga signage dihitung</h1>
@@ -158,6 +174,7 @@ import { WA_NUMBER } from '../config';
       <div class="faq-item"><h3>Kenapa harga tidak dipajang di website?</h3><p>Karena biaya signage ditentukan ukuran, bahan, lampu, struktur, dan kondisi pemasangan. Harga per meter tanpa melihat lokasi akan meleset dari kebutuhan sebenarnya. Kami membuka struktur penawarannya di halaman ini, dan angka pastinya disampaikan owner lewat WhatsApp setelah spesifikasi Anda jelas.</p></div>
       <div class="faq-item"><h3>Informasi apa yang membuat penawaran akurat?</h3><p>Foto lokasi, perkiraan ukuran bidang, teks atau logo yang akan dipasang, dan titik pasang. Isi lembar ukur spesifikasi di atas dan kirim ke WhatsApp owner; ringkasannya tersusun otomatis.</p></div>
       <div class="faq-item"><h3>Bagaimana membandingkan penawaran Talenta dengan vendor lain?</h3><p>Bandingkan spesifikasinya dengan checklist di halaman ini: bahan, lampu dan adaptor, rangka, cakupan pemasangan, desain, pajak reklame, jadwal, dan garansi tertulis. Kami membuka komponen penawaran kami agar perbandingannya setara.</p></div>
+      <div class="faq-item"><h3>Bagaimana rumus menghitung harga neon box?</h3><p>Biaya neon box = luas muka (panjang × tinggi, dalam meter persegi) × harga per meter persegi bahan muka, ditambah rangka dan box, modul LED dan adaptor, tiang atau bracket bila perlu, pemasangan dan mobilisasi, serta pajak reklame bila lokasi Anda membutuhkannya. Neon box dua sisi dihitung dua muka. Karena tiap komponen mengikuti spesifikasi, penawaran tertulis dari owner adalah angka yang berlaku untuk lokasi Anda.</p></div>
     </div>
   </section>
   <script define:vars={{ WA_NUMBER }}>

@@ -69,8 +69,8 @@ const METAS: SceneMeta[] = [
   { key: 'papan-praktik', focusCenter: { x: 0, y: 0.45, z: 0 }, focusHalf: { x: 3.6, y: 2.6, z: 1.6 }, az: 0.35, pol: 1.32, bg: 0xb8ccd4, load: () => import('./stage-scenes/papan-praktik') },
   { key: 'branding-toko', focusCenter: { x: 0, y: 0.2, z: 0.3 }, focusHalf: { x: 4.7, y: 2.6, z: 1.6 }, az: 0.25, pol: 1.32, bg: 0x08222a, load: () => import('./stage-scenes/branding-toko') },
   { key: 'neonbox-custom-outdoor', focusCenter: { x: 0, y: 0.3, z: 0.2 }, focusHalf: { x: 3.4, y: 2.8, z: 1.4 }, az: 0.2, pol: 1.32, bg: 0xb4cdd6, load: () => import('./stage-scenes/neonbox-custom-outdoor') },
-  { key: 'neonbox-bulat', focusCenter: { x: 0.4, y: 0.4, z: 0.5 }, focusHalf: { x: 4.0, y: 2.8, z: 1.8 }, az: 0.35, pol: 1.3, bg: 0x08222a, load: () => import('./stage-scenes/neonbox-bulat') },
-  { key: 'sagara-lugina', focusCenter: { x: 0, y: 0.35, z: 0 }, focusHalf: { x: 4.3, y: 2.5, z: 1.3 }, az: 0.16, pol: 1.34, bg: 0x241e1c, load: () => import('./stage-scenes/sagara-lugina') },
+  { key: 'neonbox-bulat', focusCenter: { x: 0.4, y: 0.4, z: 0.5 }, focusHalf: { x: 3.2, y: 2.3, z: 1.8 }, az: 0.35, pol: 1.3, bg: 0x08222a, load: () => import('./stage-scenes/neonbox-bulat') },
+  { key: 'sagara-lugina', focusCenter: { x: 0, y: 0.35, z: 0 }, focusHalf: { x: 4.3, y: 2.5, z: 1.3 }, az: 0.02, pol: 1.34, bg: 0x241e1c, load: () => import('./stage-scenes/sagara-lugina') },
   { key: 'standing-sign', focusCenter: { x: 0.2, y: 0.15, z: 0.2 }, focusHalf: { x: 5.8, y: 2.6, z: 2.0 }, az: 0.22, pol: 1.3, bg: 0x24333c, load: () => import('./stage-scenes/standing-sign') },
 ];
 METAS.sort((a, b) => DECK_ORDER.indexOf(a.key) - DECK_ORDER.indexOf(b.key));
@@ -78,6 +78,21 @@ METAS.sort((a, b) => DECK_ORDER.indexOf(a.key) - DECK_ORDER.indexOf(b.key));
 export function createStageDeck(THREE: ThreeModule, ctx: StageSceneContext): StageDeck {
   const group = new THREE.Group();
   group.visible = false;
+  // Tanah penyambung seluruh dek (putaran 3): tanah tiap adegan
+  // hanya selebar 26-34 satuan dengan jarak antar adegan 36, jadi
+  // di tengah penerbangan kamera menatap celah kosong di antara
+  // dua tanah — void hitam dengan bidang tanah melayang (terlihat
+  // jelas di penerbangan toko -> adegan pertama pada tes bareng
+  // 2026-12-19). Satu bidang tanah kontinu di bawah semua adegan
+  // (sedikit di bawah tanah adegan agar tidak z-fight) mengisi
+  // celah itu; kabut melunakkan tepinya ke latar.
+  const deckGround = new THREE.Mesh(
+    new THREE.PlaneGeometry(480, 110),
+    new THREE.MeshStandardMaterial({ color: 0x39434a, roughness: 1, metalness: 0 }),
+  );
+  deckGround.rotation.x = -Math.PI / 2;
+  deckGround.position.set(198, -2.24, 14);
+  group.add(deckGround);
   const helpers = createStageHelpers(THREE, ctx);
   let contourWarmed = false;
   // Pembangunan diserialkan: dua buildInto yang berjalan bersamaan

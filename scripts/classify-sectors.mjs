@@ -38,7 +38,7 @@ const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|
 const caseSectorBySlug = {};
 for (const [client, sector] of Object.entries(caseSector)) caseSectorBySlug[slugify(client)] = sector;
 
-const UNCERTAIN = new Set(['d-farm', 'spabis', 'jos', 'ruang-geise', 'thikkaviro', 'banten']);
+const UNCERTAIN = new Set([]);
 const EXCLUDE_EVIDENCE = new Set(['kopijalu']); // foto sebelum pengerjaan (Ma)
 
 const RULES = [
@@ -93,6 +93,18 @@ const OVERRIDES = {
   'jet-express': 'ritel',
   'sidomuncul': 'industri',
   'rajen-photo': 'perusahaan',
+  // Diputuskan dari bukti foto inventaris 2026-12-19 (cakupan penuh):
+  'ruang-geise': 'ibadah', // Paroki Santa Maria Tak Bernoda, Rangkasbitung
+  'banten': 'pemerintahan', // gedung BPJS Ketenagakerjaan Banten
+  'halal-indonesia': 'pemerintahan', // logo program Halal Indonesia (BPJPH)
+  'd-farm': 'perusahaan', // DD Farm Sentra Padi, Ciruas, Serang
+  'jos': 'wisata', // Jangkar Offroad Sukamakmur
+  'thikkaviro': 'wisata', // signage tebing air terjun buatan area rekreasi
+  'spabis': 'kesehatan', // resepsionis spa
+  'nature-s-cafe': 'kuliner',
+  'd-besto': 'kuliner',
+  'd-celup-chicken-crispy': 'kuliner',
+  'klinik-pratama-bening-s': 'kesehatan',
 };
 
 function classify(b) {
