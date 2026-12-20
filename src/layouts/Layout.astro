@@ -111,9 +111,10 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
       gtag('js', new Date());
       gtag('config', 'G-7ERWDM7SXZ');
       document.addEventListener('click', function (e) {
-        var a = e.target.closest && e.target.closest('a[href*="wa.me"]');
-        if (a) gtag('event', 'whatsapp_click', { link_url: a.href, page_path: location.pathname });
-      });
+        var t = e.target;
+        var a = t && t.closest ? t.closest('a[href*="wa.me"]') : null;
+        if (a) gtag('event', 'whatsapp_click', { link_url: a.href, page_path: location.pathname, transport_type: 'beacon' });
+      }, true);
     </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
