@@ -66,8 +66,8 @@ export const GUIDES: Guide[] = [
     ],
     faqs: [
       {
-        q: 'Kenapa Talenta tidak memajang harga neon box per meter?',
-        a: 'Karena biaya signage ditentukan ukuran, bahan, bentuk, lampu, struktur, dan kondisi pemasangan. Harga per meter tanpa melihat lokasi akan meleset. Talenta menyampaikan penawaran tertulis lewat WhatsApp setelah spesifikasi Anda jelas, dengan komponen yang terbuka.',
+        q: 'Bagaimana harga neon box ditentukan?',
+        a: 'Biaya signage ditentukan ukuran, bahan, bentuk, lampu, struktur, dan kondisi pemasangan, sehingga angka pastinya dihitung dari spesifikasi Anda. Talenta menyampaikan penawaran tertulis lewat WhatsApp setelah spesifikasi Anda jelas, dengan komponen yang terbuka.',
       },
       {
         q: 'Informasi apa yang paling menentukan akurasi penawaran?',
