@@ -5,9 +5,11 @@ import SectorSection from '../components/SectorSection.astro';
 import ProductGrid from '../components/ProductGrid.astro';
 import { SERVICE_GROUPS, SERVICE_MAP } from '../data/services';
 import { REGIONS } from '../data/regions';
-import { CASE_STUDIES, caseStudyPhotos, photoFrameStyle, singleSlotStyle, singleImgStyle } from '../data/projects';
+import { CASE_STUDIES, SECTORS, caseStudyPhotos, photoFrameStyle, singleSlotStyle, singleImgStyle } from '../data/projects';
+import { GALLERY } from '../data/gallery';
+import { BRAND_SECTORS } from '../data/brand-sectors';
 import { REVIEWS } from '../data/reviews';
-import { waLink, MAPS_URL, GOOGLE_RATING, FOUNDED, BRAND_CLIENTS, INSTITUTION_CLIENTS } from '../config';
+import { waLink, MAPS_URL, GOOGLE_RATING, FOUNDED } from '../config';
 const wa = waLink('Halo Talenta Neon Box, saya mau minta penawaran signage. Jenis [neon box/huruf timbul/reklame], ukuran perkiraan [ ], lokasi [ ], target terpasang [ ]. Terima kasih.');
 const stars = (n: number) => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
 
@@ -30,6 +32,36 @@ const PRODUCT_SLUGS = [
   'reklame', 'papan-nama', 'branding-toko', 'neon-flex', 'totem',
 ];
 const PRODUCT_ITEMS = PRODUCT_SLUGS.map((slug) => ({ slug, name: SERVICE_MAP.get(slug)?.name ?? slug }));
+
+// Dinding nama klien: seluruh brand yang terklasifikasi bidang usaha
+// dari inventaris foto galeri (336 brand, audit 2026-12-21), dikelompokkan
+// per bidang dan diurutkan dari dokumentasi terbanyak. Entri galeri yang
+// memuat beberapa brand sekaligus dipisah menjadi nama masing-masing
+// (koma gelar seperti "S.ST" tidak dipisah); nama ganda disaring.
+// Kopijalu tidak ikut: fotonya foto sebelum pengerjaan (BRAND_SECTORS
+// memang tidak memuatnya).
+const splitBrandNames = (name: string) =>
+  name
+    .split(/; |, (?![A-Z]\.[A-Z])/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+const clientWall = SECTORS.map((s) => {
+  const seen = new Set<string>();
+  const names: string[] = [];
+  const brands = GALLERY.filter((b) => BRAND_SECTORS[b.slug] === s.id).sort(
+    (a, b) => b.photoCount - a.photoCount || a.name.localeCompare(b.name),
+  );
+  for (const b of brands) {
+    for (const n of splitBrandNames(b.name)) {
+      const key = n.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      if (!seen.has(key)) {
+        seen.add(key);
+        names.push(n);
+      }
+    }
+  }
+  return { id: s.id, label: s.label, names };
+}).filter((g) => g.names.length > 0);
 
 // FAQ beranda: pertanyaan inti yang paling sering dicari calon
 // pelanggan, dijawab langsung di halaman ini dan diterbitkan
@@ -166,16 +198,18 @@ const homeFaqSchema = {
       <h2 id="klien-judul">Brand dan instansi klien kami</h2>
       <div class="ruler" aria-hidden="true"></div>
     </div>
-    <p class="lead prose">Nama-nama berikut terbukti di portofolio foto pekerjaan kami, dari outlet franchise dan toko sampai perusahaan dan instansi.</p>
-    <div class="client-groups">
-      <div class="client-group">
-        <h3>Brand dan franchise</h3>
-        <p class="name-list">{BRAND_CLIENTS.join(' · ')}</p>
-      </div>
-      <div class="client-group">
-        <h3>Instansi dan perusahaan</h3>
-        <p class="name-list">{INSTITUTION_CLIENTS.join(' · ')}</p>
-      </div>
+    <p class="lead prose">Nama-nama berikut terbukti di portofolio foto pekerjaan kami. Daftar ini adalah dokumentasi sebagian dari 1.000+ klien yang kami layani sejak 2008, dari outlet franchise dan toko sampai perusahaan dan instansi.</p>
+    <div class="client-wall">
+      {clientWall.map((g) => (
+        <div class="client-group">
+          <h3>{g.label}</h3>
+          <p class="name-list">{g.names.join(' · ')}</p>
+        </div>
+      ))}
+    </div>
+    <div class="client-more">
+      <p class="client-more-big">Dan Masih Banyak Lagi!</p>
+      <p class="prose">Jelajahi dokumentasi pengerjaan lainnya per kategori, brand, dan wilayah di <a href="/galeri/">galeri pengerjaan</a>.</p>
     </div>
   </section>
 
