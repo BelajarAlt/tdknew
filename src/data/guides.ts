@@ -601,6 +601,268 @@ export const GUIDES: Guide[] = [
       { q: 'Bisa mengikuti standar brand outlet jaringan?', a: 'Bisa. Kirim guideline brand Anda dan kami produksi mengikuti warna, huruf, dan material standarnya, seperti pengerjaan outlet jaringan yang sudah kami dokumentasikan.' },
     ],
   },
+  {
+    slug: 'neon-box-bogor',
+    title: 'Neon Box Bogor: Huruf Timbul & Reklame | Talenta',
+    description:
+      'Jasa neon box, huruf timbul, dan reklame di Kota dan Kabupaten Bogor. Talenta Neon Box Serang sejak 2008, terbukti mengerjakan signage Bogor Botanical Garden.',
+    h1: 'Neon Box dan Huruf Timbul di Bogor',
+    intro:
+      'Talenta Neon Box melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame untuk Kota Bogor dan Kabupaten Bogor. Produksi dikerjakan di workshop Serang, pemasangan oleh tim kami sampai lokasi Anda. Di Bogor kami telah mengerjakan antara lain huruf timbul gerbang Bogor Botanical Garden dan gerbang huruf timbul JOS Jangkar Offroad Sukamakmur.',
+    updated: '21 Desember 2026',
+    sections: [
+      {
+        heading: 'Bogor: kota wisata, kampus, dan kuliner',
+        paragraphs: [
+          'Kota Bogor hidup dari wisata Kebun Raya, kuliner yang dicari pengunjung dari Jakarta dan sekitarnya, kampus dan lembaga penelitian, serta deretan ruko dan kafe yang buka sampai malam. Kebutuhan signage-nya mengikuti pola itu: huruf timbul untuk fasad hotel, kantor, dan kampus; neon box untuk kuliner, kafe, klinik, dan ritel yang mengandalkan pelanggan lewat.',
+          'Di kawasan wisata dan kuliner, papan nama yang terbaca dari kendaraan dan pejalan kaki pada malam hari menentukan apakah usaha Anda ditemukan. Neon box dua sisi di tepi jalan dan huruf timbul LED di fasad adalah kombinasi yang paling sering masuk akal untuk Bogor.',
+        ],
+      },
+      {
+        heading: 'Pengerjaan Talenta yang terbukti di Bogor',
+        paragraphs: [
+          'Dokumentasi foto pengerjaan kami di Bogor antara lain huruf timbul gerbang Bogor Botanical Garden, termasuk tampilan menyala pada malam hari, dan gerbang lengkung huruf timbul JOS Jangkar Offroad Sukamakmur di Kabupaten Bogor. Foto-foto tersebut bisa Anda lihat di galeri kami sebagai bukti hasil kerja di Jawa Barat, bukan sekadar contoh desain.',
+          'Pengerjaan signage kawasan wisata dan fasilitas publik berarti kami terbiasa bekerja mengikuti ketentuan pengelola kawasan: ukuran huruf, warna, material, dan jadwal pemasangan disesuaikan dengan kebutuhan lokasi Anda.',
+        ],
+      },
+      {
+        heading: 'Layanan untuk Bogor dan sekitarnya',
+        paragraphs: [
+          'Layanan yang tersedia untuk Bogor sama lengkapnya dengan wilayah layanan kami yang lain: neon box kotak, bulat, dan custom mengikuti logo; huruf timbul stainless, akrilik, galvanis, dan LED; papan nama, totem, dan billboard; signage hotel, kampus, dan kawasan wisata; serta servis signage lama. Pengurusan pajak reklame bisa termasuk dalam lingkup pekerjaan sesuai kesepakatan.',
+        ],
+        bullets: [
+          'Neon box untuk kuliner, kafe, ritel, dan outlet di Kota Bogor.',
+          'Huruf timbul untuk hotel, kantor, kampus, klinik, dan bank.',
+          'Signage kawasan wisata dan penunjuk arah fasilitas publik.',
+          'Servis LED, adaptor, dan muka neon box yang sudah terpasang.',
+        ],
+      },
+      {
+        heading: 'Proses pemesanan dari Bogor',
+        paragraphs: [
+          'Jarak Serang–Bogor sekitar 110–130 km via tol, umumnya 2–3,5 jam perjalanan. Prosesnya: kirim foto fasad dan titik pasang lewat WhatsApp, kami nilai kebutuhan dan susun penawaran tertulis, survei tatap muka dilakukan bila pengukuran final membutuhkannya, produksi di workshop Serang, lalu pemasangan oleh tim kami.',
+          'Harga ditentukan ukuran, bahan, bentuk, dan lokasi pasang; penawaran tertulis disampaikan owner lewat WhatsApp setelah spesifikasi Anda jelas, dengan komponen pemasangan dan mobilisasi disebut terbuka.',
+        ],
+      },
+      {
+        heading: 'Wilayah Bogor yang kami layani',
+        paragraphs: [
+          'Selain Kota Bogor, kami melayani Dramaga, Ciomas, Tamansari, Ciawi, Caringin, Cijeruk, Megamendung, Cisarua, Sukaraja, Babakan Madang, Citeureup, Cibinong, Bojonggede, Tajurhalang, Parung, Kemang, Rancabungur, Ciampea, Cibungbulang, Leuwiliang, Leuwisadeng, Pamijahan, Tenjolaya, Gunung Putri, Cileungsi, Klapanunggal, Jonggol, Cariu, Sukamakmur, Tanjungsari, Parung Panjang, dan Tenjo. Semua wilayah adalah prioritas bagi kami.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Apakah Talenta melayani pemasangan neon box di Bogor?', a: 'Ya. Kami melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame di Kota dan Kabupaten Bogor, dengan produksi di Serang dan pemasangan oleh tim kami.' },
+      { q: 'Sudah ada contoh pengerjaan di Bogor?', a: 'Ada. Dokumentasi kami antara lain huruf timbul gerbang Bogor Botanical Garden dan gerbang JOS Jangkar Offroad Sukamakmur. Fotonya ada di galeri kami.' },
+      { q: 'Survei ke Bogor bagaimana?', a: 'Penilaian awal dari foto fasad dan titik pasang yang Anda kirim lewat WhatsApp. Survei tatap muka dijadwalkan bila pengukuran final membutuhkannya, sekalian dirangkai dengan jadwal pemasangan.' },
+      { q: 'Berapa biaya neon box untuk usaha di Bogor?', a: 'Biaya ditentukan ukuran, bahan, bentuk, lampu, dan lokasi pasang. Kirim foto lokasi dan perkiraan ukuran, owner akan menyampaikan penawaran tertulis lewat WhatsApp setelah spesifikasinya jelas.' },
+      { q: 'Bisa membuat signage untuk hotel dan kawasan wisata?', a: 'Bisa. Huruf timbul LED fasad, neon box penanda, totem, dan penunjuk arah kawasan adalah layanan rutin kami, termasuk untuk fasilitas wisata dan publik.' },
+    ],
+  },
+  {
+    slug: 'neon-box-cibinong-sentul',
+    title: 'Neon Box Cibinong & Sentul: Signage Industri | Talenta',
+    description:
+      'Jasa neon box, huruf timbul, dan signage perusahaan untuk Cibinong, Sentul, Citeureup, dan Gunung Putri. Produksi Serang, pemasangan sampai lokasi.',
+    h1: 'Neon Box di Cibinong, Sentul, dan Kawasan Industri Bogor',
+    intro:
+      'Talenta Neon Box melayani pembuatan dan pemasangan neon box, huruf timbul, dan signage perusahaan untuk Cibinong, Sentul, Citeureup, Gunung Putri, dan kawasan industri Kabupaten Bogor lainnya. Produksi dikerjakan di workshop Serang, pemasangan oleh tim kami sampai lokasi Anda. Di Kabupaten Bogor, dokumentasi pengerjaan kami antara lain gerbang huruf timbul JOS Jangkar Offroad Sukamakmur.',
+    updated: '21 Desember 2026',
+    sections: [
+      {
+        heading: 'Cibinong dan Sentul: pemerintahan, industri, permukiman',
+        paragraphs: [
+          'Cibinong adalah ibu kota Kabupaten Bogor, dengan kawasan pemerintahan Tegar Beriman, Stadion Pakansari, dan deretan ruko serta perumahan yang terus tumbuh. Sentul dan Babakan Madang memadukan kawasan permukiman, pusat perbelanjaan, dan kawasan industri; Citeureup, Klapanunggal, Gunung Putri, dan Cileungsi menjadi aglomerasi manufaktur dan pergudangan. Kebutuhan signage di koridor ini beragam: huruf timbul dan logo gedung untuk perusahaan, papan nama instansi, neon box untuk ritel dan kuliner di kawasan permukiman.',
+          'Untuk perusahaan dan kawasan industri, signage bukan sekadar nama di dinding: huruf timbul gedung, totem gerbang, dan papan penunjuk area harus terbaca jelas, tahan cuaca, dan mengikuti standar brand serta ketentuan kawasan. Itu jenis pengerjaan yang rutin kami tangani.',
+        ],
+      },
+      {
+        heading: 'Signage perusahaan dan kawasan',
+        paragraphs: [
+          'Layanan untuk koridor Cibinong–Sentul meliputi huruf timbul stainless dan akrilik untuk fasad gedung, logo 3D, totem dan papan nama gerbang kawasan, neon box untuk outlet dan ruko, signage keselamatan dan penunjuk area, serta servis signage lama. Kami terbiasa bekerja mengikuti jadwal dan ketentuan akses lokasi perusahaan, termasuk pemasangan di luar jam operasional bila diperlukan.',
+        ],
+        bullets: [
+          'Huruf timbul dan logo gedung untuk perusahaan di kawasan industri Sentul, Citeureup, dan Gunung Putri.',
+          'Totem dan papan nama gerbang untuk kawasan permukiman dan komersial.',
+          'Neon box untuk ritel, kuliner, klinik, dan outlet jasa di Cibinong dan Sentul.',
+          'Papan penunjuk area, signage keselamatan, dan servis berkala.',
+        ],
+      },
+      {
+        heading: 'Proses pemesanan dari Cibinong dan Sentul',
+        paragraphs: [
+          'Cibinong dan Sentul berjarak sekitar 100–120 km dari Serang via tol, umumnya 2–3 jam perjalanan. Prosesnya: kirim foto lokasi, denah titik pasang, dan guideline brand bila ada lewat WhatsApp; kami susun penawaran tertulis; survei tatap muka dilakukan bila pengukuran final atau ketentuan akses kawasan membutuhkannya; produksi di workshop Serang; pemasangan oleh tim kami.',
+          'Harga ditentukan ukuran, bahan, bentuk, dan lokasi pasang, dengan komponen pemasangan, akses ketinggian, dan mobilisasi disebut terbuka di penawaran sebelum produksi dimulai.',
+        ],
+      },
+      {
+        heading: 'Jangkauan layanan koridor Bogor utara–timur',
+        paragraphs: [
+          'Kami melayani Cibinong, Bojonggede, Tajurhalang, Citeureup, Babakan Madang, Sentul, Sukaraja, Gunung Putri, Cileungsi, Klapanunggal, Jonggol, Cariu, Sukamakmur, dan Tanjungsari, serta seluruh Kota dan Kabupaten Bogor. Semua wilayah adalah prioritas bagi kami, dan pemasangan beberapa titik dalam satu kawasan bisa digabung dalam satu rangkaian perjalanan.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Apakah Talenta melayani neon box di Cibinong?', a: 'Ya. Kami melayani pembuatan dan pemasangan neon box, huruf timbul, dan signage perusahaan di Cibinong, Sentul, dan seluruh Kabupaten Bogor, diproduksi di Serang dan dipasang oleh tim kami.' },
+      { q: 'Bisa membuat huruf timbul untuk gedung perusahaan?', a: 'Bisa. Huruf timbul stainless dan akrilik, logo 3D, dan totem gerbang untuk perusahaan dan kawasan industri adalah pengerjaan rutin kami, mengikuti standar brand dan ketentuan akses kawasan Anda.' },
+      { q: 'Sudah ada pengerjaan Talenta di Kabupaten Bogor?', a: 'Ada. Dokumentasi kami antara lain gerbang huruf timbul JOS Jangkar Offroad Sukamakmur dan huruf timbul gerbang Bogor Botanical Garden. Fotonya ada di galeri kami.' },
+      { q: 'Bagaimana survei untuk lokasi perusahaan?', a: 'Penilaian awal dari foto, denah titik pasang, dan guideline brand yang Anda kirim lewat WhatsApp. Survei tatap muka dijadwalkan mengikuti ketentuan akses lokasi bila pengukuran final membutuhkannya.' },
+      { q: 'Bisa pasang beberapa titik dalam satu kawasan?', a: 'Bisa. Beberapa unit dalam satu kawasan diproduksi seragam dan dipasang dalam satu rangkaian perjalanan terjadwal, misalnya untuk gerbang, gedung, dan penunjuk area sekaligus.' },
+    ],
+  },
+  {
+    slug: 'neon-box-puncak',
+    title: 'Neon Box Puncak: Signage Villa, Hotel & Restoran | Talenta',
+    description:
+      'Jasa neon box dan huruf timbul untuk Puncak, Cisarua, Megamendung, dan Cipanas. Signage terbaca malam hari untuk villa, hotel, restoran, dan usaha wisata.',
+    h1: 'Neon Box untuk Puncak, Cisarua, dan Megamendung',
+    intro:
+      'Talenta Neon Box melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame untuk kawasan Puncak: Gadog, Megamendung, Cisarua, dan berlanjut ke Cipanas dan Pacet di Kabupaten Cianjur. Produksi dikerjakan di workshop Serang, pemasangan oleh tim kami sampai lokasi Anda, dengan pilihan material yang disesuaikan untuk udara pegunungan yang lembap dan berkabut.',
+    updated: '21 Desember 2026',
+    sections: [
+      {
+        heading: 'Koridor wisata Puncak hidup pada malam hari',
+        paragraphs: [
+          'Puncak adalah koridor wisata villa, hotel, restoran, kafe, dan tempat oleh-oleh yang dipadati pengunjung dari Jabodetabek, terutama akhir pekan. Banyak pengunjung tiba dan bergerak pada malam hari, dan kabut pegunungan sering turun selepas sore. Di kondisi seperti itu, papan nama yang bercahaya dan terbaca dari kendaraan yang merayap di jalur Puncak menentukan apakah usaha Anda ditemukan atau terlewat.',
+          'Neon box dua sisi di tepi jalan membantu villa, restoran, dan kafe terbaca dari dua arah kendaraan. Huruf timbul LED di fasad memberi kesan rapi untuk lobi hotel dan restoran yang mengutamakan tampilan, dan totem penunjuk membantu tamu menemukan gerbang masuk di jalan yang berkelok.',
+        ],
+      },
+      {
+        heading: 'Material untuk udara pegunungan yang lembap',
+        paragraphs: [
+          'Kelembapan tinggi dan kabut mempercepat kerusakan komponen listrik dan korosi pada logam biasa. Untuk signage outdoor di Puncak, kami umumnya menyarankan huruf stainless atau akrilik dengan rangka dan finishing anti-karat, sambungan kabel yang terlindung air, serta adaptor dan LED yang sesuai beban agar signage tetap terang di musim ramai. Pilihan material final dibahas di penawaran mengikuti titik pasang Anda.',
+        ],
+        bullets: [
+          'Neon box dua sisi untuk villa, restoran, kafe, dan toko oleh-oleh di jalur Puncak.',
+          'Huruf timbul LED untuk fasad hotel, restoran, dan tempat wisata.',
+          'Totem dan papan penunjuk gerbang untuk kawasan villa dan penginapan.',
+          'Servis LED dan adaptor agar signage tetap terang di akhir pekan ramai.',
+        ],
+      },
+      {
+        heading: 'Proses pemesanan dari Puncak',
+        paragraphs: [
+          'Puncak berjarak sekitar 140–150 km dari Serang, umumnya 3–4 jam perjalanan dan bisa lebih lama pada akhir pekan mengikuti lalu lintas jalur Puncak. Karena itu proses kami dimulai dari penilaian foto dan video lokasi: kirim foto fasad, titik pasang, dan perkiraan ukuran lewat WhatsApp, lalu kami susun penawaran tertulis. Survei tatap muka dirangkai dengan jadwal pemasangan, dan jadwal pasang dipilih menghindari puncak kepadatan bila akses lokasi membutuhkannya.',
+          'Harga ditentukan ukuran, bahan, bentuk, dan lokasi pasang. Komponen mobilisasi dan pemasangan disebut terbuka di penawaran sebelum produksi dimulai.',
+        ],
+      },
+      {
+        heading: 'Jangkauan layanan kawasan Puncak dan Cianjur',
+        paragraphs: [
+          'Kami melayani Gadog, Megamendung, Cisarua, Sukaresmi, dan berlanjut ke Cipanas, Pacet, Sukanagalih, dan kota Cianjur, serta seluruh Kabupaten Bogor. Di Jawa Barat, dokumentasi pengerjaan kami antara lain di Bogor dan Sukamakmur; untuk kawasan Puncak, foto lokasi Anda membantu kami merancang signage yang terbaca jelas dalam kabut dan keramaian akhir pekan sejak awal.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Apakah Talenta melayani pemasangan neon box di Puncak?', a: 'Ya. Kami melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame di Gadog, Megamendung, Cisarua, Cipanas, dan Pacet, dengan produksi di Serang dan pemasangan oleh tim kami.' },
+      { q: 'Signage apa yang paling efektif untuk villa dan restoran di Puncak?', a: 'Neon box dua sisi di tepi jalan agar terbaca dari dua arah kendaraan, dipadukan huruf timbul LED di fasad untuk kesan rapi. Totem penunjuk membantu tamu menemukan gerbang masuk pada malam hari.' },
+      { q: 'Material apa yang tahan di udara Puncak yang lembap?', a: 'Stainless atau akrilik dengan rangka dan finishing anti-karat, sambungan kabel terlindung air, serta LED dan adaptor yang sesuai beban. Spesifikasi final dibahas di penawaran mengikuti titik pasang Anda.' },
+      { q: 'Bagaimana survei untuk lokasi di Puncak?', a: 'Penilaian awal dari foto dan video lokasi lewat WhatsApp. Survei tatap muka dirangkai dengan jadwal pemasangan, dipilih menghindari puncak kepadatan akhir pekan bila akses lokasi membutuhkannya.' },
+      { q: 'Bisa membuat signage untuk beberapa titik villa sekaligus?', a: 'Bisa. Papan gerbang, penunjuk arah, dan nomor unit bisa diproduksi seragam dan dipasang dalam satu rangkaian perjalanan terjadwal.' },
+    ],
+  },
+  {
+    slug: 'neon-box-sukabumi',
+    title: 'Neon Box Sukabumi: Huruf Timbul & Reklame | Talenta',
+    description:
+      'Jasa neon box, huruf timbul, dan reklame untuk Kota dan Kabupaten Sukabumi: Cibadak, Cicurug, Parungkuda, Cisaat. Produksi Serang, pemasangan sampai lokasi.',
+    h1: 'Neon Box dan Huruf Timbul di Sukabumi',
+    intro:
+      'Talenta Neon Box melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame untuk Kota Sukabumi dan Kabupaten Sukabumi. Produksi dikerjakan di workshop Serang, pemasangan oleh tim kami sampai lokasi Anda. Di Jawa Barat, dokumentasi pengerjaan kami antara lain di Bogor; untuk Sukabumi, foto lokasi Anda membantu kami merancang signage yang tepat sejak awal.',
+    updated: '21 Desember 2026',
+    sections: [
+      {
+        heading: 'Sukabumi: perdagangan, industri, dan jalur wisata',
+        paragraphs: [
+          'Kota Sukabumi adalah pusat perdagangan dan jasa bagi wilayah sekitarnya, dengan kuliner, ritel, pendidikan, dan layanan kesehatan yang mengandalkan papan nama yang terbaca dari jalan. Kabupaten Sukabumi membentang dari kawasan industri manufaktur di Cicurug dan Cikembar, pusat dagang Cibadak dan Parungkuda di jalur Bogor–Sukabumi, sampai kawasan wisata pegunungan dan pesisir. Kebutuhan signage-nya mengikuti pola itu: neon box untuk ritel dan kuliner, huruf timbul untuk kantor, bank, klinik, dan perusahaan.',
+          'Untuk perusahaan dan kawasan industri, huruf timbul gedung, logo 3D, dan totem gerbang harus terbaca jelas dan tahan cuaca, mengikuti standar brand dan ketentuan kawasan. Untuk usaha di jalur lintas Bogor–Sukabumi yang kini ditopang Tol Bocimi, neon box dua sisi yang terbaca dari kendaraan tetap pilihan paling efektif.',
+        ],
+      },
+      {
+        heading: 'Layanan untuk Sukabumi dan sekitarnya',
+        paragraphs: [
+          'Layanan yang tersedia untuk Sukabumi sama lengkapnya dengan wilayah layanan kami yang lain: neon box kotak, bulat, dan custom mengikuti logo; huruf timbul stainless, akrilik, galvanis, dan LED; papan nama, totem, dan billboard; signage perusahaan dan kawasan industri; serta servis signage lama. Pengurusan pajak reklame bisa termasuk dalam lingkup pekerjaan sesuai kesepakatan.',
+        ],
+        bullets: [
+          'Neon box untuk ritel, kuliner, klinik, dan outlet jasa di Kota Sukabumi dan Cibadak.',
+          'Huruf timbul dan logo gedung untuk perusahaan di Cicurug dan Cikembar.',
+          'Papan nama instansi, sekolah, dan fasilitas umum.',
+          'Servis LED, adaptor, dan muka neon box yang sudah terpasang.',
+        ],
+      },
+      {
+        heading: 'Proses pemesanan dari Sukabumi',
+        paragraphs: [
+          'Sukabumi berjarak sekitar 175 km dari Serang, umumnya ±3,5 jam perjalanan via Tol Bocimi mengikuti kondisi lalu lintas. Prosesnya: kirim foto fasad dan titik pasang lewat WhatsApp, kami nilai kebutuhan dan susun penawaran tertulis, survei tatap muka dirangkai dengan jadwal pemasangan agar perjalanan efisien, produksi di workshop Serang, lalu pemasangan oleh tim kami.',
+          'Harga ditentukan ukuran, bahan, bentuk, dan lokasi pasang; penawaran tertulis disampaikan owner lewat WhatsApp setelah spesifikasi Anda jelas, dengan komponen pemasangan dan mobilisasi disebut terbuka.',
+        ],
+      },
+      {
+        heading: 'Wilayah Sukabumi yang kami layani',
+        paragraphs: [
+          'Kami melayani Kota Sukabumi, Cisaat, Sukaraja, Sukalarang, Kebonpedes, Cibadak, Parungkuda, Cicurug, Cidahu, Cikembar, Warungkiara, Bantargadung, Jampangtengah, Purabaya, Sagaranten, Cidolog, Cidadap, Tegalbuleud, Ciracap, Surade, Jampangkulon, Cimanggu, Kalibunder, Lengkong, Pabuaran, dan Pelabuhan Ratu, serta seluruh Kabupaten Sukabumi. Semua wilayah adalah prioritas bagi kami.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Apakah Talenta melayani pemasangan neon box di Sukabumi?', a: 'Ya. Kami melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame di Kota dan Kabupaten Sukabumi, dengan produksi di Serang dan pemasangan oleh tim kami.' },
+      { q: 'Sudah ada contoh pengerjaan Talenta di Jawa Barat?', a: 'Ada. Dokumentasi kami di Jawa Barat antara lain huruf timbul gerbang Bogor Botanical Garden dan gerbang JOS Jangkar Offroad Sukamakmur. Fotonya ada di galeri kami.' },
+      { q: 'Survei ke Sukabumi bagaimana?', a: 'Penilaian awal dari foto fasad dan titik pasang yang Anda kirim lewat WhatsApp. Survei tatap muka dirangkai dengan jadwal pemasangan agar perjalanan tim efisien.' },
+      { q: 'Bisa membuat signage untuk perusahaan dan kawasan industri?', a: 'Bisa. Huruf timbul gedung, logo 3D, totem gerbang, dan signage kawasan untuk perusahaan di Cicurug, Cikembar, dan kawasan industri Sukabumi lainnya adalah pengerjaan rutin kami.' },
+      { q: 'Berapa biaya neon box untuk usaha di Sukabumi?', a: 'Biaya ditentukan ukuran, bahan, bentuk, lampu, dan lokasi pasang. Kirim foto lokasi dan perkiraan ukuran, owner akan menyampaikan penawaran tertulis lewat WhatsApp setelah spesifikasinya jelas.' },
+    ],
+  },
+  {
+    slug: 'neon-box-pelabuhan-ratu',
+    title: 'Neon Box Pelabuhan Ratu: Reklame Wisata & Pesisir | Talenta',
+    description:
+      'Jasa neon box, huruf timbul, dan reklame untuk Pelabuhan Ratu dan Geopark Ciletuh. Signage tahan korosi untuk penginapan, restoran, dan usaha wisata pesisir.',
+    h1: 'Neon Box untuk Pelabuhan Ratu dan Geopark Ciletuh',
+    intro:
+      'Talenta Neon Box melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame untuk Pelabuhan Ratu dan kawasan Geopark Ciletuh di Kabupaten Sukabumi. Produksi dikerjakan di workshop Serang, pemasangan oleh tim kami sampai lokasi Anda, dengan pilihan material yang disesuaikan untuk udara pesisir.',
+    updated: '21 Desember 2026',
+    sections: [
+      {
+        heading: 'Ibu kota kabupaten di tepi Samudra Hindia',
+        paragraphs: [
+          'Pelabuhan Ratu adalah ibu kota Kabupaten Sukabumi dan kota pelabuhan perikanan di pesisir selatan Jawa, sekaligus pintu masuk Geopark Ciletuh yang diakui UNESCO. Penginapan, restoran seafood, kafe, dan usaha wisata di kawasan ini mengandalkan pengunjung yang banyak bergerak pada malam hari dan akhir pekan, sehingga papan nama yang bercahaya menentukan apakah usaha Anda ditemukan atau terlewat.',
+          'Neon box dua sisi di tepi jalan membantu penginapan dan restoran terbaca dari kendaraan wisata yang melintas. Huruf timbul LED di fasad memberi kesan rapi untuk hotel dan restoran, dan papan penunjuk arah membantu tamu menemukan lokasi di jalan pesisir yang berkelok.',
+        ],
+      },
+      {
+        heading: 'Material yang tepat untuk udara pesisir',
+        paragraphs: [
+          'Udara laut mempercepat korosi pada logam biasa dan merusak komponen listrik yang tidak terlindung. Untuk signage outdoor di Pelabuhan Ratu dan kawasan Ciletuh, kami umumnya menyarankan huruf stainless, rangka dan finishing anti-karat, sambungan kabel terlindung air, serta LED dan adaptor yang sesuai beban. Pilihan material final dibahas di penawaran mengikuti titik pasang dan paparan cuaca lokasi Anda.',
+        ],
+        bullets: [
+          'Huruf timbul stainless untuk fasad hotel, restoran, dan kantor di kawasan pesisir.',
+          'Neon box akrilik atau flexi dengan rangka anti-karat untuk penanda tepi jalan.',
+          'Totem dan papan penunjuk arah untuk penginapan dan titik wisata Geopark Ciletuh.',
+          'Servis berkala LED dan adaptor agar signage tetap terang di musim ramai.',
+        ],
+      },
+      {
+        heading: 'Proses pemesanan dari Pelabuhan Ratu',
+        paragraphs: [
+          'Pelabuhan Ratu berjarak sekitar 230 km dari Serang dengan waktu tempuh beberapa jam mengikuti kondisi jalan, termasuk ruas Sukabumi–Pelabuhan Ratu yang berkelok. Karena itu proses kami dimulai dari penilaian foto dan video lokasi: kirim foto fasad, titik pasang, dan perkiraan ukuran lewat WhatsApp, lalu kami susun penawaran tertulis. Survei tatap muka dirangkai dengan jadwal pemasangan agar perjalanan efisien, dan beberapa titik searah bisa digabung dalam satu perjalanan.',
+          'Harga ditentukan ukuran, bahan, bentuk, dan lokasi pasang. Komponen mobilisasi dan pemasangan disebut terbuka di penawaran sebelum produksi dimulai.',
+        ],
+      },
+      {
+        heading: 'Jangkauan layanan pesisir Sukabumi',
+        paragraphs: [
+          'Kami melayani Pelabuhan Ratu, Cisolok, Cikakak, Simpenan, Warungkiara, Bantargadung, Jampangtengah, Purabaya, Sagaranten, Cidolog, Cidadap, Tegalbuleud, Ciracap, Surade, Jampangkulon, Cimanggu, Kalibunder, dan Lengkong, termasuk kawasan Geopark Ciletuh dan Pantai Ujung Genteng. Di Jawa Barat, dokumentasi pengerjaan kami antara lain di Bogor; untuk pesisir Sukabumi, foto lokasi Anda membantu kami merancang signage yang tepat sejak awal.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Apakah Talenta melayani pemasangan neon box di Pelabuhan Ratu?', a: 'Ya. Kami melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame di Pelabuhan Ratu, kawasan Geopark Ciletuh, dan seluruh pesisir Kabupaten Sukabumi, diproduksi di Serang dan dipasang oleh tim kami.' },
+      { q: 'Material apa yang tahan untuk signage di dekat laut?', a: 'Untuk outdoor jangka panjang di kawasan pesisir kami menyarankan stainless dan rangka serta finishing anti-karat, dengan kabel, LED, dan adaptor terlindung kelembapan. Spesifikasi final dibahas di penawaran.' },
+      { q: 'Bagaimana proses survei untuk lokasi sejauh Pelabuhan Ratu?', a: 'Penilaian awal dari foto dan video lokasi lewat WhatsApp. Survei tatap muka dirangkai dengan jadwal pemasangan agar perjalanan tim efisien dan tidak bolak-balik.' },
+      { q: 'Bisa membuat signage untuk penginapan dan restoran wisata?', a: 'Bisa. Neon box dua sisi, huruf timbul LED fasad, totem, dan papan penunjuk arah untuk penginapan, restoran, dan usaha wisata adalah layanan rutin kami.' },
+      { q: 'Bisa pasang beberapa titik di kawasan Geopark sekaligus?', a: 'Bisa. Beberapa unit dalam satu kawasan bisa diproduksi seragam dan dipasang dalam satu rangkaian perjalanan terjadwal, misalnya untuk penginapan dan penunjuk arah wisata.' },
+    ],
+  },
 ];
 
 export const GUIDE_MAP = new Map(GUIDES.map((g) => [g.slug, g]));

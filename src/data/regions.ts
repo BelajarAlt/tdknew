@@ -169,6 +169,61 @@ export const REGIONS: Region[] = [
       { q: 'Signage untuk penginapan/restoran wisata bisa?', a: 'Bisa. Neon box dan huruf timbul LED membantu usaha wisata terlihat malam hari. Sampaikan konsep dan ukuran perkiraan Anda lewat WhatsApp.' },
     ],
   },
+  {
+    slug: 'bogor',
+    name: 'Bogor',
+    title: 'Neon Box & Huruf Timbul Bogor | Talenta Serang',
+    description:
+      'Pembuatan dan pemasangan neon box, huruf timbul, dan signage perusahaan di Kota dan Kabupaten Bogor. Workshop Serang sejak 2008, terbukti di Bogor Botanical Garden.',
+    h1: 'Neon Box & Signage di Bogor',
+    intro:
+      'Talenta Neon Box melayani pembuatan dan pemasangan neon box, huruf timbul, dan signage perusahaan untuk Kota Bogor, Kabupaten Bogor, kawasan Cibinong–Sentul, dan koridor wisata Puncak. Produksi dikerjakan di workshop Serang, pemasangan oleh tim kami sampai lokasi Anda, termasuk bantuan pengurusan pajak reklame sesuai lingkup pekerjaan.',
+    distance:
+      'Bogor berjarak kurang lebih 110–130 km dari Serang via tol, umumnya 2–3,5 jam perjalanan. Puncak (Cisarua, Megamendung) sekitar 140–150 km dan bisa lebih lama pada akhir pekan. Penilaian awal dari foto/video lokasi membantu menentukan jadwal yang tepat.',
+    mobilization:
+      'Biaya mobilisasi dan pemasangan ke Bogor dihitung di penawaran mengikuti jarak, ukuran signage, ketinggian pasang, dan kebutuhan akses lokasi. Pemasangan beberapa titik dalam satu kawasan bisa digabung dalam satu rangkaian perjalanan.',
+    localNotes: [
+      'Bogor memadukan wisata, kampus, kuliner, pemerintahan kabupaten di Cibinong, dan kawasan industri di Sentul–Gunung Putri; kebutuhan signage-nya beragam dari neon box kuliner sampai huruf timbul gedung perusahaan.',
+      'Untuk koridor Puncak, signage yang terbaca malam hari dan material tahan lembap pegunungan menentukan umur dan keterbacaan papan nama Anda.',
+      'Untuk lokasi di dalam mal atau kawasan berizin khusus, jadwal pasang mengikuti ketentuan pengelola; sampaikan ketentuannya saat konsultasi.',
+    ],
+    proof: [
+      'Bogor Botanical Garden: huruf timbul gerbang kawasan wisata',
+      'JOS Jangkar Offroad Sukamakmur: gerbang lengkung huruf timbul',
+    ],
+    coverage: ['Kota Bogor', 'Cibinong', 'Sentul', 'Dramaga', 'Ciawi', 'Megamendung', 'Cisarua', 'Puncak', 'Citeureup', 'Gunung Putri', 'Cileungsi', 'Parung', 'Leuwiliang', 'Jonggol', 'Sukamakmur'],
+    faqs: [
+      { q: 'Survei ke Bogor bagaimana caranya?', a: 'Kirim foto tampak depan lokasi, perkiraan ukuran, dan titik pasang lewat WhatsApp. Dari situ kami nilai kebutuhan, lalu survei tatap muka dijadwalkan bila diperlukan sebelum produksi.' },
+      { q: 'Bisa membuat signage untuk perusahaan dan kawasan industri?', a: 'Bisa. Huruf timbul gedung, logo 3D, totem gerbang, dan signage kawasan untuk perusahaan di Sentul, Citeureup, dan Gunung Putri adalah pengerjaan rutin kami.' },
+      { q: 'Pemasangan di Puncak bisa dijadwalkan menghindari macet?', a: 'Jadwal pemasangan direncanakan mengikuti kondisi lalu lintas jalur Puncak dan akses lokasi. Sampaikan target jadwal Anda saat konsultasi.' },
+    ],
+  },
+  {
+    slug: 'sukabumi',
+    name: 'Sukabumi',
+    title: 'Neon Box & Reklame Sukabumi | Talenta Serang',
+    description:
+      'Pembuatan dan pemasangan neon box, huruf timbul, dan reklame untuk Kota dan Kabupaten Sukabumi sampai Pelabuhan Ratu. Produksi Serang sejak 2008.',
+    h1: 'Neon Box & Reklame di Sukabumi',
+    intro:
+      'Talenta Neon Box melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame untuk Kota Sukabumi, Kabupaten Sukabumi, dan pesisir Pelabuhan Ratu–Geopark Ciletuh. Produksi dikerjakan di workshop Serang, pemasangan oleh tim kami sampai lokasi Anda, dengan pilihan material yang disesuaikan untuk kawasan industri maupun pesisir.',
+    distance:
+      'Sukabumi berjarak kurang lebih 175 km dari Serang, umumnya ±3,5 jam via Tol Bocimi. Pelabuhan Ratu sekitar 230 km dengan ruas jalan berkelok dari Sukabumi. Penilaian awal dari foto/video lokasi membantu merangkai survei dan pemasangan dalam satu perjalanan.',
+    mobilization:
+      'Biaya mobilisasi dan pemasangan ke Sukabumi dihitung di penawaran mengikuti jarak, kondisi akses jalan, ukuran signage, dan apakah pemasangan bisa digabung dengan titik lain searah. Semua wilayah adalah prioritas bagi kami.',
+    localNotes: [
+      'Koridor Cibadak–Cicurug–Cikembar adalah kawasan manufaktur; huruf timbul gedung, logo 3D, dan totem gerbang perusahaan adalah kebutuhan rutin di sana.',
+      'Untuk Pelabuhan Ratu dan Geopark Ciletuh, material tahan korosi dan komponen lampu terlindung kelembapan menentukan umur signage outdoor.',
+      'Jadwal pemasangan jarak jauh direncanakan mengikuti cuaca dan kesiapan akses lokasi agar tim tidak bolak-balik.',
+    ],
+    proof: [],
+    coverage: ['Kota Sukabumi', 'Cibadak', 'Cicurug', 'Parungkuda', 'Cisaat', 'Sukaraja', 'Cikembar', 'Warungkiara', 'Pelabuhan Ratu', 'Cisolok', 'Surade', 'Jampangkulon', 'Sagaranten'],
+    faqs: [
+      { q: 'Daerah saya jauh, apakah tetap dilayani?', a: 'Tetap dilayani. Kami melayani seluruh Sukabumi sampai Pelabuhan Ratu, dan semua wilayah adalah prioritas bagi kami. Kirim lokasi dan foto titik pasang agar biaya dan jadwal bisa dihitung akurat.' },
+      { q: 'Survei harus tatap muka?', a: 'Untuk lokasi jauh, penilaian awal cukup dari foto dan video lokasi. Survei tatap muka dilakukan bila pengukuran final membutuhkannya, sekalian dirangkai dengan jadwal pemasangan.' },
+      { q: 'Signage untuk penginapan dan usaha wisata bisa?', a: 'Bisa. Neon box dan huruf timbul LED membantu usaha wisata di Pelabuhan Ratu dan Ciletuh terlihat malam hari. Sampaikan konsep dan ukuran perkiraan Anda lewat WhatsApp.' },
+    ],
+  },
 ];
 
 export const REGION_MAP = new Map(REGIONS.map((r) => [r.slug, r]));
