@@ -1947,6 +1947,11 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     };
   }
 
+  // Yield sebelum pembangunan geometri adegan terpilih, agar parse
+  // font dan pembuatan mesh tidak menyatu menjadi satu tugas
+  // panjang saat adegan dipicu scroll pengguna.
+  await yieldToMain();
+
   switch (slug) {
     case 'neon-box':
     case 'neon-box-kotak':
@@ -2240,6 +2245,11 @@ export async function createProductScene(opts: ProductSceneOptions): Promise<Pro
     disposeScene();
   };
   window.addEventListener('pagehide', onPageHide);
+
+  // Yield sebelum render pertama: kompilasi shader dan render
+  // awal menjadi tugasnya sendiri, tidak menempel pada tugas
+  // pembangunan geometri.
+  await yieldToMain();
 
   applyState(state);
   lastAppliedState = state;

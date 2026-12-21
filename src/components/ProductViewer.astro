@@ -268,7 +268,11 @@ const uid = Math.random().toString(36).slice(2, 9);
 </style>
 
 <script>
-  import { createProductScene, type ProductSceneApi } from '../lib/product-scenes';
+  // product-scenes (kode bangun adegan ~85 KB sumber) diimpor dinamis
+  // saat pembuatan benar-benar dimulai, bukan statis: chunk eager
+  // halaman hanya berisi manajer viewer ini, sehingga pengunjung
+  // yang tidak pernah memicu 3D tidak membayar parse kode adegan.
+  import type { ProductSceneApi } from '../lib/product-scenes';
 
   // Manajer konteks WebGL bersama untuk semua viewer di halaman dengan
   // anggaran dinamis: dasar 3 konteks pada pointer kasar atau lebar di
@@ -354,16 +358,49 @@ const uid = Math.random().toString(36).slice(2, 9);
       setTimeout(cb, 0);
     }
   };
+  // Gerbang niat: parse Three.js + bangun adegan adalah penyumbang
+  // TBT terbesar halaman layanan (terukur lokal 2026-12-21: satu
+  // tugas 1,1-1,4 detik pada CPU throttle 4x, ~99% blocking time
+  // halaman). Sama seperti ScrollScene beranda, pembuatan otomatis
+  // menunggu niat pertama pengguna (scroll, sentuh, klik, tombol)
+  // atau irisan idle jauh sesudah load (5,5 detik + rIC), agar
+  // jendela muat awal bebas tugas panjang 3D. Klik toggle dan
+  // sentuhan pada stage adalah niat eksplisit: requestSlot dengan
+  // user=true membuka gerbang seketika. Prioritas dari visibilitas
+  // otomatis (kartu terlihat saat load) tidak membuka gerbang; ia
+  // hanya mengurutkan antrean sesudah gerbang terbuka. Selama
+  // gerbang tertutup panel fallback menampilkan nama produk tanpa
+  // catatan memuat, karena belum ada yang dimuat.
+  let intentGateOpen = false;
+  function openIntentGate(): void {
+    if (intentGateOpen) return;
+    intentGateOpen = true;
+    schedule();
+  }
+  const intentEvents: Array<keyof WindowEventMap> = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'];
+  intentEvents.forEach((ev) => window.addEventListener(ev, openIntentGate, { passive: true, once: true }));
+  const armIntentFallback = (): void => {
+    setTimeout(() => {
+      if (intentGateOpen) return;
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(() => openIntentGate(), { timeout: 1500 });
+      } else {
+        openIntentGate();
+      }
+    }, 5500);
+  };
+  if (document.readyState === 'complete') armIntentFallback();
+  else window.addEventListener('load', armIntentFallback, { once: true });
   function startCreate(entry: ViewerEntry): void {
     if (createInFlight || entry.api || entry.creating || entry.failed) return;
-    if (!loadGateOpen) return;
+    if (!loadGateOpen || !intentGateOpen) return;
     if (entry.visible || entry.priority) {
       void createEntry(entry);
     } else {
       // Kandidat yang hanya dekat (belum terlihat) dibangun pada
       // irisan idle agar tidak bersaing dengan scroll pengguna.
       idleSlice(() => {
-        if (!createInFlight && entry.near && !entry.api && !entry.creating && !entry.failed) {
+        if (!createInFlight && intentGateOpen && entry.near && !entry.api && !entry.creating && !entry.failed) {
           void createEntry(entry);
         } else {
           schedule();
@@ -388,7 +425,10 @@ const uid = Math.random().toString(36).slice(2, 9);
   function showLoading(entry: ViewerEntry): void {
     entry.root.dataset.ready = 'false';
     entry.fallback.hidden = false;
-    entry.fallbackNote.textContent = LOADING_NOTE;
+    // Catatan memuat hanya tampil bila pembuatan benar-benar akan
+    // berjalan (kedua gerbang terbuka); sebelum itu panel fallback
+    // cukup menampilkan nama produk.
+    entry.fallbackNote.textContent = loadGateOpen && intentGateOpen ? LOADING_NOTE : '';
   }
 
   function showFailed(entry: ViewerEntry): void {
@@ -512,12 +552,15 @@ const uid = Math.random().toString(36).slice(2, 9);
     waitingCandidates().forEach((e) => showLoading(e));
   }
 
-  function requestSlot(entry: ViewerEntry, priority = false): void {
+  function requestSlot(entry: ViewerEntry, priority = false, user = false): void {
     if (entry.failed || entry.api || entry.creating) return;
     if (priority) {
       entry.priority = true;
       entry.near = true;
     }
+    // Niat eksplisit pengguna (klik toggle, sentuh stage) membuka
+    // gerbang niat seketika; prioritas visibilitas otomatis tidak.
+    if (user) intentGateOpen = true;
     showLoading(entry);
     schedule();
   }
@@ -531,6 +574,7 @@ const uid = Math.random().toString(36).slice(2, 9);
     showLoading(entry);
     entry.canvas.hidden = false;
     try {
+      const { createProductScene } = await import('../lib/product-scenes');
       const api = await createProductScene({
         stage: entry.stage,
         canvas: entry.canvas,
@@ -666,12 +710,12 @@ const uid = Math.random().toString(36).slice(2, 9);
       btn.addEventListener('click', () => {
         setEntryState(entry, btn.dataset.stateBtn === 'on', true);
         // Klik toggle pada viewer yang belum terinisialisasi adalah
-        // permintaan prioritas: inisialisasi sekarang juga.
-        if (!entry.api && !entry.failed) requestSlot(entry, true);
+        // permintaan prioritas dari pengguna: inisialisasi sekarang.
+        if (!entry.api && !entry.failed) requestSlot(entry, true, true);
       });
     });
     entry.stage.addEventListener('pointerdown', () => {
-      if (!entry.api && !entry.failed) requestSlot(entry, true);
+      if (!entry.api && !entry.failed) requestSlot(entry, true, true);
     });
     setEntryState(entry, true, false);
     entries.push(entry);

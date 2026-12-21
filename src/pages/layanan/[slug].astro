@@ -49,7 +49,7 @@ const faqSchema = {
     <ProductViewer slug={service.slug} name={service.name} />
   </section>
 
-  <section class="section-tight wrap" aria-labelledby="spec-judul">
+  <section class="section-tight wrap cv-auto" aria-labelledby="spec-judul">
     <div class="section-head">
       <h2 id="spec-judul">Lembar spesifikasi</h2>
       <div class="ruler" aria-hidden="true"></div>
@@ -70,7 +70,7 @@ const faqSchema = {
   </section>
 
   {service.hub && (
-    <section class="section-tight wrap" aria-labelledby="hub-judul">
+    <section class="section-tight wrap cv-auto" aria-labelledby="hub-judul">
       <div class="section-head">
         <h2 id="hub-judul">Pilih bentuk dan bahan neon box</h2>
         <div class="ruler" aria-hidden="true"></div>
@@ -88,7 +88,7 @@ const faqSchema = {
     </section>
   )}
 
-  <section class="section wrap prose" aria-labelledby="tentang-judul">
+  <section class="section wrap prose cv-auto" aria-labelledby="tentang-judul">
     <div class="section-head">
       <h2 id="tentang-judul">Apa itu {service.name}?</h2>
       <div class="ruler" aria-hidden="true"></div>
@@ -103,7 +103,7 @@ const faqSchema = {
   </section>
 
   {service.deep?.map((d) => (
-    <section class="section wrap prose" aria-label={d.heading}>
+    <section class="section wrap prose cv-auto" aria-label={d.heading}>
       <div class="section-head">
         <h2>{d.heading}</h2>
         <div class="ruler" aria-hidden="true"></div>
@@ -113,7 +113,7 @@ const faqSchema = {
   ))}
 
   {service.examples && (
-    <section class="section wrap" aria-labelledby="contoh-judul">
+    <section class="section wrap cv-auto" aria-labelledby="contoh-judul">
       <div class="section-head">
         <h2 id="contoh-judul">Contoh pengerjaan {service.name}</h2>
         <div class="ruler" aria-hidden="true"></div>
@@ -132,7 +132,7 @@ const faqSchema = {
     </section>
   )}
 
-  <section class="section wrap" aria-labelledby="proses-judul">
+  <section class="section wrap cv-auto" aria-labelledby="proses-judul">
     <div class="section-head">
       <h2 id="proses-judul">Proses pengerjaan</h2>
       <div class="ruler" aria-hidden="true"></div>
@@ -148,7 +148,7 @@ const faqSchema = {
     <p style="margin-top:14px" class="prose">Durasi dan jadwal disampaikan owner di penawaran setelah ukuran, bahan, dan lokasi jelas. Garansi pekerjaan disampaikan tertulis pada penawaran sesuai jenis pekerjaan.</p>
   </section>
 
-  <section class="section wrap" aria-labelledby="faq-judul">
+  <section class="section wrap cv-auto" aria-labelledby="faq-judul">
     <div class="section-head">
       <h2 id="faq-judul">Pertanyaan seputar {service.name}</h2>
       <div class="ruler" aria-hidden="true"></div>
@@ -160,7 +160,7 @@ const faqSchema = {
     </div>
   </section>
 
-  <section class="section wrap" aria-labelledby="terkait-judul">
+  <section class="section wrap cv-auto" aria-labelledby="terkait-judul">
     <div class="section-head">
       <h2 id="terkait-judul">Layanan terkait</h2>
       <div class="ruler" aria-hidden="true"></div>
@@ -177,3 +177,21 @@ const faqSchema = {
     <p style="margin-top:16px">Bandingkan juga <a href="/harga/">faktor penentu harga</a>, <a href="/wilayah/">wilayah pemasangan</a>, dan <a href="/proyek/">pekerjaan yang sudah terpasang</a>.</p>
   </section>
 </Layout>
+
+<style is:global>
+  /* is:global agar Astro tidak menempelkan atribut cid ke semua
+     elemen halaman ini (terukur menambah ~7 KB gz HTML).
+     Bagian di bawah lipatan: layout dan paint ditunda sampai
+     mendekati viewport, agar render pertama hanya membayar
+     kepala halaman dan panggung 3D (terukur: frame render awal
+     halaman layanan memuat ratusan milidetik kerja layout/paint
+     untuk seluruh dokumen). Konten tetap ada di DOM untuk SEO
+     dan mesin jawaban; contain-intrinsic-size auto membuat
+     peramban mengingat tinggi asli sesudah render pertama
+     sehingga gulir berikutnya stabil. Kepala halaman dan
+     panggung 3D sengaja tidak memakai kelas ini. */
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+</style>
