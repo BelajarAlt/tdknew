@@ -7,6 +7,7 @@
 
 import { NEONBOX_FACE } from '../data/neonbox-face';
 import { cameraBasis, fitDistanceBandBox, type Vec3Like } from './camera-fit';
+import { applyShadows, makeDuskEnvironment, ribbedNormalMap } from './env-lighting';
 import { createStageDeck } from './stage-scenes';
 
 type ThreeModule = typeof import('three');
@@ -46,36 +47,28 @@ export function makeRibbedFrameMaterial(THREE: ThreeModule, vertical = false): S
       ctx.fillRect(0, y + 12, 256, 10);
     }
   });
-  const bumpCanvas = makeCanvas((ctx) => {
-    ctx.fillStyle = '#8a8a8a';
-    ctx.fillRect(0, 0, 256, 256);
-    for (let y = 0; y < 256; y += 32) {
-      ctx.fillStyle = '#141414';
-      ctx.fillRect(0, y, 256, 6);
-      ctx.fillStyle = '#e8e8e8';
-      ctx.fillRect(0, y + 6, 256, 4);
-    }
-  });
   const tex = new THREE.CanvasTexture(colorCanvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  const bumpTex = new THREE.CanvasTexture(bumpCanvas);
-  [tex, bumpTex].forEach((t) => {
-    t.wrapS = THREE.RepeatWrapping;
-    t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(1, 1);
-    t.anisotropy = 8;
-    if (vertical) {
-      t.center.set(0.5, 0.5);
-      t.rotation = Math.PI / 2;
-    }
-  });
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 1);
+  tex.anisotropy = 8;
+  if (vertical) {
+    tex.center.set(0.5, 0.5);
+    tex.rotation = Math.PI / 2;
+  }
+  // Normal map alur (putaran realistis) menggantikan bump:
+  // profil aluminium metalik penuh dengan alur yang menangkap
+  // pantulan environment sebagai garis-garis terang.
+  const normalTex = ribbedNormalMap(THREE, vertical);
   return new THREE.MeshStandardMaterial({
     map: tex,
-    bumpMap: bumpTex,
-    bumpScale: 1.4,
+    normalMap: normalTex ?? undefined,
+    normalScale: new THREE.Vector2(0.7, 0.7),
     color: 0xffffff,
-    roughness: 0.42,
-    metalness: 0.55,
+    roughness: 0.34,
+    metalness: 0.9,
+    envMapIntensity: 1.15,
   });
 }
 
@@ -168,10 +161,15 @@ export interface SignSceneOptions {
 export async function createSignScene(opts: SignSceneOptions): Promise<SignSceneApi> {
   const { stage, canvas, fontUrl, reduced } = opts;
   const THREE = await import('three');
-  const [{ TextGeometry }, { FontLoader }] = await Promise.all([
-    import('three/examples/jsm/geometries/TextGeometry.js'),
-    import('three/examples/jsm/loaders/FontLoader.js'),
-  ]);
+  const [{ TextGeometry }, { FontLoader }, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] =
+    await Promise.all([
+      import('three/examples/jsm/geometries/TextGeometry.js'),
+      import('three/examples/jsm/loaders/FontLoader.js'),
+      import('three/examples/jsm/postprocessing/EffectComposer.js'),
+      import('three/examples/jsm/postprocessing/RenderPass.js'),
+      import('three/examples/jsm/postprocessing/UnrealBloomPass.js'),
+      import('three/examples/jsm/postprocessing/OutputPass.js'),
+    ]);
 
   // Beri napas ke main thread di antara potongan pembangunan adegan
   // agar tidak ada satu tugas sinkron panjang yang memblokir input
@@ -213,6 +211,12 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
+  // Bayangan satu lampu kunci (putaran realistis): shadow map
+  // PCF lembut 1024, frustum ketat mengikuti fokus kamera agar
+  // signage menempel ke dinding/tanah di semua fase tanpa
+  // membayar shadow map selebar seluruh dek.
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   // Keadaan konteks WebGL: kehilangan konteks di HP sering sementara
   // (GPU melepaskan konteks saat memori tertekan), jadi jangan langsung
   // gagal. Tunggu webglcontextrestored sampai 5 detik; baru gagal bila
@@ -271,6 +275,12 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x08222a);
   scene.fog = new THREE.Fog(0x08222a, 18, 36);
+  // Environment senja PMREM (putaran realistis): logam dan
+  // akrilik akhirnya punya lingkungan untuk dipantulkan.
+  // Intensitas global ditahan rendah agar suasana malam tidak
+  // tercuci; material logam menaikkan envMapIntensity sendiri.
+  scene.environment = makeDuskEnvironment(THREE, renderer);
+  scene.environmentIntensity = 0.38;
 
   // Seluruh konten toko (mesh, glow, bintang, dan lampu) tinggal di
   // shopGroup agar bisa disembunyikan saat kamera terbang ke adegan
@@ -283,6 +293,26 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // bingkai sempit, jadi far plane tidak boleh memotongnya.
   const camera = new THREE.PerspectiveCamera(38, 16 / 10, 0.1, 600);
   const target = new THREE.Vector3(0.25, 2.15, 0.3);
+
+  // Bloom HDR (putaran realistis): emissive signage dinaikkan
+  // melewati 1.0 saat menyala dan UnrealBloomPass threshold 1.0
+  // hanya memendarkan sumber cahaya sungguhan. Target render
+  // HalfFloat multisample 4 menjaga antialias yang hilang saat
+  // memakai composer; ukuran composer 75% resolusi render
+  // (lihat applyPixelRatio) agar biaya frame mobile terkendali.
+  // Bila composer gagal dibuat, render langsung tetap dipakai.
+  let composer: InstanceType<typeof EffectComposer> | null = null;
+  let composerWarmed = false;
+  try {
+    const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 });
+    composer = new EffectComposer(renderer, rt);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloom = new UnrealBloomPass(new THREE.Vector2(320, 320), 0.3, 0.35, 1.3);
+    composer.addPass(bloom);
+    composer.addPass(new OutputPass());
+  } catch {
+    composer = null;
+  }
 
   // --- Bantuan texture canvas ---
   function canvasTexture(
@@ -566,15 +596,17 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     color: 0xfff3dd,
     emissive: new THREE.Color(0xffdca6),
     emissiveIntensity: 0,
-    roughness: 0.35,
+    roughness: 0.28,
     metalness: 0.05,
+    envMapIntensity: 0.8,
   });
   const letterSideMat = new THREE.MeshStandardMaterial({
     color: 0x8a5800,
     emissive: new THREE.Color(0xffb36b),
     emissiveIntensity: 0,
-    roughness: 0.45,
-    metalness: 0.5,
+    roughness: 0.38,
+    metalness: 0.75,
+    envMapIntensity: 1.0,
   });
   const lettersGroup = new THREE.Group();
   lettersGroup.position.set(-0.45, 4.18, 0.17);
@@ -952,9 +984,25 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // fase 1 terbaca sebagai permukaan, bukan void hitam, walau
   // signage belum menyala.
   shopGroup.add(new THREE.HemisphereLight(0x46687c, 0x16262e, 1.05));
-  const moon = new THREE.DirectionalLight(0x8fb4c0, 0.7);
+  // Lampu bulan menjadi lampu kunci berbayangan untuk seluruh
+  // garis waktu: posisinya mengikuti pusat fokus kamera (lihat
+  // positionCamera) dengan frustum ketat ±11 satuan, sehingga
+  // bayangan signage tajam di fase mana pun tanpa shadow map
+  // raksasa. Target ditambahkan ke scene agar matriksnya hidup.
+  const moon = new THREE.DirectionalLight(0x8fb4c0, 1.0);
   moon.position.set(7, 11, 7);
+  moon.castShadow = true;
+  moon.shadow.mapSize.set(1024, 1024);
+  moon.shadow.camera.left = -11;
+  moon.shadow.camera.right = 11;
+  moon.shadow.camera.top = 11;
+  moon.shadow.camera.bottom = -11;
+  moon.shadow.camera.near = 2;
+  moon.shadow.camera.far = 45;
+  moon.shadow.bias = -0.0004;
+  moon.shadow.normalBias = 0.03;
   shopGroup.add(moon);
+  scene.add(moon.target);
 
   const storeLight = new THREE.PointLight(0xffb45e, 1.8, 7.5, 1.9);
   storeLight.position.set(0, 2.0, 1.1);
@@ -973,6 +1021,10 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   const lampLight = new THREE.PointLight(0xffc98a, 2.4, 6.5, 2);
   lampLight.position.set(-6.82, 3.45, 3.4);
   shopGroup.add(lampLight);
+
+  // Pasang cast/receive shadow pada seluruh mesh toko sesudah
+  // semua mesh terbangun (putaran realistis).
+  applyShadows(THREE, shopGroup);
 
   // Dek sebelas adegan produk: dibangun malas per adegan saat kamera
   // mendekat, tersembunyi pada mode non-scroll.
@@ -995,15 +1047,15 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     const fallbackOpenMat = openGroup.userData.fallbackMat as
       | InstanceType<typeof THREE.MeshStandardMaterial>
       | undefined;
-    letterFaceMat.emissiveIntensity = 1.9 * v;
-    letterSideMat.emissiveIntensity = 0.5 * v;
+    letterFaceMat.emissiveIntensity = 1.5 * v;
+    letterSideMat.emissiveIntensity = 0.6 * v;
     if (fallbackLettersMat) fallbackLettersMat.emissiveIntensity = 1.9 * v;
-    openFaceMat.emissiveIntensity = 3.2 * v;
+    openFaceMat.emissiveIntensity = 2.0 * v;
     openSideMat.emissiveIntensity = 0.8 * v;
-    if (fallbackOpenMat) fallbackOpenMat.emissiveIntensity = 3.2 * v;
+    if (fallbackOpenMat) fallbackOpenMat.emissiveIntensity = 2.4 * v;
     openGlowMat.opacity = 0.45 * v;
-    bladeFaceMat.emissiveIntensity = 1.05 * v;
-    bladeFaceMatBack.emissiveIntensity = 1.05 * v;
+    bladeFaceMat.emissiveIntensity = 0.95 * v;
+    bladeFaceMatBack.emissiveIntensity = 0.95 * v;
     // Muka neon box tetap terlihat saat mati, tetapi gelap redup:
     // warna material menggelapkan texture mengikuti keadaan nyala.
     bladeFaceMat.color.setScalar(0.3 + 0.7 * v);
@@ -1130,9 +1182,10 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       smooth01((unit - 3.3) / 0.6) * (1 - smooth01((unit - 4.15) / 0.35));
     bottom = bottom + (0.26 - bottom) * p4;
     top = top + (0.94 - top) * p4;
-    // Fase 15 kartunya paling tinggi; subjek diangkat ke pita
-    // atas agar tidak tertutup kartu (tes bareng 2026-12-19).
-    const p15 = smooth01((unit - 14.1) / 0.5);
+    // Fase terakhir (sign kecil) kartunya paling tinggi; subjek
+    // diangkat ke pita atas agar tidak tertutup kartu (tes
+    // bareng 2026-12-19; fase 16 sejak Flextech ditambahkan).
+    const p15 = smooth01((unit - 15.1) / 0.5);
     bottom = bottom + (0.02 - bottom) * p15;
     top = top + (0.94 - top) * p15;
     return { top, bottom };
@@ -1159,8 +1212,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   let scrollP = 0;
   let lastReportedP = -1;
   const SCROLL_DAMP_LAMBDA = 6.5;
-  // Jumlah fase garis waktu: 4 fase toko + 11 adegan produk.
-  const PHASE_COUNT = 15;
+  // Jumlah fase garis waktu: 4 fase toko + 12 adegan produk.
+  const PHASE_COUNT = 16;
   function smooth01(t: number): number {
     const c = THREE.MathUtils.clamp(t, 0, 1);
     return c * c * (3 - 2 * c);
@@ -1532,6 +1585,21 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
           renderer.setRenderTarget(warmTarget);
           renderer.render(scene, warmCamera!);
           renderer.setRenderTarget(null);
+          // Kompilasi program bloom sekali di waktu idle ini
+          // (putaran realistis): render composer pertama membayar
+          // kompilasi shader post-processing; segera timpa dengan
+          // frame normal dalam tugas yang sama agar tidak ada
+          // kedipan tampilan warm ke layar.
+          if (composer && !composerWarmed) {
+            composerWarmed = true;
+            try {
+              composer.render();
+            } catch {
+              composer = null;
+            }
+            positionCamera();
+            renderOnce();
+          }
           runConfig(ci + 1);
         };
         if (typeof renderer.compileAsync === 'function') {
@@ -2309,6 +2377,12 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     if (scrollMode) {
       const k = perfWrap(perf.cameraParams, () => scrollCameraParams());
       lastFlight = k.flight;
+      // Lampu kunci berbayangan mengikuti pusat fokus (putaran
+      // realistis): frustum ±11 selalu membingkai subjek fase
+      // aktif, termasuk adegan dek yang jauh di sumbu x.
+      moon.position.set(k.box.center.x + 8, 13, k.box.center.z + 7);
+      moon.target.position.set(k.box.center.x, 0, k.box.center.z);
+      moon.target.updateMatrixWorld();
       if (pendingPixelRatio && lastFlight <= 0.04) applyPixelRatio();
       if (scene.background instanceof THREE.Color) scene.background.copy(k.bg);
       if (scene.fog instanceof THREE.Fog) scene.fog.color.copy(k.bg);
@@ -2329,7 +2403,13 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   let lastRenderAt = 0;
   function renderOnce(): void {
     if (contextLost) return;
-    perfWrap(perf.render, () => renderer.render(scene, camera));
+    // Composer bloom bila tersedia; render langsung sebagai
+    // cadangan agar kegagalan post-processing tidak pernah
+    // mengosongkan canvas.
+    perfWrap(perf.render, () => {
+      if (composer) composer.render();
+      else renderer.render(scene, camera);
+    });
     lastRenderAt = performance.now();
   }
 
@@ -2368,8 +2448,16 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     pendingPixelRatio = false;
     const prCap = coarsePointer ? 1.5 : 2;
     const scale = DYN_SCALES[dynLevel] * (interactionBias ? 0.85 : 1);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, prCap) * scale);
+    const pr = Math.min(window.devicePixelRatio || 1, prCap) * scale;
+    renderer.setPixelRatio(pr);
     renderer.setSize(lastAppliedW, lastAppliedH, false);
+    // Composer bloom berjalan di 75% resolusi render (putaran
+    // realistis): biaya bloom turun ~44% tanpa mengubah
+    // ketajaman geometri secara berarti di layar HP.
+    if (composer) {
+      composer.setPixelRatio(pr * 0.75);
+      composer.setSize(lastAppliedW, lastAppliedH);
+    }
     needsRender = true;
   }
   function setInteractionBias(on: boolean): void {

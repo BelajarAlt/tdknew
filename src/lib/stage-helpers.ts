@@ -6,6 +6,13 @@
 
 import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js';
 import type { Font } from 'three/examples/jsm/loaders/FontLoader.js';
+import {
+  acrylicColor as acrylicColorMat,
+  acrylicFace as acrylicFaceMat,
+  goldMetal as goldMetalMat,
+  stainlessBrushed as stainlessBrushedMat,
+  stainlessMirror as stainlessMirrorMat,
+} from './env-lighting';
 
 export type ThreeModule = typeof import('three');
 export type StdMat = InstanceType<ThreeModule['MeshStandardMaterial']>;
@@ -674,6 +681,15 @@ function leaf(parent: Group, mat: StdMat, scale: number, x: number, y: number, z
 
   return {
     std,
+    // Pustaka material fisik (putaran realistis): stainless
+    // cermin/brushed, emas, dan akrilik clearcoat yang hidup
+    // oleh environment senja PMREM di sign-scene.
+    stainlessMirror: (): StdMat => stainlessMirrorMat(THREE),
+    stainlessBrushed: (tint?: number): StdMat => stainlessBrushedMat(THREE, tint),
+    goldMetal: (): StdMat => goldMetalMat(THREE),
+    acrylicFace: (tex: InstanceType<typeof THREE.Texture>, emissiveColor?: number): StdMat =>
+      acrylicFaceMat(THREE, tex, emissiveColor),
+    acrylicColor: (color: number, emissive: number): StdMat => acrylicColorMat(THREE, color, emissive),
     canvasTexture,
     box,
     plane,
