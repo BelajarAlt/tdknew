@@ -147,6 +147,9 @@ const regionBrands = [...new Map(regionPhotos.map((p) => [p.brand, p])).values()
       ))}
     </ol>
     <p style="margin-top:16px"><a class="text-link" href="/layanan/">Buka indeks semua layanan</a></p>
+    {region.slug === 'banten' && (
+      <p style="margin-top:10px" class="prose">Panduan wilayah: <a href="/panduan/neon-box-rangkasbitung/">neon box Rangkasbitung & Lebak</a> · <a href="/panduan/neon-box-pandeglang/">neon box Pandeglang</a> · <a href="/panduan/neon-box-labuan-panimbang-carita/">Labuan, Panimbang & Carita</a> · <a href="/panduan/neon-box-malingping-bayah/">Malingping & Bayah</a> · <a href="/panduan/neon-box-saketi-menes-maja/">Saketi, Menes & Maja</a></p>
+    )}
   </section>
 
   <section class="section wrap" aria-labelledby="faq-judul">

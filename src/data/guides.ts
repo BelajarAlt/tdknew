@@ -331,6 +331,276 @@ export const GUIDES: Guide[] = [
       { q: 'Bisa menggabungkan neon box dan huruf timbul?', a: 'Bisa, dan sering jadi kombinasi terbaik: huruf timbul sebagai identitas fasad, neon box dua sisi sebagai penanda dari jalan. Keduanya dirancang satu paket agar tampilannya menyatu.' },
     ],
   },
+  {
+    slug: 'neon-box-rangkasbitung',
+    title: 'Neon Box Rangkasbitung & Lebak: Jasa & Pemasangan | Talenta',
+    description:
+      'Jasa neon box, huruf timbul, dan reklame di Rangkasbitung dan Kabupaten Lebak. Produksi Serang sejak 2008, pemasangan oleh tim Talenta sampai lokasi.',
+    h1: 'Neon Box dan Huruf Timbul di Rangkasbitung, Lebak',
+    intro:
+      'Talenta Neon Box melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame untuk Rangkasbitung dan seluruh Kabupaten Lebak. Produksi dikerjakan di workshop Serang, pemasangan dilakukan tim kami di lokasi Anda. Di Rangkasbitung sendiri kami telah mengerjakan antara lain neon box Bank Woori Saudara KCP Rangkasbitung, huruf resepsionis dan pintu Pengadilan Agama Rangkasbitung, serta huruf gedung Lebak.',
+    updated: '21 Desember 2026',
+    sections: [
+      {
+        heading: 'Rangkasbitung sebagai pusat usaha dan instansi Lebak',
+        paragraphs: [
+          'Rangkasbitung adalah ibu kota Kabupaten Lebak dan titik pertemuan jalur Serang–Pandeglang–Sukabumi. Perkantoran pemerintah, pengadilan, bank, sekolah, dan deretan ruko di sepanjang jalan utama membuat kebutuhan signage di kota ini beragam: huruf timbul untuk fasad instansi dan kantor, neon box untuk ritel, kuliner, dan jasa yang buka sampai malam.',
+          'Untuk fasad instansi dan kantor cabang, huruf timbul stainless atau akrilik dengan pencahayaan belakang memberi kesan resmi dan permanen. Untuk toko dan outlet di tepi jalan, neon box dua sisi yang terbaca dari dua arah kendaraan biasanya lebih efektif daripada papan satu sisi.',
+        ],
+      },
+      {
+        heading: 'Pengerjaan Talenta yang terbukti di Lebak',
+        paragraphs: [
+          'Dokumentasi foto pengerjaan kami di Kabupaten Lebak antara lain: neon box Bank Woori Saudara KCP Rangkasbitung, huruf resepsionis dan huruf pintu Pengadilan Agama Rangkasbitung, huruf timbul gedung Lebak, neon box Ruang Geise di Paroki Santa Maria Tak Bernoda Rangkasbitung, neon box TIKI Cabang Maja di Permata Mutiara Maja, dan huruf timbul SMKN 1 Gunungkencana. Foto-foto tersebut bisa Anda lihat di galeri kami sebagai bukti hasil kerja, bukan sekadar contoh desain.',
+          'Pengalaman mengerjakan signage instansi dan kantor cabang berarti kami terbiasa mengikuti standar brand dan ketentuan gedung: ukuran huruf, warna, material, dan jadwal pemasangan disesuaikan dengan kebutuhan lokasi Anda.',
+        ],
+      },
+      {
+        heading: 'Layanan untuk Rangkasbitung dan sekitarnya',
+        paragraphs: [
+          'Layanan yang paling sering dipesan dari wilayah ini: neon box kotak, bulat, dan custom mengikuti logo; huruf timbul stainless, akrilik, dan galvanis dengan LED; papan nama dan totem; billboard dan reklame; serta servis dan perbaikan signage lama. Kami juga membantu pengurusan pajak reklame bila termasuk dalam lingkup pekerjaan.',
+        ],
+        bullets: [
+          'Neon box dua sisi untuk toko, kuliner, dan outlet di jalan utama Rangkasbitung.',
+          'Huruf timbul untuk kantor, bank, klinik, sekolah, dan tempat ibadah.',
+          'Papan nama instansi desa dan kecamatan di wilayah Lebak.',
+          'Servis LED, adaptor, dan muka neon box yang sudah terpasang.',
+        ],
+      },
+      {
+        heading: 'Proses pemesanan dari Lebak',
+        paragraphs: [
+          'Jarak Serang–Rangkasbitung sekitar 40–60 km, sehingga prosesnya kami buat efisien: kirim foto fasad dan titik pasang lewat WhatsApp, kami nilai kebutuhan dan susun penawaran tertulis, lalu survei tatap muka dilakukan bila pengukuran final membutuhkannya. Produksi dikerjakan di workshop Serang, dan pemasangan dijadwalkan dalam satu rangkaian perjalanan.',
+          'Harga ditentukan ukuran, bahan, bentuk, dan lokasi pasang; penawaran tertulis disampaikan owner lewat WhatsApp setelah spesifikasi Anda jelas, termasuk komponen pemasangan dan mobilisasi secara terbuka.',
+        ],
+      },
+      {
+        heading: 'Wilayah Lebak yang kami layani',
+        paragraphs: [
+          'Selain Rangkasbitung, kami melayani Maja, Sajira, Cipanas, Curugbitung, Lebakgedong, Kalanganyar, Cibadak, Warunggunung, Cikulur, Cileles, Gunung Kencana, Banjarsari, Cimarga, Leuwidamar, Bojongmanik, Sobang, Cirinten, dan Muncang, serta wilayah pesisir Lebak seperti Malingping, Wanasalam, Panggarangan, Bayah, Cihara, Cibeber, dan Cilograng. Semua wilayah adalah prioritas bagi kami; biaya pemasangan dihitung terbuka di penawaran mengikuti jarak dan akses lokasi.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Apakah Talenta melayani pemasangan neon box di Rangkasbitung?', a: 'Ya. Kami melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame di Rangkasbitung dan seluruh Kabupaten Lebak, dengan produksi di Serang dan pemasangan oleh tim kami.' },
+      { q: 'Sudah ada contoh pengerjaan di Lebak?', a: 'Ada. Dokumentasi kami antara lain neon box Bank Woori Saudara KCP Rangkasbitung, huruf Pengadilan Agama Rangkasbitung, huruf gedung Lebak, neon box TIKI Cabang Maja, dan huruf timbul SMKN 1 Gunungkencana. Fotonya ada di galeri kami.' },
+      { q: 'Survei ke Rangkasbitung bagaimana?', a: 'Penilaian awal dari foto fasad dan titik pasang yang Anda kirim lewat WhatsApp. Survei tatap muka dijadwalkan bila pengukuran final membutuhkannya, sekalian dirangkai dengan jadwal pemasangan.' },
+      { q: 'Berapa biaya neon box untuk toko di Rangkasbitung?', a: 'Biaya ditentukan ukuran, bahan, bentuk, lampu, dan lokasi pasang. Kirim foto lokasi dan perkiraan ukuran, owner akan menyampaikan penawaran tertulis lewat WhatsApp setelah spesifikasinya jelas.' },
+      { q: 'Bisa servis neon box lama di Lebak?', a: 'Bisa. Servis LED, adaptor, dan penggantian muka neon box bisa dijadwalkan, termasuk digabung dengan survei pemasangan baru agar efisien.' },
+    ],
+  },
+  {
+    slug: 'neon-box-pandeglang',
+    title: 'Neon Box Pandeglang: Huruf Timbul & Reklame | Talenta',
+    description:
+      'Jasa neon box, huruf timbul stainless, dan reklame di Pandeglang. Talenta Neon Box Serang sejak 2008, terbukti mengerjakan signage bank dan instansi di Pandeglang.',
+    h1: 'Neon Box dan Huruf Timbul di Pandeglang',
+    intro:
+      'Talenta Neon Box melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame untuk Kota Pandeglang dan seluruh Kabupaten Pandeglang. Produksi dikerjakan di workshop Serang, pemasangan oleh tim kami sampai lokasi Anda. Dokumentasi pengerjaan kami di Pandeglang antara lain logo dinding Bank BJB KC Pandeglang, neon box Bank Woori Saudara KCP Pandeglang, gapura Polres Pandeglang, dan neon box TIKI Saketi.',
+    updated: '21 Desember 2026',
+    sections: [
+      {
+        heading: 'Kebutuhan signage di Pandeglang',
+        paragraphs: [
+          'Pandeglang adalah ibu kota kabupaten dengan pusat pemerintahan, perbankan, pendidikan, dan perdagangan yang melayani wilayah luas sampai pesisir barat. Kebutuhan signage-nya mengikuti pola itu: huruf timbul dan logo dinding untuk kantor dan bank, papan nama untuk instansi dan sekolah, neon box untuk ritel, kuliner, klinik, dan usaha jasa di jalan-jalan utama.',
+          'Untuk kantor dan lembaga, huruf timbul stainless dengan halo cahaya memberi kesan resmi dan tahan lama. Untuk usaha yang mengandalkan pelanggan lewat, neon box bercahaya yang terbaca malam hari tetap pilihan paling efektif.',
+        ],
+      },
+      {
+        heading: 'Pengerjaan Talenta yang terbukti di Pandeglang',
+        paragraphs: [
+          'Foto pengerjaan kami di Kabupaten Pandeglang antara lain: logo dinding kayu Bank BJB KC Pandeglang, neon box dan papan tiang Bank Woori Saudara KCP Pandeglang, gapura Polres Pandeglang, neon box TIKI Saketi, papan informasi Kantor Desa Kolelet Kecamatan Picung, papan praktik bidan di Banjar, papan Klinik Cibiuk di Banjar, gerbang Cibalung Hills, dan billboard Artha Jaya. Semua foto tersebut tampil di galeri kami sebagai dokumentasi hasil kerja.',
+          'Rentang pengerjaan itu, dari bank dan kepolisian sampai klinik dan papan desa, menunjukkan kami terbiasa bekerja mengikuti standar brand, ketentuan gedung, dan jadwal instansi.',
+        ],
+      },
+      {
+        heading: 'Layanan untuk Pandeglang dan sekitarnya',
+        paragraphs: [
+          'Layanan yang tersedia untuk wilayah Pandeglang sama lengkapnya dengan wilayah layanan kami yang lain: neon box kotak, bulat, dan custom; huruf timbul stainless, akrilik, galvanis, dan LED; papan nama, totem, dan billboard; signage sekolah dan instansi; serta servis signage lama. Pengurusan pajak reklame bisa termasuk dalam lingkup pekerjaan sesuai kesepakatan.',
+        ],
+        bullets: [
+          'Huruf timbul dan logo dinding untuk bank, kantor, dan instansi di Pandeglang.',
+          'Neon box untuk ritel, kuliner, klinik, apotek, dan outlet jasa.',
+          'Papan nama sekolah, kantor desa, dan fasilitas umum.',
+          'Servis dan perbaikan neon box serta huruf timbul yang sudah terpasang.',
+        ],
+      },
+      {
+        heading: 'Proses pemesanan dari Pandeglang',
+        paragraphs: [
+          'Jarak Serang–Pandeglang sekitar 40–50 km. Prosesnya: kirim foto lokasi dan kebutuhan lewat WhatsApp, kami susun penawaran tertulis, survei tatap muka dilakukan bila diperlukan untuk pengukuran final, produksi di workshop Serang, lalu pemasangan oleh tim kami. Harga ditentukan ukuran, bahan, bentuk, dan lokasi pasang, dengan komponen pemasangan dan mobilisasi disebut terbuka di penawaran.',
+        ],
+      },
+      {
+        heading: 'Wilayah Pandeglang yang kami layani',
+        paragraphs: [
+          'Selain kota Pandeglang, kami melayani Kaduhejo, Cadasari, Karangtanjung, Koroncong, Majasari, Cimanuk, Banjar, Cipeucang, Mandalawangi, Mekarjaya, Menes, Saketi, Jiput, Cisata, Cikedal, Pulosari, Picung, Bojong, Munjul, Angsana, Sindangresmi, Pagelaran, Patia, Sukaresmi, Labuan, Carita, Panimbang, Sobang, Cigeulis, Cibaliung, Cibitung, Cimanggu, Cikeusik, dan Sumur. Semua wilayah adalah prioritas bagi kami.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Apakah Talenta melayani neon box di Pandeglang?', a: 'Ya. Kami melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame di seluruh Kabupaten Pandeglang, diproduksi di Serang dan dipasang oleh tim kami.' },
+      { q: 'Contoh pengerjaan Talenta di Pandeglang apa saja?', a: 'Antara lain Bank BJB KC Pandeglang, Bank Woori Saudara KCP Pandeglang, Polres Pandeglang, TIKI Saketi, Kantor Desa Kolelet Picung, Klinik Cibiuk Banjar, dan Cibalung Hills. Fotonya terdokumentasi di galeri kami.' },
+      { q: 'Bagaimana cara memesan dari Pandeglang?', a: 'Kirim foto fasad, perkiraan ukuran, dan titik pasang lewat WhatsApp. Owner menyusun penawaran tertulis, lalu produksi dan pemasangan dijadwalkan. Survei tatap muka dilakukan bila pengukuran final membutuhkannya.' },
+      { q: 'Bisa membuat huruf timbul untuk kantor atau bank?', a: 'Bisa. Huruf timbul stainless dan logo dinding adalah pengerjaan yang sudah kami dokumentasikan untuk perbankan dan instansi di Pandeglang, mengikuti standar brand dan ketentuan gedung.' },
+      { q: 'Apakah pemasangan ke kecamatan yang jauh tetap dilayani?', a: 'Tetap dilayani. Semua wilayah di Pandeglang adalah prioritas bagi kami; biaya pemasangan dihitung terbuka di penawaran mengikuti jarak dan akses lokasi.' },
+    ],
+  },
+  {
+    slug: 'neon-box-labuan-panimbang-carita',
+    title: 'Neon Box Labuan, Panimbang & Carita: Signage Wisata | Talenta',
+    description:
+      'Jasa neon box dan huruf timbul untuk Labuan, Panimbang, Carita, dan Tanjung Lesung. Signage tahan korosi pesisir untuk penginapan, restoran, dan usaha wisata.',
+    h1: 'Neon Box untuk Labuan, Panimbang, dan Carita',
+    intro:
+      'Talenta Neon Box melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame untuk kawasan pesisir Labuan, Carita, Panimbang, dan Tanjung Lesung di Kabupaten Pandeglang. Produksi dikerjakan di workshop Serang, pemasangan oleh tim kami sampai lokasi Anda, dengan pilihan material yang disesuaikan untuk udara pesisir.',
+    updated: '21 Desember 2026',
+    sections: [
+      {
+        heading: 'Pesisir wisata butuh signage yang terbaca malam hari',
+        paragraphs: [
+          'Labuan adalah kota pelabuhan dan pusat perdagangan pesisir barat Pandeglang, Carita dikenal dengan wisata pantainya, dan Panimbang menjadi pintu menuju Tanjung Lesung, kawasan wisata dengan resor, penginapan, dan restoran. Di kawasan seperti ini, pengunjung banyak tiba dan bergerak pada malam hari, sehingga papan nama yang bercahaya menentukan apakah usaha Anda ditemukan atau terlewat.',
+          'Neon box dua sisi di tepi jalan membantu penginapan, restoran seafood, kafe, dan toko oleh-oleh terbaca dari kendaraan yang melintas. Huruf timbul LED di fasad memberi kesan rapi untuk lobi hotel dan restoran yang mengutamakan tampilan.',
+        ],
+      },
+      {
+        heading: 'Material yang tepat untuk udara pesisir',
+        paragraphs: [
+          'Udara laut mempercepat korosi pada logam biasa. Untuk signage outdoor di Labuan, Carita, Panimbang, dan Tanjung Lesung, kami umumnya menyarankan huruf stainless, rangka dan finishing anti-karat, serta komponen lampu dan adaptor yang terlindung dari kelembapan. Pilihan material final dibahas di penawaran mengikuti titik pasang dan paparan cuaca lokasi Anda.',
+        ],
+        bullets: [
+          'Huruf timbul stainless untuk fasad hotel, restoran, dan kantor di kawasan pesisir.',
+          'Neon box akrilik atau flexi dengan rangka anti-karat untuk penanda tepi jalan.',
+          'Totem dan papan penunjuk arah untuk kawasan penginapan dan area wisata.',
+          'Servis berkala LED dan adaptor agar signage tetap terang di musim ramai.',
+        ],
+      },
+      {
+        heading: 'Proses pemesanan dari kawasan pesisir',
+        paragraphs: [
+          'Labuan berjarak sekitar 70 km dari Serang, sedangkan Panimbang dan Tanjung Lesung bisa 90–120 km lebih dengan waktu tempuh beberapa jam mengikuti kondisi jalan. Karena itu proses kami dimulai dari penilaian foto dan video lokasi: kirim foto fasad, titik pasang, dan perkiraan ukuran lewat WhatsApp, lalu kami susun penawaran tertulis. Survei tatap muka dirangkai dengan jadwal pemasangan agar perjalanan efisien.',
+          'Harga ditentukan ukuran, bahan, bentuk, dan lokasi pasang. Komponen mobilisasi dan pemasangan disebut terbuka di penawaran sebelum produksi dimulai, dan pemasangan beberapa titik searah bisa digabung dalam satu perjalanan.',
+        ],
+      },
+      {
+        heading: 'Jangkauan layanan di pesisir Pandeglang',
+        paragraphs: [
+          'Kami melayani Labuan, Pagelaran, Patia, Sukaresmi, Carita, Jiput, Panimbang, Sobang, Cigeulis, Cibaliung, Cibitung, Cimanggu, Cikeusik, Angsana, Munjul, dan Sumur, termasuk kawasan Tanjung Lesung dan akses menuju Taman Nasional Ujung Kulon. Di Kabupaten Pandeglang, dokumentasi pengerjaan kami antara lain di kota Pandeglang, Saketi, Picung, dan Banjar; untuk kawasan pesisir, foto lokasi Anda membantu kami merancang signage yang tepat sejak awal.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Apakah Talenta melayani pemasangan neon box di Labuan dan Panimbang?', a: 'Ya. Kami melayani Labuan, Carita, Panimbang, Tanjung Lesung, dan seluruh pesisir Pandeglang, dengan produksi di Serang dan pemasangan oleh tim kami.' },
+      { q: 'Material apa yang tahan untuk signage di dekat laut?', a: 'Untuk outdoor jangka panjang di kawasan pesisir kami menyarankan stainless dan rangka serta finishing anti-karat, dengan lampu dan adaptor terlindung kelembapan. Spesifikasi final dibahas di penawaran mengikuti titik pasang Anda.' },
+      { q: 'Bagaimana proses survei untuk lokasi wisata yang jauh?', a: 'Penilaian awal dari foto dan video lokasi yang Anda kirim lewat WhatsApp. Survei tatap muka dirangkai dengan jadwal pemasangan agar perjalanan tim efisien.' },
+      { q: 'Bisa membuat signage untuk penginapan dan restoran?', a: 'Bisa. Neon box dua sisi, huruf timbul LED fasad, totem, dan papan penunjuk arah untuk penginapan, restoran, dan usaha wisata adalah layanan rutin kami.' },
+      { q: 'Berapa lama pengerjaan untuk Tanjung Lesung?', a: 'Jadwal produksi dan pemasangan disampaikan di penawaran setelah spesifikasi jelas, mengikuti antrean workshop dan kesiapan akses lokasi. Sampaikan target jadwal Anda saat konsultasi.' },
+    ],
+  },
+  {
+    slug: 'neon-box-malingping-bayah',
+    title: 'Neon Box Malingping & Bayah: Reklame Lebak Pesisir | Talenta',
+    description:
+      'Jasa neon box, huruf timbul, dan reklame untuk Malingping, Bayah, dan pesisir Lebak. Produksi Serang, pemasangan sampai lokasi, material tahan korosi.',
+    h1: 'Neon Box dan Reklame di Malingping dan Bayah',
+    intro:
+      'Talenta Neon Box melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame untuk Malingping, Bayah, dan kecamatan pesisir Kabupaten Lebak lainnya. Produksi dikerjakan di workshop Serang, pemasangan oleh tim kami sampai lokasi Anda. Di Kabupaten Lebak, dokumentasi pengerjaan kami antara lain di Rangkasbitung, Maja, dan Gunung Kencana.',
+    updated: '21 Desember 2026',
+    sections: [
+      {
+        heading: 'Malingping dan Bayah sebagai pusat pesisir Lebak',
+        paragraphs: [
+          'Malingping adalah pusat perdagangan dan layanan bagi kecamatan-kecamatan Lebak bagian selatan, dengan pasar, perbankan, sekolah, dan deretan usaha di jalur lintas selatan. Bayah dikenal dengan pelabuhan, kawasan industri semen, dan wisata pantainya seperti Pantai Bagedur dan Sawarna di sekitarnya. Keduanya menjadi titik kumpul aktivitas ekonomi pesisir Lebak.',
+          'Kebutuhan signage di kawasan ini mengikuti aktivitasnya: neon box untuk toko, kuliner, dan outlet jasa di pusat Malingping; papan nama dan huruf timbul untuk kantor, sekolah, dan fasilitas perusahaan di Bayah; serta penanda usaha wisata di jalur pantai yang ramai pada akhir pekan dan musim liburan.',
+        ],
+      },
+      {
+        heading: 'Signage untuk usaha di jalur lintas selatan',
+        paragraphs: [
+          'Usaha di tepi jalur lintas selatan Banten dibaca dari kendaraan yang bergerak. Neon box dua sisi dengan huruf besar dan kontras tinggi terbaca lebih jauh daripada papan satu sisi, dan pencahayaan LED membuatnya bekerja pada malam hari ketika arus kendaraan wisata dan logistik tetap berjalan.',
+          'Untuk lokasi dekat laut seperti Bayah dan Wanasalam, pilihan material menentukan umur signage: stainless dan finishing anti-karat lebih disarankan untuk outdoor jangka panjang, dan pilihan itu kami bahas terbuka di penawaran.',
+        ],
+        bullets: [
+          'Neon box dua sisi untuk toko, rumah makan, dan outlet di Malingping dan jalur lintas.',
+          'Huruf timbul untuk kantor, sekolah, klinik, dan fasilitas perusahaan di Bayah.',
+          'Papan penunjuk dan totem untuk penginapan dan usaha wisata pantai.',
+          'Servis neon box lama: LED, adaptor, dan penggantian muka.',
+        ],
+      },
+      {
+        heading: 'Proses pemesanan dari pesisir Lebak',
+        paragraphs: [
+          'Malingping dan Bayah berjarak sekitar 90–120 km dari Serang dengan waktu tempuh beberapa jam mengikuti kondisi jalan. Proses kami: kirim foto fasad dan titik pasang lewat WhatsApp, kami nilai kebutuhan dan susun penawaran tertulis, survei tatap muka dirangkai dengan pemasangan. Harga ditentukan ukuran, bahan, bentuk, dan lokasi pasang; mobilisasi disebut terbuka di penawaran.',
+          'Untuk beberapa titik dalam satu kawasan, misalnya beberapa outlet atau papan penunjuk dalam satu area wisata, pemasangan bisa digabung dalam satu perjalanan terjadwal.',
+        ],
+      },
+      {
+        heading: 'Jangkauan layanan di Lebak pesisir',
+        paragraphs: [
+          'Kami melayani Malingping, Wanasalam, Cijaku, Cigemblong, Banjarsari, Panggarangan, Bayah, Cihara, Cibeber, dan Cilograng, serta seluruh Kabupaten Lebak termasuk Rangkasbitung, Maja, dan Gunung Kencana. Semua wilayah adalah prioritas bagi kami, dan jadwal pemasangan jarak jauh direncanakan mengikuti cuaca serta kesiapan akses lokasi.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Apakah Talenta melayani neon box di Malingping?', a: 'Ya. Kami melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame di Malingping, Bayah, dan seluruh pesisir Lebak, diproduksi di Serang dan dipasang oleh tim kami.' },
+      { q: 'Sudah ada pengerjaan Talenta di Lebak?', a: 'Ada. Dokumentasi kami di Kabupaten Lebak antara lain Bank Woori Saudara KCP Rangkasbitung, Pengadilan Agama Rangkasbitung, TIKI Cabang Maja, dan SMKN 1 Gunungkencana. Fotonya ada di galeri kami.' },
+      { q: 'Bagaimana survei untuk lokasi sejauh Bayah?', a: 'Penilaian awal dari foto dan video lokasi lewat WhatsApp. Survei tatap muka dirangkai dengan jadwal pemasangan agar perjalanan tim efisien dan tidak bolak-balik.' },
+      { q: 'Material apa yang cocok untuk signage dekat pantai?', a: 'Stainless dan finishing anti-karat untuk outdoor jangka panjang di kawasan pesisir, dengan komponen lampu terlindung kelembapan. Spesifikasi final dibahas di penawaran.' },
+      { q: 'Bisa pasang beberapa titik sekaligus?', a: 'Bisa. Beberapa unit dalam satu kawasan bisa diproduksi seragam dan dipasang dalam satu rangkaian perjalanan, misalnya untuk outlet atau area wisata.' },
+    ],
+  },
+  {
+    slug: 'neon-box-saketi-menes-maja',
+    title: 'Neon Box Saketi, Menes & Maja: Jasa Signage | Talenta',
+    description:
+      'Jasa neon box dan huruf timbul untuk Saketi, Menes, Maja, dan jalur tengah Pandeglang–Lebak. Terbukti mengerjakan neon box TIKI Saketi dan TIKI Maja.',
+    h1: 'Neon Box di Saketi, Menes, dan Maja',
+    intro:
+      'Talenta Neon Box melayani pembuatan dan pemasangan neon box, huruf timbul, dan reklame untuk Saketi, Menes, Maja, dan kecamatan di jalur tengah Pandeglang–Lebak. Produksi dikerjakan di workshop Serang, pemasangan oleh tim kami. Di jalur ini kami telah mengerjakan antara lain neon box TIKI Saketi dan neon box TIKI Cabang Maja.',
+    updated: '21 Desember 2026',
+    sections: [
+      {
+        heading: 'Jalur tengah Pandeglang–Lebak yang hidup',
+        paragraphs: [
+          'Saketi dan Menes adalah pusat kecamatan dagang di Kabupaten Pandeglang pada jalur Serang–Pandeglang–Labuan, sedangkan Maja di Kabupaten Lebak berkembang dengan kawasan permukiman Permata Mutiara Maja dan akses kereta Rangkasbitung–Maja. Ketiganya dipenuhi ruko, outlet jasa pengiriman, kuliner, dan layanan kesehatan yang mengandalkan papan nama yang terbaca dari jalan.',
+          'Untuk outlet jasa dan ritel di jalur ini, neon box kotak atau bulat dua sisi adalah pilihan yang paling sering masuk akal: terang malam hari, terbaca dua arah, dan ukurannya menyesuaikan lebar ruko. Untuk klinik dan kantor, huruf timbul memberi kesan lebih rapi dan permanen.',
+        ],
+      },
+      {
+        heading: 'Pengerjaan Talenta di Saketi dan Maja',
+        paragraphs: [
+          'Dokumentasi foto kami di jalur ini antara lain neon box TIKI Saketi dan neon box TIKI Cabang Maja di Permata Mutiara Maja, Lebak. Di Kabupaten Pandeglang kami juga mengerjakan papan Klinik Cibiuk di Banjar dan papan informasi Kantor Desa Kolelet di Picung. Foto-foto tersebut bisa Anda lihat di galeri kami.',
+          'Pengerjaan untuk outlet jaringan seperti jasa pengiriman berarti kami terbiasa menjaga konsistensi tampilan brand: warna, bentuk huruf, dan material dibuat mengikuti standar brand Anda.',
+        ],
+      },
+      {
+        heading: 'Layanan dan proses pemesanan',
+        paragraphs: [
+          'Layanan untuk Saketi, Menes, dan Maja meliputi neon box kotak, bulat, dan custom mengikuti logo; huruf timbul stainless, akrilik, dan LED; papan nama dan totem; serta servis signage lama. Jarak dari Serang sekitar 35–55 km, sehingga survei tatap muka mudah dijadwalkan setelah penilaian awal dari foto lokasi.',
+          'Harga ditentukan ukuran, bahan, bentuk, dan lokasi pasang; penawaran tertulis disampaikan owner lewat WhatsApp setelah spesifikasi jelas. Kirim foto fasad ruko dan perkiraan ukuran bidang, kami bantu menilai bentuk dan ukuran huruf yang terbaca dari jalan di depan lokasi Anda.',
+        ],
+        bullets: [
+          'Neon box untuk outlet jasa, kuliner, dan ritel di Saketi, Menes, dan Maja.',
+          'Huruf timbul untuk klinik, kantor, dan sekolah di jalur tengah.',
+          'Papan nama instansi dan fasilitas umum kecamatan.',
+          'Servis LED dan muka neon box yang sudah terpasang.',
+        ],
+      },
+      {
+        heading: 'Jangkauan layanan jalur tengah',
+        paragraphs: [
+          'Selain Saketi, Menes, dan Maja, kami melayani Jiput, Cisata, Cikedal, Pulosari, Picung, Bojong, Banjar, Cimanuk, Cipeucang, Mandalawangi, Sajira, Cipanas, Curugbitung, dan Kalanganyar, serta seluruh Kabupaten Pandeglang dan Lebak. Semua wilayah adalah prioritas bagi kami.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Apakah Talenta melayani neon box di Saketi dan Maja?', a: 'Ya. Kami melayani Saketi, Menes, Maja, dan seluruh jalur tengah Pandeglang–Lebak, dengan produksi di Serang dan pemasangan oleh tim kami.' },
+      { q: 'Contoh pengerjaan di jalur ini apa saja?', a: 'Antara lain neon box TIKI Saketi dan neon box TIKI Cabang Maja di Permata Mutiara Maja. Di Pandeglang kami juga mengerjakan Klinik Cibiuk Banjar dan papan Kantor Desa Kolelet Picung.' },
+      { q: 'Neon box apa yang cocok untuk ruko di jalur ini?', a: 'Neon box kotak atau bulat dua sisi umumnya paling efektif untuk ruko di tepi jalan: terbaca dua arah dan terang malam hari. Ukuran huruf disesuaikan dengan jarak pandang jalan di depan ruko Anda.' },
+      { q: 'Bagaimana cara memesan?', a: 'Kirim foto fasad dan perkiraan ukuran lewat WhatsApp. Owner menyusun penawaran tertulis, lalu survei bila diperlukan, produksi di Serang, dan pemasangan dijadwalkan.' },
+      { q: 'Bisa mengikuti standar brand outlet jaringan?', a: 'Bisa. Kirim guideline brand Anda dan kami produksi mengikuti warna, huruf, dan material standarnya, seperti pengerjaan outlet jaringan yang sudah kami dokumentasikan.' },
+    ],
+  },
 ];
 
 export const GUIDE_MAP = new Map(GUIDES.map((g) => [g.slug, g]));
