@@ -298,8 +298,8 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // melewati 1.0 saat menyala dan UnrealBloomPass threshold 1.0
   // hanya memendarkan sumber cahaya sungguhan. Target render
   // HalfFloat multisample 4 menjaga antialias yang hilang saat
-  // memakai composer; ukuran composer 75% resolusi render
-  // (lihat applyPixelRatio) agar biaya frame mobile terkendali.
+  // memakai composer; composer berjalan pada resolusi render
+  // penuh (lihat applyPixelRatio) agar gambar tidak buram.
   // Bila composer gagal dibuat, render langsung tetap dipakai.
   let composer: InstanceType<typeof EffectComposer> | null = null;
   let composerWarmed = false;
@@ -307,7 +307,9 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
     const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 });
     composer = new EffectComposer(renderer, rt);
     composer.addPass(new RenderPass(scene, camera));
-    const bloom = new UnrealBloomPass(new THREE.Vector2(320, 320), 0.3, 0.35, 1.3);
+    // Radius ramping agar halo bloom tidak melembutkan teks
+    // dan tepi signage (perbaikan ketajaman 2026-12-21).
+    const bloom = new UnrealBloomPass(new THREE.Vector2(320, 320), 0.26, 0.22, 1.3);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
   } catch {
@@ -2423,9 +2425,16 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
   // daripada membiarkan frame jatuh ke 30fps. Saat scroll/drag
   // aktif skala dibias satu tingkat lebih rendah, dan frame
   // tajam dirender lagi sesudah gerak berhenti.
-  const DYN_SCALES = [1, 0.85, 0.72, 0.6, 0.5];
-  const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
-  let dynLevel = coarsePointer ? 1 : 0;
+  // Skala dinamis mulai dari resolusi penuh dan hanya turun
+  // bila frame time benar-benar melewati ambang (perbaikan
+  // ketajaman 2026-12-21): versi lama mulai di 0,85 pada HP
+  // dan membias 0,85 lagi saat scroll, sehingga gambar
+  // bergerak hanya ~0,54x resolusi layar sesudah composer
+  // 75% — itulah buram yang dilihat Ma. Bias interaksi kini
+  // 0,9 dan langkah skala lebih halus di ujung atas; frame
+  // tajam penuh dirender lagi begitu gerak berhenti.
+  const DYN_SCALES = [1, 0.9, 0.8, 0.68, 0.55];
+  let dynLevel = 0;
   let interactionBias = false;
   let frameEma = 16.7;
   let workEma = 8;
@@ -2446,16 +2455,19 @@ export async function createSignScene(opts: SignSceneOptions): Promise<SignScene
       return;
     }
     pendingPixelRatio = false;
-    const prCap = coarsePointer ? 1.5 : 2;
-    const scale = DYN_SCALES[dynLevel] * (interactionBias ? 0.85 : 1);
+    const prCap = 2;
+    const scale = DYN_SCALES[dynLevel] * (interactionBias ? 0.9 : 1);
     const pr = Math.min(window.devicePixelRatio || 1, prCap) * scale;
     renderer.setPixelRatio(pr);
     renderer.setSize(lastAppliedW, lastAppliedH, false);
-    // Composer bloom berjalan di 75% resolusi render (putaran
-    // realistis): biaya bloom turun ~44% tanpa mengubah
-    // ketajaman geometri secara berarti di layar HP.
+    // Composer bloom berjalan pada resolusi render penuh
+    // (perbaikan ketajaman 2026-12-21): versi 75% membuat
+    // gambar akhir di-upscale 1,33x dan terbaca buram oleh Ma.
+    // Biaya bloom ditahan oleh radius/strength yang lebih
+    // ramping dan skala dinamis di atas, bukan oleh resolusi
+    // composer yang lebih rendah.
     if (composer) {
-      composer.setPixelRatio(pr * 0.75);
+      composer.setPixelRatio(pr);
       composer.setSize(lastAppliedW, lastAppliedH);
     }
     needsRender = true;

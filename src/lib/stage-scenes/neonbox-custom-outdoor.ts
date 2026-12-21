@@ -178,95 +178,169 @@ export async function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): 
   const durenGlow = glowPlane(g, 3.0, 3.2, 0x8fe8a8, -2.9, 1.15, -0.3);
   await maybeYield();
 
-  // --- Optik Girizen (kanan): neonbox custom berbentuk kacamata,
-  // badan putih menyala diekstrusi dari siluet kacamata, artwork
-  // rangka biru/hijau dan teks optik girizen pada mukanya.
-  const GLASSES_OUTLINE: Array<[number, number]> = [
-    [0.03, 0.60], [0.05, 0.76], [0.14, 0.85], [0.86, 0.85], [0.95, 0.76],
-    [0.97, 0.60], [0.94, 0.40], [0.85, 0.25], [0.71, 0.18], [0.58, 0.22],
-    [0.52, 0.33], [0.48, 0.33], [0.42, 0.22], [0.29, 0.18], [0.15, 0.25], [0.06, 0.40],
+  // --- Optik Girizen (kanan): neonbox custom berbentuk kacamata.
+  // Siluet diekstrusi dari kontur yang ditelusuri langsung dari
+  // foto produk asli (girizen-trace-v2, 2026-12-21): badan
+  // akrilik putih-biru menyala mengikuti kacamata + blok teks
+  // "optik" menonjol ke kiri + kotak biru "girizen" di bawahnya.
+  // Artwork muka digambar dari ukuran foto: rangka kiri biru
+  // (alis tebal, sisi kiri tebal, sapuan bawah menipis ke ujung
+  // di tengah), rangka kanan hijau tua berbentuk huruf G
+  // (palang horizontal ke dalam), slot engsel putih kecil di
+  // kedua ujung atas, lensa es terang.
+  const GIRIZEN_OUTLINE: Array<[number, number]> = [
+    [0.335, 1.0], [0.431, 0.99], [0.539, 0.952], [0.795, 0.986],
+    [0.918, 0.962], [0.973, 0.933], [0.996, 0.865], [1.0, 0.683],
+    [0.976, 0.611], [0.952, 0.389], [0.927, 0.269], [0.881, 0.173],
+    [0.824, 0.125], [0.753, 0.115], [0.695, 0.139], [0.664, 0.173],
+    [0.607, 0.298], [0.572, 0.486], [0.561, 0.462], [0.53, 0.298],
+    [0.51, 0.24], [0.442, 0.144], [0.393, 0.12], [0.384, 0.005],
+    [0.124, 0.0], [0.115, 0.019], [0.115, 0.149], [0.095, 0.159],
+    [0.082, 0.192], [0.084, 0.24], [0.037, 0.264], [0.009, 0.337],
+    [0.0, 0.394], [0.009, 0.519], [0.027, 0.572], [0.051, 0.601],
+    [0.166, 0.601], [0.139, 0.716], [0.143, 0.88], [0.152, 0.928],
+    [0.165, 0.952], [0.252, 0.99], [0.333, 0.995],
   ];
-  const glassesShape = outlineShape(GLASSES_OUTLINE, 4.4, 2.5);
-  const glassesBodyMat = std({
-    color: 0xf4f8ff,
-    emissive: new THREE.Color(0xdceeff),
-    emissiveIntensity: 0.1,
-    roughness: 0.45,
+  const girizenShape = outlineShape(GIRIZEN_OUTLINE, 4.6, 1.84);
+  const girizenBodyMat = std({
+    color: 0xeaf4ff,
+    emissive: new THREE.Color(0xcfe6ff),
+    emissiveIntensity: 0.12,
+    roughness: 0.4,
   });
-  const glassesBody = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(glassesShape, { depth: 0.18, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2, curveSegments: 12 }),
-    glassesBodyMat,
+  const girizenBody = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(girizenShape, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2, curveSegments: 8 }),
+    girizenBodyMat,
   );
   const girizenGroup = new THREE.Group();
-  girizenGroup.position.set(3.1, 1.25, -0.42);
-  girizenGroup.add(glassesBody);
+  girizenGroup.position.set(3.1, 1.3, -0.42);
+  girizenGroup.add(girizenBody);
   g.add(girizenGroup);
-  const girizenTex = canvasTexture(1100, 625, (c2, w, h) => {
-    c2.fillStyle = '#a9cdee';
+  const girizenTex = canvasTexture(1400, 560, (c2, w, h) => {
+    const X = (u: number): number => u * w;
+    const Y = (u: number): number => u * h;
+    const BLUE = '#0a4fd6';
+    const GREEN = '#0b4a2e';
+    // Badan es terang dengan gradasi halus seperti foto menyala.
+    const grad = c2.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#f2f9ff');
+    grad.addColorStop(0.55, '#e3f1ff');
+    grad.addColorStop(1, '#d4e9ff');
+    c2.fillStyle = grad;
     c2.fillRect(0, 0, w, h);
-    // Rangka lensa kiri biru, kanan hijau tua.
-    const lens = (cx: number, color: string): void => {
-      c2.strokeStyle = color;
-      c2.lineWidth = 74;
+    // Rangka kiri biru: alis tebal + sisi kiri digambar sebagai
+    // goresan mengikuti garis tengah rangka foto, sapuan bawah
+    // sebagai bidang menipis menuju ujung runcing di tengah.
+    c2.strokeStyle = BLUE;
+    c2.lineJoin = 'round';
+    c2.lineCap = 'round';
+    c2.lineWidth = Y(0.125);
+    c2.beginPath();
+    c2.moveTo(X(0.52), Y(0.235));
+    c2.quadraticCurveTo(X(0.33), Y(0.215), X(0.20), Y(0.225));
+    c2.quadraticCurveTo(X(0.165), Y(0.23), X(0.17), Y(0.32));
+    c2.lineTo(X(0.175), Y(0.37));
+    c2.stroke();
+    // Baji biru di jembatan: rangka kiri menurun diagonal di
+    // sisi tengah lensa, lalu lengkung bawah menuju ujung
+    // runcing di tengah bawah (sesuai foto).
+    c2.fillStyle = BLUE;
+    c2.beginPath();
+    c2.moveTo(X(0.42), Y(0.19));
+    c2.lineTo(X(0.525), Y(0.195));
+    c2.quadraticCurveTo(X(0.55), Y(0.40), X(0.525), Y(0.575));
+    c2.quadraticCurveTo(X(0.50), Y(0.50), X(0.48), Y(0.38));
+    c2.quadraticCurveTo(X(0.455), Y(0.28), X(0.42), Y(0.19));
+    c2.closePath();
+    c2.fill();
+    c2.lineWidth = Y(0.075);
+    c2.beginPath();
+    c2.moveTo(X(0.52), Y(0.55));
+    c2.quadraticCurveTo(X(0.50), Y(0.70), X(0.435), Y(0.795));
+    c2.stroke();
+    // Rangka kanan hijau tua: alis + sisi kanan + lengkung bawah
+    // sebagai goresan garis tengah, lalu palang G horizontal
+    // masuk ke dalam lensa.
+    c2.strokeStyle = GREEN;
+    c2.lineWidth = Y(0.12);
+    // Alis hijau dengan ujung potong rata di jembatan agar
+    // peralihan biru-hijau bersih seperti foto.
+    c2.lineCap = 'butt';
+    c2.beginPath();
+    c2.moveTo(X(0.505), Y(0.235));
+    c2.quadraticCurveTo(X(0.72), Y(0.22), X(0.915), Y(0.24));
+    c2.stroke();
+    c2.lineCap = 'round';
+    c2.beginPath();
+    c2.moveTo(X(0.915), Y(0.24));
+    c2.quadraticCurveTo(X(0.95), Y(0.25), X(0.945), Y(0.42));
+    c2.lineTo(X(0.94), Y(0.52));
+    c2.stroke();
+    // Lengkung bawah hijau lebih ramping daripada alisnya.
+    c2.lineWidth = Y(0.11);
+    c2.beginPath();
+    c2.moveTo(X(0.94), Y(0.50));
+    c2.quadraticCurveTo(X(0.93), Y(0.66), X(0.855), Y(0.76));
+    c2.quadraticCurveTo(X(0.78), Y(0.815), X(0.67), Y(0.79));
+    c2.quadraticCurveTo(X(0.565), Y(0.75), X(0.565), Y(0.545));
+    c2.stroke();
+    // Baji hijau kecil di jembatan kanan.
+    c2.fillStyle = GREEN;
+    c2.beginPath();
+    c2.moveTo(X(0.505), Y(0.20));
+    c2.lineTo(X(0.565), Y(0.21));
+    c2.quadraticCurveTo(X(0.555), Y(0.32), X(0.545), Y(0.41));
+    c2.quadraticCurveTo(X(0.52), Y(0.32), X(0.505), Y(0.20));
+    c2.closePath();
+    c2.fill();
+    // Palang G: batang horizontal dari sisi kanan masuk ke lensa,
+    // ujung kiri membulat.
+    c2.lineWidth = Y(0.08);
+    c2.beginPath();
+    c2.moveTo(X(0.765), Y(0.62));
+    c2.lineTo(X(0.94), Y(0.62));
+    c2.stroke();
+    // Slot engsel putih kecil di kedua ujung atas rangka.
+    c2.fillStyle = '#eef7ff';
+    const slot = (cx: number, cy: number): void => {
+      c2.save();
+      c2.translate(X(cx), Y(cy));
+      c2.rotate(0.06);
       c2.beginPath();
-      c2.moveTo(cx - 190, 130);
-      c2.lineTo(cx + 190, 130);
-      c2.quadraticCurveTo(cx + 215, 130, cx + 205, 260);
-      c2.quadraticCurveTo(cx + 190, 470, cx + 40, 500);
-      c2.quadraticCurveTo(cx - 120, 525, cx - 180, 400);
-      c2.quadraticCurveTo(cx - 205, 300, cx - 190, 130);
-      c2.stroke();
+      c2.roundRect(-X(0.0075), -Y(0.043), X(0.015), Y(0.086), X(0.007));
+      c2.fill();
+      c2.restore();
     };
-    lens(320, '#0d47a1');
-    lens(790, '#06402a');
-    // Palang atas rangka menyambung kedua lensa.
-    c2.strokeStyle = '#0d47a1';
-    c2.lineWidth = 74;
-    c2.beginPath();
-    c2.moveTo(130, 130);
-    c2.lineTo(560, 130);
-    c2.stroke();
-    c2.strokeStyle = '#06402a';
-    c2.beginPath();
-    c2.moveTo(560, 130);
-    c2.lineTo(985, 130);
-    c2.stroke();
-    // Gagang kecil di ujung rangka.
-    c2.strokeStyle = '#1565d8';
-    c2.lineWidth = 30;
-    c2.beginPath();
-    c2.moveTo(150, 170);
-    c2.lineTo(150, 260);
-    c2.stroke();
-    c2.strokeStyle = '#0b5d3b';
-    c2.beginPath();
-    c2.moveTo(965, 170);
-    c2.lineTo(965, 260);
-    c2.stroke();
-    // Teks optik girizen menimpa lensa kiri bawah.
+    slot(0.174, 0.235);
+    slot(0.929, 0.25);
+    // Teks optik biru tebal menonjol di blok kiri.
+    c2.fillStyle = BLUE;
     c2.textAlign = 'left';
-    c2.fillStyle = '#0d47a1';
-    c2.font = `900 104px ${FONT_STACK}`;
-    c2.fillText('optik', 66, 430);
-    c2.fillStyle = '#0d47a1';
-    c2.fillRect(340, 388, 210, 92);
+    c2.textBaseline = 'alphabetic';
+    c2.font = `900 142px "DejaVu Sans", "Arial Rounded MT Bold", Arial, sans-serif`;
+    c2.fillText('optik', X(0.02), Y(0.64));
+    // Kotak biru girizen dengan teks putih.
+    c2.fillStyle = BLUE;
+    c2.beginPath();
+    c2.roundRect(X(0.106), Y(0.66), X(0.238), Y(0.18), 6);
+    c2.fill();
     c2.fillStyle = '#ffffff';
-    c2.font = `800 66px ${FONT_STACK}`;
-    c2.fillText('girizen', 216, 520);
+    c2.font = `800 74px "DejaVu Sans", "Arial Rounded MT Bold", Arial, sans-serif`;
+    c2.fillText('girizen', X(0.122), Y(0.795));
   });
   const girizenFaceMat = std({
     map: girizenTex,
     emissiveMap: girizenTex,
     emissive: new THREE.Color(0xffffff),
-    emissiveIntensity: 0.1,
-    roughness: 0.5,
+    emissiveIntensity: 0.12,
+    roughness: 0.45,
   });
-  const girizenFaceGeo = new THREE.ShapeGeometry(glassesShape, 12);
+  const girizenFaceGeo = new THREE.ShapeGeometry(girizenShape, 8);
   normalizeShapeUVs(girizenFaceGeo);
   const girizenFace = new THREE.Mesh(girizenFaceGeo, girizenFaceMat);
-  girizenFace.position.z = 0.215;
+  girizenFace.position.z = 0.185;
   girizenGroup.add(girizenFace);
-  const girizenGlow = glowPlane(g, 4.2, 2.4, 0xbfe0ff, 3.1, 1.25, -0.3);
+  const girizenGlow = glowPlane(g, 4.4, 1.9, 0xbfe0ff, 3.1, 1.3, -0.3);
   await maybeYield();
 
   // Daun lebar hijau di latar depan bawah.
@@ -286,8 +360,8 @@ export async function buildInto(THREE: ThreeModule, h: StageHelpers, g: Group): 
     durenFaceMat.emissiveIntensity = 0.08 + 0.4 * v;
     bubbleMat.emissiveIntensity = 0.08 + 0.35 * v;
     durianMat.emissiveIntensity = 0.08 + 0.35 * v;
-    girizenFaceMat.emissiveIntensity = 0.05 + 0.22 * v;
-    glassesBodyMat.emissiveIntensity = 0.05 + 0.12 * v;
+    girizenFaceMat.emissiveIntensity = 0.06 + 0.3 * v;
+    girizenBodyMat.emissiveIntensity = 0.06 + 0.18 * v;
     front.intensity = 2 * v;
     durenGlow.opacity = 0.05 * v;
     girizenGlow.opacity = 0.05 * v;
