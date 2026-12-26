@@ -677,7 +677,7 @@ const sectorStrips = SECTORS.map((s) => {
     // Batas kartu tampil awal agar section tetap ringkas saat jumlah
     // kasus membesar (galeri penuh Putaran 18). Kartu selebihnya
     // dibuka lewat tombol "Tampilkan semua proyek".
-    const MAX_VISIBLE = 24;
+    const MAX_VISIBLE = 5;
     const expandWrap = section.querySelector('[data-sector-expand-wrap]');
     const expandBtn = section.querySelector('[data-sector-expand]');
     let expanded = false;
@@ -691,7 +691,7 @@ const sectorStrips = SECTORS.map((s) => {
         expandBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
         expandBtn.textContent = expanded
           ? 'Tampilkan lebih sedikit'
-          : 'Tampilkan semua proyek';
+          : `Tampilkan ${total - MAX_VISIBLE} proyek lainnya`;
       }
     };
 
